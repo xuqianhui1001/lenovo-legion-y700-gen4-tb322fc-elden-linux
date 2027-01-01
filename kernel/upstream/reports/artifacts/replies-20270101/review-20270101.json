@@ -1,0 +1,123 @@
+{
+  "scope": "Evidence only: consent to deliver these three exact drafts; not a strict receipt, review attestation, DCO, ledger approval or SMTP result.",
+  "display_commit": "81500ffa8f",
+  "consent_record_commit": "5bce6ac18c",
+  "gate_revision": "1a3f05ca01",
+  "on_record_at_utc": "2027-01-01T07:58Z",
+  "drafts": [
+    {
+      "draft": "kernel/reliability-next/pstore/drafts/reply-pstore-v2-hold-20270101/reply.txt",
+      "fingerprint": "631aaa6bedf71ca2fca292d303a5c5a4031431f9d67b57635b557f86d6ab4bdd",
+      "whole_draft_sha256": "449feff0d9feeb6a7c16a64b71a9009d211a33d94efadb47f2e131f6ca253698",
+      "send_conf_sha256": "3320f65dea12e5c9b978e937f789a87f041305fe80570793a522c2cf56044484",
+      "parent_raw_sha256": "b78d2571263996f258ad4170b3dbc3f0de763419ad8e0f72af407756f413b3e4",
+      "old_whole": {
+        "checked_at": "2027-01-01T08:07:23Z",
+        "strict": false,
+        "rc": 1,
+        "counts": {
+          "pass": 17,
+          "warn": 2,
+          "fail": 2,
+          "skip": 0
+        },
+        "findings": [
+          "U7:WARN",
+          "U10:FAIL",
+          "U15:WARN",
+          "U21:FAIL"
+        ]
+      },
+      "new_whole": {
+        "checked_at": "2027-01-01T08:55:32Z",
+        "strict": true,
+        "rc": 1,
+        "counts": {
+          "pass": 19,
+          "warn": 1,
+          "fail": 0,
+          "skip": 0
+        },
+        "findings": [
+          "U15:WARN"
+        ]
+      }
+    },
+    {
+      "draft": "kernel/dwc3/usb/drafts/reply-dwc3-v19-hold-20270101/reply.txt",
+      "fingerprint": "f1083650eef18ef2ba696696baac099efa580d6d7dc85a78f3a13f63188cea7a",
+      "whole_draft_sha256": "e9b639c893ae536afcfd9100a26b1fe2486be82ebace0d68569da6b6df164261",
+      "send_conf_sha256": "d7f1daaa16b06d35a1b20f8110f269a14ab94ca48a4c26a527c2f370388102cc",
+      "parent_raw_sha256": "ab6b0e98072c3f1a811002eb548bbf1ef381cda4310e7e8f9960f96900e4fb8a",
+      "old_whole": {
+        "checked_at": "2027-01-01T08:07:23Z",
+        "strict": false,
+        "rc": 1,
+        "counts": {
+          "pass": 17,
+          "warn": 2,
+          "fail": 2,
+          "skip": 0
+        },
+        "findings": [
+          "U7:WARN",
+          "U10:FAIL",
+          "U15:WARN",
+          "U21:FAIL"
+        ]
+      },
+      "new_whole": {
+        "checked_at": "2027-01-01T08:55:33Z",
+        "strict": true,
+        "rc": 1,
+        "counts": {
+          "pass": 19,
+          "warn": 1,
+          "fail": 0,
+          "skip": 0
+        },
+        "findings": [
+          "U15:WARN"
+        ]
+      }
+    },
+    {
+      "draft": "kernel/mainline-next/display-input/drafts/reply-aw99706-v2-id-20270101/reply.txt",
+      "fingerprint": "f72ca7625ebfb9cf8814da39634fe908674f26735a956d7f7d3a2e9818f98962",
+      "whole_draft_sha256": "40030453f3ac88f49f38656c5af35e1c5dc3bee54e112c5a8bae5f79445537d7",
+      "send_conf_sha256": "551b010e15a4e3b74a055a4c1815b30c2a892d31facecb7ca96a04c2b41ba626",
+      "parent_raw_sha256": "89e5e735a7360eb9ff8fc2f4bee4e2b6b4d5bf87df6e4c6472e945771ac2dad9",
+      "old_whole": {
+        "checked_at": "2027-01-01T08:07:24Z",
+        "strict": false,
+        "rc": 1,
+        "counts": {
+          "pass": 17,
+          "warn": 2,
+          "fail": 2,
+          "skip": 0
+        },
+        "findings": [
+          "U7:WARN",
+          "U10:FAIL",
+          "U15:WARN",
+          "U21:FAIL"
+        ]
+      },
+      "new_whole": {
+        "checked_at": "2027-01-01T08:55:33Z",
+        "strict": true,
+        "rc": 1,
+        "counts": {
+          "pass": 19,
+          "warn": 1,
+          "fail": 0,
+          "skip": 0
+        },
+        "findings": [
+          "U15:WARN"
+        ]
+      }
+    }
+  ]
+}
