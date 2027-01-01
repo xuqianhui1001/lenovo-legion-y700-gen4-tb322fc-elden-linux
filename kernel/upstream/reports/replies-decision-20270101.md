@@ -1,6 +1,6 @@
 # 三封内核原线程回信 · 2027-01-01 UTC
 
-**实发 0/3，排期 0，批准 0。** 只回复下列原信，不重投系列、不回机器人。此前确认的是选题和处置；[审批](../scripts/send/approval.sh)绑定的是最终邮件（含引用、署名、地址）及 SEND.conf，不能把选题确认记成定稿批准。
+**本人明确同意投递 3/3；实发 0/3，排期 0，审批台账 0。** 仅限下表三封原线程回信，不重投系列、不回机器人。2027-01-01 07:58 UTC 收到本人确认后，复算了本地提交 `81500ffa8f` 中三份 reply.txt 与 SEND.conf 的[内容指纹](artifacts/replies-20270101/checks.json)，与展示给用户的版本一致。
 
 | 草稿（含完整信头） | 原线程 / Patchwork | To + Cc | 核实的依据 |
 |---|---|---:|---|
@@ -29,4 +29,8 @@
 [统一检查](../cpg/cpg/upstream_gate.py#L807)于 07:49:37 UTC 对三封各得 **18 PASS / 1 FAIL / 1 WARN / 0 SKIP**。[检查摘要](artifacts/replies-20270101/checks.json)只作本次取证，不作放行回执。首轮整信输入 U21 将 In-Reply-To 的日期误识为裸 SHA；按[回信正文先例](../../aw88461/audio/drafts/aw88461-v3-20261221/logs/reply-krzk-20261222.body.txt)，正文从首个空行后逐字节提取，完整信头另由邮件解析器核对。补充可核实的地址、行号、ID 值及工具披露后，U8、U9、U21 通过。
 
 - U10：当前实现对所有 kernel-mail 类型要求 Signed-off-by，包含纯答复。这是本仓检查条件，不代表 LKML 要求普通回信签署 DCO。[内核规则](https://github.com/torvalds/linux/blob/8e6c3adc3a617e5bc13163945af4cbece30ee0f3/Documentation/process/coding-assistants.rst#L34)禁止助手添加签署，旧信签署不可挪用。
-- U15：本人尚未核对这版英文及收件人。[审批台账](../versions/send-approvals.tsv)三件均 no-approval。签署会改变指纹，不为无签署件提前申请、批准或[排期](../versions/send-schedule.tsv)。由本人处理签署后再重新查重、检查、生成对应申请单、核对及预演。
+- U15：07:49 检查时未提供人工核对人。随后本人在看到三个完整草稿链接后明确表示可以投递，也表达了授权以本人身份签署的意愿，并要求转达给下一位 Agent。此事实不等于已添加 DCO、已逐行审阅或已写入[审批台账](../versions/send-approvals.tsv)。未代签、未改稿、未[排期](../versions/send-schedule.tsv)。
+
+## 交给门禁维护者
+
+三封都只是讨论，不提交补丁。先复核 U10 对纯回信的适用范围，区分邮件发送授权与补丁 DCO；不应因为重复核对而诱导代签。使用本批作为原线程、纯文本、含引用的例子，另测伪装成回信的补丁、附件、内容或收件人变化，以及 U21 误判线程头。保持补丁签署、实名来源、AI 披露、查重、限频和[指纹校验](../scripts/send/approval.sh)。同一版的明确发送授权应可追溯，不要求本人重复表态；改件或改收件面须重新核对。仅门禁测试通过不代表已投递。
