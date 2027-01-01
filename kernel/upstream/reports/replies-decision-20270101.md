@@ -1,17 +1,17 @@
 # 三封内核原线程回信 · 2027-01-01 UTC
 
-**本人明确同意投递 3/3；主仓实发 2/3，列表原文回读 7/7，另 1 封须本人报送。请勿重发。** [主仓核账](https://github.com/xuqianhui1001/lenovo-legion-y700-gen4-tb322fc-elden-linux/blob/f201ce95d4/kernel/upstream/reports/mail-reply-gate-decision-20270101.md#实际投递)与[生产实发账](https://github.com/xuqianhui1001/lenovo-legion-y700-gen4-tb322fc-elden-linux/blob/f201ce95d4/kernel/upstream/versions/send-log.tsv#L105-L106)为准，隔离树的账不是生产账。
+**3/3 封均已投递，列表原文回读 12/12。主仓代发 2 封，本人另投 1 封，不重发。** 以[主仓核账](https://github.com/xuqianhui1001/lenovo-legion-y700-gen4-tb322fc-elden-linux/blob/64c484ab2852b6713766e4f8713e45161b171906/kernel/upstream/reports/mail-reply-gate-decision-20270101.md#实际投递)和[生产实发账](https://github.com/xuqianhui1001/lenovo-legion-y700-gen4-tb322fc-elden-linux/blob/64c484ab2852b6713766e4f8713e45161b171906/kernel/upstream/versions/send-log.tsv#L105-L107)为准，隔离树的账不是生产账。
 
 - 09:35:20 UTC [pstore v2](https://lore.kernel.org/linux-fsdevel/179879612053.2089272.13075932643942864559@mail.ustc.edu.cn/)、09:35:21 [USB v19](https://lore.kernel.org/linux-usb/179879612125.2089501.12681367444182852555@mail.ustc.edu.cn/) 分别在我方原 cover 下请求暂缓合入。两封沿用原展示指纹，经主仓严格回执、登记、排期和预演后各投一次。已核 Sent Items、lore 全线程和 Patchwork 评论。
-- [AW99706 本人投递稿](../../mainline-next/display-input/drafts/reply-aw99706-v2-id-20270101/reply.txt)已按后续要求调整措辞，见下节。07:58 的同版确认及表中原始指纹只对应当时展示版，不能挪作新稿批准。两封已发稿及其配置均未动。
+- 10:11:11 UTC（Date）本人[回复 AW99706 v2 3/6](https://lore.kernel.org/dri-devel/20270101101134.2728054-1-xiaqinghuan@mail.ustc.edu.cn/)。Sent Items、5/5 份列表原文与[本人投递稿](../../mainline-next/display-input/drafts/reply-aw99706-v2-id-20270101/reply.txt)一致，原线程 24 → 25。[归档核对](https://github.com/xuqianhui1001/lenovo-legion-y700-gen4-tb322fc-elden-linux/blob/64c484ab2852b6713766e4f8713e45161b171906/kernel/mainline-next/display-input/drafts/reply-aw99706-v2-id-20270101/SENT.md)：两个 Patchwork 项目收录同一 MID，主仓只补一条 manual-reply。07:58 的指纹仅对应原展示版，未挪作新稿批准。
 
 ## 10:04 UTC · AW99706 仅交本人
 
 [3/6 原信](https://lore.kernel.org/all/20261205005118.884885-4-lukapanio@gmail.com/)调整 HWEN 与读 ID 的先后及失败清理。回复先说明旧驱动也会把读失败当作未知 ID，不把它归咎于作者。再借移动检查和新增清理出口的机会询问能否单独处理负返回值。无补丁、无评审背书；主机测试不等同真机问题。按[本人报送规则](https://github.com/torvalds/linux/blob/8e6c3adc3a617e5bc13163945af4cbece30ee0f3/Documentation/process/coding-assistants.rst#L75)只交材料，不申请代理投递。
 
 - 10:01 UTC 全线程 24 个 MID 无新增，Patchwork 15067642 为 new、该件评论 0；dri-devel 和 linux-fbdev 按芯片名查 12-01 起未见后继。三箱和当日 Sent Items 无同题件，投递三账无此件。复取原 diff 后[四版主机桩](../../mainline-next/display-input/reports/aw99706-probe-decision-20261231.md) 24/24：v2 注入 -EIO 和读到 0x00 时同为 -ENODEV。
-- 主仓核验：To 1、Cc 17 与原收件集合相同，5 个列表检查通过，频率最高 2/3；草稿及两道风格检查通过。严格回执 19 PASS，唯一拒绝 U15（`reporter-only`），未进代发队列。仅预演本人邮件客户端，18 个信封地址、主题、父 MID 和 References 相符。无本次发送记录，勿将预演 MID 当作发件 MID。
-- 本版整信 SHA-256 `c80ea310d6efe2098cdf39a8674a09682cdd5b5b3028bf6f32fc487ae1ebd36e`，[配置](../../mainline-next/display-input/drafts/reply-aw99706-v2-id-20270101/SEND.conf)未变。本人操作前核对内容；操作后先按真实 MID 核实 Sent Items、lore 和台账，不因未见归档重复投递。
+- 主仓核验：To 1、Cc 17 与原收件集合相同，5 个列表检查通过，频率最高 2/3；草稿及两道风格检查通过。严格回执 19 PASS，唯一拒绝 U15（`reporter-only`），未进代发队列。仅预演本人邮件客户端，18 个信封地址、主题、父 MID 和 References 相符。10:04 时仅有预演，预演 MID 不是发件 MID。
+- 本版整信 SHA-256 `c80ea310d6efe2098cdf39a8674a09682cdd5b5b3028bf6f32fc487ae1ebd36e`，[配置](../../mainline-next/display-input/drafts/reply-aw99706-v2-id-20270101/SEND.conf)未变。投后按真实 MID 核账，见页首。
 
 ## 07:58 UTC 原确认
 
