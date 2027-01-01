@@ -37,4 +37,10 @@
 
 08:07 旧整信各 17 PASS、2 WARN、2 FAIL；08:55 新整信各 19 PASS、1 WARN、0 FAIL、0 SKIP。U10 无需 DCO，U21 不再误判 MID；仅 U15 无人工核对记录，严格模式 rc=1。上述 JSON 是复验摘要，不能用作批准或投递回执。原同意不要求再次表态，未把其写成人工核对、签署或生产批准。三账无本批、无排期、未发信，没有可核的发件 MID。
 
-投前须重新核对收件、线程进展、Sent Items、时窗及三账，不能把 07:39–07:49 的网络取证当最新状态。用主仓工具和生产账，不从这棵隔离树执行投递。须有真实的本人审阅依据，且不以助手外发代替[内核 AI 发现报送流程](https://github.com/torvalds/linux/blob/8e6c3adc3a617e5bc13163945af4cbece30ee0f3/Documentation/process/coding-assistants.rst#L75)。
+投前须重新核对收件、线程进展、Sent Items、时窗及三账，不能把 07:39–07:49 的网络取证当最新状态。用主仓工具和生产账，不从这棵隔离树执行投递。
+
+## 09:18 UTC 同版确认一次
+
+[主仓 215caf04dd](https://github.com/xuqianhui1001/lenovo-legion-y700-gen4-tb322fc-elden-linux/blob/215caf04ddf4bb25a23e25a57f7492e1d912dad8/kernel/upstream/reports/mail-reply-gate-decision-20270101.md#普通回信一次确认)取代 08:55 的独立审阅人要求。三封原展示指纹和本人投递同意仍有效；普通讨论无须重复表态或另填审阅人。由备稿方按任务来源分流，补最新机检并按原展示指纹和同意来源登记；不把同意写成人工逐字审阅或签署。
+
+三份整信、配置与原信摘要均匹配。分别作两种离线分支对照：普通讨论各 20 PASS，临时确认单逐行含整信，临时账仅 pending；须本人报送各被 U15 拒绝。未对具体信件作生产放行，未改三账或排期。不能仅凭 Re: 标题判普通讨论，尤其对新发现应先核来源；不以助手外发代替[内核 AI 发现报送流程](https://github.com/torvalds/linux/blob/8e6c3adc3a617e5bc13163945af4cbece30ee0f3/Documentation/process/coding-assistants.rst#L75)。
