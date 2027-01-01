@@ -1,6 +1,13 @@
 # 三封内核原线程回信 · 2027-01-01 UTC
 
-**本人明确同意投递 3/3；实发 0/3，排期 0，审批台账 0。** 仅限下表三封原线程回信，不重投系列、不回机器人。2027-01-01 07:58 UTC 收到本人确认后，复算了本地提交 `81500ffa8f` 中三份 reply.txt 与 SEND.conf 的[内容指纹](artifacts/replies-20270101/checks.json)，与展示给用户的版本一致。
+**本人明确同意投递 3/3；主仓实发 2/3，列表原文回读 7/7，另 1 封须本人报送。请勿重发。** [主仓核账](https://github.com/xuqianhui1001/lenovo-legion-y700-gen4-tb322fc-elden-linux/blob/f201ce95d4/kernel/upstream/reports/mail-reply-gate-decision-20270101.md#实际投递)与[生产实发账](https://github.com/xuqianhui1001/lenovo-legion-y700-gen4-tb322fc-elden-linux/blob/f201ce95d4/kernel/upstream/versions/send-log.tsv#L105-L106)为准，隔离树的账不是生产账。
+
+- 09:35:20 UTC [pstore v2](https://lore.kernel.org/linux-fsdevel/179879612053.2089272.13075932643942864559@mail.ustc.edu.cn/)、09:35:21 [USB v19](https://lore.kernel.org/linux-usb/179879612125.2089501.12681367444182852555@mail.ustc.edu.cn/) 分别在我方原 cover 下请求暂缓合入。两封沿用原展示指纹，经主仓严格回执、登记、排期和预演后各投一次。已核 Sent Items、lore 全线程和 Patchwork 评论。
+- [AW99706 定稿](../../mainline-next/display-input/drafts/reply-aw99706-v2-id-20270101/reply.txt)涉及先前 B1 的独立错误处理修复及主机桩复现。按来源归为 `reporter-only`，U15 拒绝，无代发审批、排期或发件 MID。原同意不变，只交本人，不得放入助手队列。
+
+## 07:58 UTC 原确认
+
+仅限下表三封原线程回信，不重投系列、不回机器人。2027-01-01 07:58 UTC 收到本人确认后，复算了本地提交 `81500ffa8f` 中三份 reply.txt 与 SEND.conf 的[内容指纹](artifacts/replies-20270101/checks.json)，与展示给用户的版本一致。
 
 | 草稿（含完整信头） | 原线程 / Patchwork | To + Cc | 核实的依据 |
 |---|---|---:|---|
@@ -22,7 +29,7 @@
 
 [最近投递](artifacts/replies-20270101/flood.json)按[实发账](../versions/send-log.tsv)折算系列和回复，历史合入按[两次可核实的维护者接收](../../../upstream/versions/upstream-watch.tsv)取下界。按草稿顺序在内存中累加，LKML 当日 0 → 1 → 2 → 3，无第四封余量；这不是生产记账。
 
-## 投前核验
+## 首轮投前核验（实发前）
 
 三封各自通过 [mail-draft-check](../scripts/mail-draft-check.py)、[msg-style-check --reply](../scripts/msg-style-check.py)、[mail-style-audit --thread](../scripts/mail-style-audit.py)、[列表检查](../scripts/mail-sub-check.py)、[频率检查](../scripts/send/rate.py)和发送器离线预演。原信引文、Subject、In-Reply-To、References 和 To/Cc 逐封比对；发送器解析 9 / 11 / 18，黑名单命中 0。未运行排期发送器，未登录 SMTP。
 
