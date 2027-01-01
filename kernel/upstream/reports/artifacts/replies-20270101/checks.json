@@ -1,0 +1,77 @@
+[
+  {
+    "draft": "kernel/reliability-next/pstore/drafts/reply-pstore-v2-hold-20270101/reply.txt",
+    "unsigned_fingerprint": "631aaa6bedf71ca2fca292d303a5c5a4031431f9d67b57635b557f86d6ab4bdd",
+    "body_sha256": "53bb4ad8323aafdafccc0c0b0c831973dbf5a0ae59ebc2f4d6bb312c70d2e735",
+    "checked_at": "2027-01-01T07:49:37Z",
+    "counts": {
+      "pass": 18,
+      "warn": 1,
+      "fail": 1,
+      "skip": 0
+    },
+    "rc": 1,
+    "findings": [
+      {
+        "id": "U10",
+        "level": "FAIL",
+        "msg": "缺 Signed-off-by（内核或项目明确要求 DCO）"
+      },
+      {
+        "id": "U15",
+        "level": "WARN",
+        "msg": "未给 --reviewed-by（确认：不看 AI 输出，你能口述每处改动为什么吗？）"
+      }
+    ]
+  },
+  {
+    "draft": "kernel/dwc3/usb/drafts/reply-dwc3-v19-hold-20270101/reply.txt",
+    "unsigned_fingerprint": "f1083650eef18ef2ba696696baac099efa580d6d7dc85a78f3a13f63188cea7a",
+    "body_sha256": "2e6a0c0fd816e3c5f2448dd2745f2988979ac49246e075d122a60404e2a79e7e",
+    "checked_at": "2027-01-01T07:49:37Z",
+    "counts": {
+      "pass": 18,
+      "warn": 1,
+      "fail": 1,
+      "skip": 0
+    },
+    "rc": 1,
+    "findings": [
+      {
+        "id": "U10",
+        "level": "FAIL",
+        "msg": "缺 Signed-off-by（内核或项目明确要求 DCO）"
+      },
+      {
+        "id": "U15",
+        "level": "WARN",
+        "msg": "未给 --reviewed-by（确认：不看 AI 输出，你能口述每处改动为什么吗？）"
+      }
+    ]
+  },
+  {
+    "draft": "kernel/mainline-next/display-input/drafts/reply-aw99706-v2-id-20270101/reply.txt",
+    "unsigned_fingerprint": "f72ca7625ebfb9cf8814da39634fe908674f26735a956d7f7d3a2e9818f98962",
+    "body_sha256": "ac7ee1bc9a1ef507d7c17e54e9603d3f33106fdc4767bd6e0ad09cc8711670f1",
+    "checked_at": "2027-01-01T07:49:37Z",
+    "counts": {
+      "pass": 18,
+      "warn": 1,
+      "fail": 1,
+      "skip": 0
+    },
+    "rc": 1,
+    "findings": [
+      {
+        "id": "U10",
+        "level": "FAIL",
+        "msg": "缺 Signed-off-by（内核或项目明确要求 DCO）"
+      },
+      {
+        "id": "U15",
+        "level": "WARN",
+        "msg": "未给 --reviewed-by（确认：不看 AI 输出，你能口述每处改动为什么吗？）"
+      }
+    ]
+  }
+]

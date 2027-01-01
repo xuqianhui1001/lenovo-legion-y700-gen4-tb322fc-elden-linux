@@ -1,0 +1,17 @@
+To: Thinh.Nguyen@synopsys.com
+Cc: gregkh@linuxfoundation.org, linux-usb@vger.kernel.org, robh@kernel.org, krzk+dt@kernel.org, conor+dt@kernel.org, devicetree@vger.kernel.org, linux-arm-msm@vger.kernel.org, linux-kernel@vger.kernel.org, balbi@kernel.org, heikki.krogerus@linux.intel.com
+Subject: Re: [PATCH v19 0/3] usb: roles: support two connectors sharing one HS data bus
+In-Reply-To: <20261229032908.1239380-1-xiaqinghuan@mail.ustc.edu.cn>
+References: <20261229032908.1239380-1-xiaqinghuan@mail.ustc.edu.cn>
+
+> The NCM gadget enumerated at high speed on both ports. During three
+> port changes in device mode, kprobes showed no gadget reinitialization
+> or DWC3 soft reset. In host mode, the same flash drive enumerated at
+> SuperSpeed on port 0 and high speed on port 1.
+
+Please hold off on v19. The tests didn't establish that the first
+session ended before a waiting port took over. In patch 3,
+usb-hs-mux.c:126 switches D+/D- before the role check at line 140.
+If both ports request the same role, the controller isn't notified.
+
+Assisted-by: pi coding agent (LLM) for test review and drafting

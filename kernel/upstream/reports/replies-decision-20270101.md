@@ -1,0 +1,32 @@
+# 三封内核原线程回信 · 2027-01-01 UTC
+
+**实发 0/3，排期 0，批准 0。** 只回复下列原信，不重投系列、不回机器人。此前确认的是选题和处置；[审批](../scripts/send/approval.sh)绑定的是最终邮件（含引用、署名、地址）及 SEND.conf，不能把选题确认记成定稿批准。
+
+| 草稿（含完整信头） | 原线程 / Patchwork | To + Cc | 核实的依据 |
+|---|---|---:|---|
+| [pstore/ram v2](../../reliability-next/pstore/drafts/reply-pstore-v2-hold-20270101/reply.txt) | [cover](https://lore.kernel.org/all/20261230010704.522760-1-xiaqinghuan@mail.ustc.edu.cn/) · [2/2](https://patchwork.kernel.org/project/linux-fsdevel/patch/20261230010704.522760-3-xiaqinghuan@mail.ustc.edu.cn/) | 3 + 6 | [arm64 QEMU](artifacts/replies-20270101/arm64-qemu.txt) 第 11、13、42、113 行：2 MiB 区起点 0x4ff00000，initrd 从中点开始，整区预留失败。未声称 v2 实测已写坏 RAM。 |
+| [USB HS mux v19](../../dwc3/usb/drafts/reply-dwc3-v19-hold-20270101/reply.txt) | [cover](https://lore.kernel.org/all/20261229032908.1239380-1-xiaqinghuan@mail.ustc.edu.cn/) · [3/3](https://patchwork.kernel.org/project/linux-usb/patch/20261229032908.1239380-4-xiaqinghuan@mail.ustc.edu.cn/) | 1 + 10 | [v19 第 3 枚](../../dwc3/usb/drafts/dwc3-v19-20261229/v19-0003-usb-roles-add-USB-High-Speed-connector-multiplex.patch#L195) 新文件第 126 行先切线，140 行才判断是否通知；[H2](../../usb/reports/dwc3-v19-sashiko-20261229.md#L15) 不推定旧会话已经结束。 |
+| [AW99706 v2](../../mainline-next/display-input/drafts/reply-aw99706-v2-id-20270101/reply.txt) | [Luka 3/6](https://lore.kernel.org/all/20261205005118.884885-4-lukapanio@gmail.com/) · [3/6](https://patchwork.kernel.org/project/dri-devel/patch/20261205005118.884885-4-lukapanio@gmail.com/) | 1 + 17 | [主机桩](../../mainline-next/display-input/scripts/aw99706-probe.c#L92)及[24 项对照](../../mainline-next/display-input/reports/aw99706-probe-decision-20261231.md#L27)：读出 0 和读失败 -EIO 均返回 -ENODEV；沿用 err_power_off。不是实机故障报告。 |
+
+## 查重和收件面
+
+07:39–07:49 UTC：IMAP 三箱只读检索，另核 Sent Items 近 4 天 16 封。lore 以各 MID 的 t.mbox.gz 读全线程，按 Message-ID 去重后 5 / 7 / 24 封，均无我方同题回复。前两串除投稿外只有 Sashiko；AW99706 3/6 的机器人意见是 HWEN 脉冲，6/6 是启动延时等，不是保留负 errno。
+
+查重范围：kernel-mail 的 issue 讨论对应上述原线程，MR 对应 Patchwork 补丁；按项目检索标题，state=all（不筛状态）、不限时间，不是对全网源码的排他性声明。三组同义词及命中数：
+
+- linux-fsdevel 201：`pstore/ram: skip zones`、`zones overlapping the initrd`、`initrd_phys_range` → 1/1/1，系列 1256577，15134795 new。
+- linux-usb 363：`USB High Speed connector multiplexer`、`USB HS connector mux`、`sharing one HS data bus` → 2/2/6，含旧版；系列 1255815，15132012 new。
+- dri-devel 21：`aw99706: Enable the chip`、`aw99706: preserve`、`aw99706: propagate` → 1/0/0，系列 1235897，15067642 new。
+
+前两封按原 To/Cc，第三封把原 Cc 的作者移到 To，原 To 移入 Cc。收件集合与原信逐一相等。linux-fbdev 在 [vger 列表](https://subspace.kernel.org/vger.kernel.org.html#linux-fbdev) 无 [s/m 限制](https://subspace.kernel.org/vger.kernel.org.html#flags)，且内核 8e6c3adc3a61 的 get_maintainer.pl 对 aw99706.c 输出 open list:FRAMEBUFFER LAYER。[列表表项](../versions/mail-subscriptions.tsv#L24)记 not-needed，不当作本人订阅证明或归档命中；未另发订阅信。
+
+[最近投递](artifacts/replies-20270101/flood.json)按[实发账](../versions/send-log.tsv)折算系列和回复，历史合入按[两次可核实的维护者接收](../../../upstream/versions/upstream-watch.tsv)取下界。按草稿顺序在内存中累加，LKML 当日 0 → 1 → 2 → 3，无第四封余量；这不是生产记账。
+
+## 投前核验
+
+三封各自通过 [mail-draft-check](../scripts/mail-draft-check.py)、[msg-style-check --reply](../scripts/msg-style-check.py)、[mail-style-audit --thread](../scripts/mail-style-audit.py)、[列表检查](../scripts/mail-sub-check.py)、[频率检查](../scripts/send/rate.py)和发送器离线预演。原信引文、Subject、In-Reply-To、References 和 To/Cc 逐封比对；发送器解析 9 / 11 / 18，黑名单命中 0。未运行排期发送器，未登录 SMTP。
+
+[统一检查](../cpg/cpg/upstream_gate.py#L807)于 07:49:37 UTC 对三封各得 **18 PASS / 1 FAIL / 1 WARN / 0 SKIP**。[检查摘要](artifacts/replies-20270101/checks.json)只作本次取证，不作放行回执。首轮整信输入 U21 将 In-Reply-To 的日期误识为裸 SHA；按[回信正文先例](../../aw88461/audio/drafts/aw88461-v3-20261221/logs/reply-krzk-20261222.body.txt)，正文从首个空行后逐字节提取，完整信头另由邮件解析器核对。补充可核实的地址、行号、ID 值及工具披露后，U8、U9、U21 通过。
+
+- U10：当前实现对所有 kernel-mail 类型要求 Signed-off-by，包含纯答复。这是本仓检查条件，不代表 LKML 要求普通回信签署 DCO。[内核规则](https://github.com/torvalds/linux/blob/8e6c3adc3a617e5bc13163945af4cbece30ee0f3/Documentation/process/coding-assistants.rst#L34)禁止助手添加签署，旧信签署不可挪用。
+- U15：本人尚未核对这版英文及收件人。[审批台账](../versions/send-approvals.tsv)三件均 no-approval。签署会改变指纹，不为无签署件提前申请、批准或[排期](../versions/send-schedule.tsv)。由本人处理签署后再重新查重、检查、生成对应申请单、核对及预演。

@@ -81,6 +81,8 @@ bash scripts/send-gate.sh send --series $SER --dry-run
 
 ## 4. 现状索引
 
+- [2027-01-01：pstore v2、USB HS mux v19 与 AW99706 v2 三封回信核验](reports/replies-decision-20270101.md)
+
 | 系列 | 目录 | 状态 |
 |---|---|---|
 | M2 首发小系列 | `m2-2026-10-13/` | A2 battmgr 在评审；A1 已撤稿；P3 gamma LUT OOB 已发 |

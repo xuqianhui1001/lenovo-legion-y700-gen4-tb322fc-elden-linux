@@ -1,0 +1,16 @@
+To: kees@kernel.org, tony.luck@intel.com, gpiccoli@igalia.com
+Cc: viro@zeniv.linux.org.uk, brauner@kernel.org, jack@suse.cz, linux-fsdevel@vger.kernel.org, linux-arm-msm@vger.kernel.org, linux-kernel@vger.kernel.org
+Subject: Re: [PATCH v2 0/2] pstore/ram: refuse zones overlapping the initrd
+In-Reply-To: <20261230010704.522760-1-xiaqinghuan@mail.ustc.edu.cn>
+References: <20261230010704.522760-1-xiaqinghuan@mail.ustc.edu.cn>
+
+> The fix is to refuse to register a zone that overlaps the initrd, and to
+> say which one was dropped.  Patch 1 adds a helper that reports the
+> physical range of the initrd; patch 2 uses it in the ramoops driver.
+
+Please don't apply v2. On arm64 QEMU, the initrd started at
+0x50000000, halfway into a 2 MiB no-map region. Reservation failed
+for the whole region. Skipping just the overlapping zones in patch 2
+can leave ramoops using memory that wasn't reserved for it.
+
+Assisted-by: pi coding agent (LLM) for test review and drafting

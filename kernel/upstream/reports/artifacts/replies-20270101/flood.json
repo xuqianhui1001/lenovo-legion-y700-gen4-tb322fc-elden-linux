@@ -1,0 +1,24 @@
+{
+  "repo": "kernel-mail",
+  "as_of_utc": "2027-01-01T07:49:21+00:00",
+  "ledger_sha256": "120675af07f5b56aa09bf60acac91cc7009aa90ac0bee20cb56f65e89bbe8d33",
+  "my_merged_total": 2,
+  "merge_scope": "Lower bound: aw88461 v3 + delta in broonie/sound.git for-7.5 (upstream/versions/upstream-watch.tsv, kernel-aw88461-v3).",
+  "prs_24h": 0,
+  "comments_24h": 1,
+  "events_24h": [
+    "reply-konrad-elden-dts"
+  ],
+  "prs_7d": 6,
+  "comments_7d": 2,
+  "events_7d": [
+    "m8-mdss-v9-20261218",
+    "dwc3-v18-20261216",
+    "elden-dts-v14-20261221",
+    "reply-robh-dwc3-v18-20261228",
+    "dwc3-v19-20261229",
+    "pstore-ram-initrd-overlap-v2-20261226",
+    "elden-dts-boot-20261216",
+    "reply-konrad-elden-dts"
+  ]
+}
