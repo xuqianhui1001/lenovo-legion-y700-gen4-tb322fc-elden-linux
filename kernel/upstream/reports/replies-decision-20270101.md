@@ -3,13 +3,21 @@
 **本人明确同意投递 3/3；主仓实发 2/3，列表原文回读 7/7，另 1 封须本人报送。请勿重发。** [主仓核账](https://github.com/xuqianhui1001/lenovo-legion-y700-gen4-tb322fc-elden-linux/blob/f201ce95d4/kernel/upstream/reports/mail-reply-gate-decision-20270101.md#实际投递)与[生产实发账](https://github.com/xuqianhui1001/lenovo-legion-y700-gen4-tb322fc-elden-linux/blob/f201ce95d4/kernel/upstream/versions/send-log.tsv#L105-L106)为准，隔离树的账不是生产账。
 
 - 09:35:20 UTC [pstore v2](https://lore.kernel.org/linux-fsdevel/179879612053.2089272.13075932643942864559@mail.ustc.edu.cn/)、09:35:21 [USB v19](https://lore.kernel.org/linux-usb/179879612125.2089501.12681367444182852555@mail.ustc.edu.cn/) 分别在我方原 cover 下请求暂缓合入。两封沿用原展示指纹，经主仓严格回执、登记、排期和预演后各投一次。已核 Sent Items、lore 全线程和 Patchwork 评论。
-- [AW99706 定稿](../../mainline-next/display-input/drafts/reply-aw99706-v2-id-20270101/reply.txt)涉及先前 B1 的独立错误处理修复及主机桩复现。按来源归为 `reporter-only`，U15 拒绝，无代发审批、排期或发件 MID。原同意不变，只交本人，不得放入助手队列。
+- [AW99706 本人投递稿](../../mainline-next/display-input/drafts/reply-aw99706-v2-id-20270101/reply.txt)已按后续要求调整措辞，见下节。07:58 的同版确认及表中原始指纹只对应当时展示版，不能挪作新稿批准。两封已发稿及其配置均未动。
+
+## 10:04 UTC · AW99706 仅交本人
+
+[3/6 原信](https://lore.kernel.org/all/20261205005118.884885-4-lukapanio@gmail.com/)调整 HWEN 与读 ID 的先后及失败清理。回复先说明旧驱动也会把读失败当作未知 ID，不把它归咎于作者。再借移动检查和新增清理出口的机会询问能否单独处理负返回值。无补丁、无评审背书；主机测试不等同真机问题。按[本人报送规则](https://github.com/torvalds/linux/blob/8e6c3adc3a617e5bc13163945af4cbece30ee0f3/Documentation/process/coding-assistants.rst#L75)只交材料，不申请代理投递。
+
+- 10:01 UTC 全线程 24 个 MID 无新增，Patchwork 15067642 为 new、该件评论 0；dri-devel 和 linux-fbdev 按芯片名查 12-01 起未见后继。三箱和当日 Sent Items 无同题件，投递三账无此件。复取原 diff 后[四版主机桩](../../mainline-next/display-input/reports/aw99706-probe-decision-20261231.md) 24/24：v2 注入 -EIO 和读到 0x00 时同为 -ENODEV。
+- 主仓核验：To 1、Cc 17 与原收件集合相同，5 个列表检查通过，频率最高 2/3；草稿及两道风格检查通过。严格回执 19 PASS，唯一拒绝 U15（`reporter-only`），未进代发队列。仅预演本人邮件客户端，18 个信封地址、主题、父 MID 和 References 相符。无本次发送记录，勿将预演 MID 当作发件 MID。
+- 本版整信 SHA-256 `c80ea310d6efe2098cdf39a8674a09682cdd5b5b3028bf6f32fc487ae1ebd36e`，[配置](../../mainline-next/display-input/drafts/reply-aw99706-v2-id-20270101/SEND.conf)未变。本人操作前核对内容；操作后先按真实 MID 核实 Sent Items、lore 和台账，不因未见归档重复投递。
 
 ## 07:58 UTC 原确认
 
 仅限下表三封原线程回信，不重投系列、不回机器人。2027-01-01 07:58 UTC 收到本人确认后，复算了本地提交 `81500ffa8f` 中三份 reply.txt 与 SEND.conf 的[内容指纹](artifacts/replies-20270101/checks.json)，与展示给用户的版本一致。
 
-| 草稿（含完整信头） | 原线程 / Patchwork | To + Cc | 核实的依据 |
+| 当前草稿（原展示版见本地提交 81500ffa8f） | 原线程 / Patchwork | To + Cc | 核实的依据 |
 |---|---|---:|---|
 | [pstore/ram v2](../../reliability-next/pstore/drafts/reply-pstore-v2-hold-20270101/reply.txt) | [cover](https://lore.kernel.org/all/20261230010704.522760-1-xiaqinghuan@mail.ustc.edu.cn/) · [2/2](https://patchwork.kernel.org/project/linux-fsdevel/patch/20261230010704.522760-3-xiaqinghuan@mail.ustc.edu.cn/) | 3 + 6 | [arm64 QEMU](artifacts/replies-20270101/arm64-qemu.txt) 第 11、13、42、113 行：2 MiB 区起点 0x4ff00000，initrd 从中点开始，整区预留失败。未声称 v2 实测已写坏 RAM。 |
 | [USB HS mux v19](../../dwc3/usb/drafts/reply-dwc3-v19-hold-20270101/reply.txt) | [cover](https://lore.kernel.org/all/20261229032908.1239380-1-xiaqinghuan@mail.ustc.edu.cn/) · [3/3](https://patchwork.kernel.org/project/linux-usb/patch/20261229032908.1239380-4-xiaqinghuan@mail.ustc.edu.cn/) | 1 + 10 | [v19 第 3 枚](../../dwc3/usb/drafts/dwc3-v19-20261229/v19-0003-usb-roles-add-USB-High-Speed-connector-multiplex.patch#L195) 新文件第 126 行先切线，140 行才判断是否通知；[H2](../../usb/reports/dwc3-v19-sashiko-20261229.md#L15) 不推定旧会话已经结束。 |

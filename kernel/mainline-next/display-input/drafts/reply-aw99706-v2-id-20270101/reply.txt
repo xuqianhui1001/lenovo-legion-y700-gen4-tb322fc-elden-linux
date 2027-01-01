@@ -7,10 +7,12 @@ References: <20261205005118.884885-1-lukapanio@gmail.com> <20261205005118.884885
 > +	ret = aw99706_chip_id_read(aw);
 > +	if (ret != AW99706_ID) {
 
-Could you check ret < 0 first and go to err_power_off with that
-error? With regmap_read() stubbed, probe returned -ENODEV both for
-a read error (-EIO) and for a mismatched ID (0x00). This predates
-the patch, but the new cleanup path makes it easy to preserve the
-I2C error and still deassert HWEN.
+The old code also reports a failed read as an unknown chip ID.
+In a host test with regmap_read() stubbed, probe returned -ENODEV
+both for -EIO and for a successful read of 0x00.
 
-Assisted-by: pi coding agent (LLM) for host testing and drafting
+Since you're moving this check and adding err_power_off, could
+you handle ret < 0 first and jump there with ret unchanged?
+That would preserve the I2C error and still deassert HWEN.
+
+Assisted-by: pi coding agent (LLM) for analysis, host testing and drafting
