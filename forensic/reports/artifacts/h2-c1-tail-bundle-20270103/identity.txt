@@ -1,0 +1,5 @@
+v2k4_manifest=6e6c309ee21cef81d75cac6cfb92edadcb065af8f699c50ad8f9bbc37d947dbf
+ed188e5ea09b077882e0284c3d79c666b8e763d73987ae2b9ebdb560beec88ca  device/out/h2-ufs-late-v2-k4/mod/h2_blk_late.c
+7b1794363742e268aafe234f2ac430207bc23b13435ef5c2051a3ebae05e612c  device/out/h2-ufs-late-v2-k4/mod/h2_blk_late.ko
+7b1794363742e268aafe234f2ac430207bc23b13435ef5c2051a3ebae05e612c  device/out/h2-ufs-late-v2-k4/bundle/h2_blk_late.ko
+0d62a2a8761a03c460975f0c9856c467be5e9b45734670e451359f43a6d8a547  device/out/h2-ufs-late-v2-k/arch/arm64/boot/Image

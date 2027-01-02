@@ -151,6 +151,14 @@ class Bundle(unittest.TestCase):
             with self.subTest(symbol=symbol), self.assertRaisesRegex(ValueError, symbol):
                 b.kernel_config(gzip.compress(image), self.image, self.pins)
 
+    def test_v2k4_changes_only_the_witness_manifest_pin(self):
+        v2, k4 = b.VARIANTS['v2'], b.VARIANTS['v2k4']
+        for key in ('image', 'config', 'candidate', 'uts', 'boot', 'tar', 'image_tree', 'symbols'):
+            with self.subTest(key=key):
+                self.assertEqual(k4[key], v2[key])
+        self.assertNotEqual(k4['manifest'], v2['manifest'])
+        self.assertEqual(k4['bundle_dir'], 'h2-ufs-late-v2-k4')
+
     def test_variant_pins_modulate_vermagic_and_symbols(self):
         with self.assertRaisesRegex(ValueError, 'vermagic'):
             b.module(self.ko, self.pins | {'uts': b.VARIANTS['v2']['uts']})

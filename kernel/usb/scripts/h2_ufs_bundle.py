@@ -50,6 +50,18 @@ VARIANTS = {
         bundle_dir='h2-ufs-late-v2', image_tree='h2-ufs-late-v2-k',
         symbols=(b'h2_late_commit\0', b'h2_defer_ufs_shutdown\0',
                  b'h2_deferred_shutdown_replay\0')),
+    # Same frozen v2 kernel/tar/readback; only the separate witness module is
+    # rebuilt with 0003+0004 (PID 1 isolation). Not a device authorization.
+    'v2k4': dict(
+        manifest='6e6c309ee21cef81d75cac6cfb92edadcb065af8f699c50ad8f9bbc37d947dbf',
+        image='0d62a2a8761a03c460975f0c9856c467be5e9b45734670e451359f43a6d8a547',
+        config='b8674b829df63057d33c32bd27d8774f40f79f1b1f37ce3166049d8e9d679641',
+        candidate='3d9261e47ef82ff2449e152bb1e9c3f845237ce325d8e94d82d261cd21e04ed4',
+        uts=b'7.4.0-rc7-h2-c1-ufs2+',
+        boot='boot-h2-ufs2.img', tar='modules-h2-ufs2.tar.gz',
+        bundle_dir='h2-ufs-late-v2-k4', image_tree='h2-ufs-late-v2-k',
+        symbols=(b'h2_late_commit\0', b'h2_defer_ufs_shutdown\0',
+                 b'h2_deferred_shutdown_replay\0')),
 }
 
 
