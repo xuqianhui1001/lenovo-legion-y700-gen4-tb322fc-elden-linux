@@ -43,5 +43,5 @@
 ## 未完成 / 后续
 
 - **KSU 上机验证**：需要刷 `vbmeta_a_root` + `init_boot_ksu` 并在 a 槽桌面验 `su -c id` / KSU Manager；属刷固件，无人值守跳过，需授权窗口并以 D1 备件为回退。
-- **残留 linker/seapp 报错**：原厂件版本证据见 [宿主对照](android-residual-linker-seapp-hostcheck-20261227.md)；仍需在 Android 只读窗口核设备 `/system/lib64/liblogger.dylib.so` sha 与 `/product` 依赖。
+- **残留 linker/seapp 报错**：原厂件版本证据见 [宿主对照](android-residual-linker-seapp-hostcheck-20261227.md)；本轮已补全离线 APEX 展开（原厂 `system_a` 11 `.apex` + 23 `.capex` 解压后，qvirt 另 3 个 NEEDED 零命中；`liblogger` 在 `/system/lib64` sha 与报告一致），主机侧证据已闭环；仍需在 Android 只读窗口核设备 `/system/lib64/liblogger.dylib.so` sha 与 `/product` 依赖。
 - **LUN0 写表**：仍属无人值守跳过项。

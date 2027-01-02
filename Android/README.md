@@ -13,6 +13,8 @@
 
 **2027-01-03 · LUN0 canonical 已定盘并对账。** 现场只读读回主/备表（`d903f4bb…` / `bd68a833…`）确认为 **18 项双系统布局**：`super` 22 GiB、`userdata` `5972392..73277434`、`linux17` `73277435..123871226`、`pstoreblk` `5970344..5972391`；无 `denial`/`eldenesp`。Denial 16 项只留历史，canonical 改为 `device/assets/gpt-dual18/`，护栏/线刷 XML 护栏/共存契约脚本已同步（槽后缀分区 byte6 随切槽变化，仅提示不判漂移）。详见[核对报告](reports/android-lun0-canonical-18-20270103.md)；a 槽纯净基线与 KSU 离线评估见[状态对账](reports/android-baseline-state-20270103.md)。
 
+**2027-01-03 · 残留 qvirt linker 报错主机侧补证（离线）。** 从原厂 259 包重提 `system_a`（12,273,176,576 B，ext4 干净），把 `/system/apex` 全部 34 件（11 `.apex` + 23 `.capex` 解压 `original_apex`）都展开检索：qvirt 的 3 个未见 NEEDED（`libserde_json` / `libvendor_qti_qvirtvendor_V1` / `libvendor_qti_qvirt_V2`）**零命中**，不是“藏在上游 APEX 未展开”；`liblogger.dylib.so` 在 `/system/lib64`（sha `1ce5d900…6034c8`）及其 4 个依赖在位，另在 `com.android.configinfrastructure.capex` `/lib64` 有同 sha 副本。结论：该服务是原厂用户 build 未完整打包的残留件。细节见[宿主对照](reports/android-residual-linker-seapp-hostcheck-20261227.md)；设备侧为何当时 not found 仍需 Android 只读窗口核 sha/路径（本轮未上机）。
+
 **下一步**：
 - a 槽 KSU 实测仍未做：旧 r121（12-17）失败前提已被 12-25/12-26 推翻；现存 KSU 对（`init_boot_a.ksu-e30ce75d.img` + `vbmeta_a.ksu-5d93ba43.img`）离线校验自洽、avbtool PASS，但位于 `aslot-clean-20261226/`，原 `device/out/android-root-20261119` 包目录已缺失。刷 `vbmeta_a/init_boot_a` 属刷固件，按[无人值守边界](../device/reports/unattended-device-decision-20261231.md)跳过，留待授权窗口。
 - LUN0 写表、未知引导链实验仍属无人值守跳过项；本轮未写设备。

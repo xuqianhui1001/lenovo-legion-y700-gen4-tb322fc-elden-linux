@@ -243,5 +243,5 @@ python3 scripts/rawprogram-preflight.py <pkgdir>
 ## 10. 未解 / 未证实 / 未上机（汇总，避免读成「已完成」）
 
 - **未上机**：`scripts/eldroid-bootctl` 的 `--no-unbootable`+回读 与 `scripts/slot-attr.py` 写序改造（2026-11-18 起）；`mark-successful b` 把 `boot_b` 写成 `0x7c` 是否无害；`android-v3-bringup-walkthrough.sh` S1 缺的「复位 `boot_a` 属性」补丁。
-- **未证实**：a 槽 KSU root 从未在 Android userspace 验证（r121 失败前提已变，见 [状态对账](../reports/android-baseline-state-20270103.md)）；crash log 里 `vendor.qti.qvirt-service_rs` 缺 `liblogger.dylib.so` 是否原厂既有（主机侧证据见 [残留报错核对](../reports/android-residual-linker-seapp-hostcheck-20261227.md)）；a 槽恢复后「ABL 选 recovery_a」属无证据命题（`334-…` 已按 #703 收紧）。`vendor_a` 3 debug 块已在 12-26 D1 回原厂 pre，长期保留副作用问句作废。
+- **未证实**：a 槽 KSU root 从未在 Android userspace 验证（r121 失败前提已变，见 [状态对账](../reports/android-baseline-state-20270103.md)）；crash log 里 `vendor.qti.qvirt-service_rs` 缺 `liblogger.dylib.so`：主机侧已证该服务是原厂 259 自带残留件（binary NEEDED 同源，另 3 个 NEEDED 在全量 `system_a`/APEX 零命中，见 [残留报错核对](../reports/android-residual-linker-seapp-hostcheck-20261227.md)），设备侧当时为何 not found 仍需 Android 只读窗口核 sha/路径；a 槽恢复后「ABL 选 recovery_a」属无证据命题（`334-…` 已按 #703 收紧）。`vendor_a` 3 debug 块已在 12-26 D1 回原厂 pre，长期保留副作用问句作废。
 - **未解**：`audio-share-client` 是否自身忽略 SIGTERM（`954-…`）；暖复位后立刻 `fastboot boot` 崩坏的残留未解释项（`286-…`，无 pstore 记录）。
