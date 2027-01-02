@@ -16,7 +16,8 @@
 #   只作历史参考，当前构建走 `phosh/scripts/build-phoc-cross.sh`（sysroot 交叉编）。设备在版版本用
 #   `dpkg-query -W phoc` / `phosh/ux/scripts/phosh-gesture-metrics.sh` 现查，**不要在本文件写死**。
 #
-# 用法：sudo bash phosh/scripts/build-phoc-arm64.sh
+# 用法：bash phosh/scripts/build-phoc-arm64.sh --dry-run  # 只校验补丁路径与数量（无需 root）
+#       sudo bash phosh/scripts/build-phoc-arm64.sh
 # 产物：device/out/phoc-syncobj-arm64-<日期>/phoc-0.58.0-syncobj（替换设备 /usr/bin/phoc）
 set -euo pipefail
 
@@ -39,8 +40,40 @@ SRC_CACHE=${SRC_CACHE:-/opt/elden/arm64-sid/build-phoc}
 WRAPMODE=${WRAPMODE:-default}
 
 say() { printf '\n=== %s\n' "$*"; }
-[ "$(id -u)" = 0 ] || { echo "需要 root（chroot 构建）：sudo bash $0" >&2; exit 1; }
+
+# --dry-run：只解析并校验补丁路径（无需 root、不碰 chroot/网络/源码）。
+DRY_RUN=0
+case "${1:-}" in
+  --dry-run|-n) DRY_RUN=1 ;;
+  '') ;;
+  *) echo "未知参数：$1（只支持 --dry-run）" >&2; exit 2 ;;
+esac
+
 [ -f "$PATCH" ] || { echo "缺补丁：$PATCH" >&2; exit 1; }
+# 额外补丁（必需）：phoc-osk-versiongate —— 让 enable 重新触发 OSK
+# （2026-11-11：phoc advertise text-input v3 version 2 ⇒ 版本门把所有客户端都挡掉，PITFALLS #615）
+# 默认指向组件拆分后的现址；目录缺失或没有 *.patch 一律非零退出，避免静默漏打后标签退化为 syncobj。
+EXTRA_DIR=${EXTRA_DIR:-$REPO/ime/phoc-ime/patches/phoc-osk-versiongate-20261111}
+EXTRA_PATCHES=()
+if [ -d "$EXTRA_DIR" ]; then
+  shopt -s nullglob
+  EXTRA_PATCHES=("$EXTRA_DIR"/*.patch)
+  shopt -u nullglob
+fi
+EXTRA_N=${#EXTRA_PATCHES[@]}
+if [ "$EXTRA_N" -lt 1 ]; then
+  echo "!! 额外补丁目录缺失或没有 *.patch：$EXTRA_DIR（拒绝静默漏打 versiongate）" >&2
+  exit 1
+fi
+if [ "$DRY_RUN" = 1 ]; then
+  echo "DRY-RUN ok: PATCH=$PATCH"
+  echo "DRY-RUN ok: EXTRA_DIR=$EXTRA_DIR (EXTRA_N=$EXTRA_N)"
+  printf 'DRY-RUN patch: %s\n' "${EXTRA_PATCHES[@]}"
+  echo "DRY-RUN tag: $( [ "$EXTRA_N" -gt 0 ] && echo syncobj-osk || echo syncobj )"
+  exit 0
+fi
+
+[ "$(id -u)" = 0 ] || { echo "需要 root（chroot 构建）：sudo bash $0" >&2; exit 1; }
 
 say "1/6 取源码（校园网 USTC Debian pool；sid 只有 0.59~rc1 的 Sources 索引，故直接抓 pool 文件）"
 mkdir -p "$WORK"; cd "$WORK"
@@ -85,18 +118,14 @@ rsync -a --delete "$WORK/$SRC_TREE/" "$D/phoc/"
 if [ -d "$WORK/debian-x/debian" ]; then SRC_DEB="$WORK/debian-x/debian/"; else SRC_DEB="$WORK/debian-x/"; fi
 rsync -a --delete "$SRC_DEB" "$D/debian/"
 cp "$PATCH" "$D/0001-syncobj.patch"
-# 额外补丁（可选）：patches/phoc-osk-versiongate-20261111/*.patch —— 让 enable 重新触发 OSK
-# （2026-11-11：phoc advertise text-input v3 version 2 ⇒ 版本门把所有客户端都挡掉，PITFALLS #615）
-EXTRA_DIR=${EXTRA_DIR:-$REPO/phosh/phoc/osk/patches/phoc-osk-versiongate-20261111}
-EXTRA_N=0
+# 额外补丁（前面已校验非空）：versiongate/其它 *.patch 按文件名顺序拷进 chroot
 mkdir -p "$D/extra"; rm -f "$D/extra"/*.patch
-if [ -d "$EXTRA_DIR" ]; then
-  for p in "$EXTRA_DIR"/*.patch; do
-    [ -e "$p" ] || continue
-    EXTRA_N=$((EXTRA_N+1))
-    cp "$p" "$D/extra/$(printf '%02d' "$EXTRA_N")-$(basename "$p")"
-  done
-fi
+n=0
+for p in "${EXTRA_PATCHES[@]}"; do
+  n=$((n+1))
+  cp "$p" "$D/extra/$(printf '%02d' "$n")-$(basename "$p")"
+done
+EXTRA_N=$n
 chroot "$CHROOT_DIR" /bin/sh -c "
   set -e
   cd /$SRCDIR/phoc
