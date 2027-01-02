@@ -27,3 +27,4 @@
 - 未上机、未运行任何真跑路径（未触 `device_lock_acquire`、`trial.sh`、ssh/fastboot、BCB、分区或槽）。
 - 真跑时的 `set_active b`/`mark-successful b` 读回与 `dc` 侧行为仅在下一发真机窗口按实际输出验证；本轮不构成真机验收。
 - `uefi-flashed-trial.sh` 仍按 `by-partlabel` 写盘（PITFALLS #318 已登记的既有状态，未在本单改动 LUN 校验）。
+  > **2027-01-03 后续**：已接入 `partlun.py` LUN 归属闸与 Linux 侧写前预检，见 [LUN 预检报告](uefi-flashed-trial-lun-preflight-20270103.md)。

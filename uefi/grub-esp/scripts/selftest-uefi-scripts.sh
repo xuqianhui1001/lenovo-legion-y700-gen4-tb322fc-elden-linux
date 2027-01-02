@@ -182,6 +182,7 @@ out=$(STUB_LOG=$TMP/stub.log PATH="$TMP/bin:$PATH" "$TRIAL" --dry-run --part boo
 check_rc "flashed-trial dry-run --yes-wipe-dtbo-a" 0 "$rc"
 printf '%s\n' "$out" > "$TMP/out8c"
 check_has "flashed-trial dry-run 报 a_slot_prep=enabled" "a_slot_prep=enabled" "$TMP/out8c"
+check_has "flashed-trial dry-run boot_a lun_gate=LUN4" "lun_gate=partlun:boot_a->LUN4" "$TMP/out8a"
 out=$(STUB_LOG=$TMP/stub.log PATH="$TMP/bin:$PATH" "$TRIAL" --dry-run --part recovery_b --slot a --image "$TMP/trial.img" --label selftest --outdir "$TMP/no-art-d" 2>&1); rc=$?
 check_rc "flashed-trial 拒绝 slot/part 矛盾（rc=2，设备前）" 2 "$rc"
 printf '%s\n' "$out" > "$TMP/out8d"
@@ -194,8 +195,26 @@ out=$(STUB_LOG=$TMP/stub.log PATH="$TMP/bin:$PATH" "$TRIAL" --dry-run --part mis
 check_rc "flashed-trial 无后缀分区显式 --slot b 允许" 0 "$rc"
 printf '%s\n' "$out" > "$TMP/out8f"
 check_has "flashed-trial --slot b 计划 set_active b" "set_active b" "$TMP/out8f"
+check_has "flashed-trial dry-run recovery_b lun_gate=LUN4" "lun_gate=partlun:recovery_b->LUN4" "$TMP/out8b"
+check_has "flashed-trial dry-run misc lun_gate=LUN0" "lun_gate=partlun:misc->LUN0" "$TMP/out8f"
+out=$(STUB_LOG=$TMP/stub.log PATH="$TMP/bin:$PATH" "$TRIAL" --dry-run --part no_such_part --slot b --image "$TMP/trial.img" --label selftest --outdir "$TMP/no-art-g" 2>&1); rc=$?
+check_rc "flashed-trial 拒绝未知分区（partlun rc=3 ⇒ rc=2，设备前）" 2 "$rc"
+printf '%s\n' "$out" > "$TMP/out8g"
+check_has "flashed-trial 未知分区拒绝原因含 partlun 静态表" "partlun 静态表" "$TMP/out8g"
 if [ -s "$TMP/stub.log" ]; then bad "flashed-trial dry-run/拒绝门调用了 ssh/fastboot"; cat "$TMP/stub.log" >&2; else ok "flashed-trial dry-run/拒绝门零 ssh/fastboot 调用"; fi
-if [ -e "$TMP/no-art-a" ] || [ -e "$TMP/no-art-b" ] || [ -e "$TMP/no-art-c" ] || [ -e "$TMP/no-art-d" ] || [ -e "$TMP/no-art-e" ] || [ -e "$TMP/no-art-f" ]; then
+# 9. 真跑预检失败路径（桩 ssh 不可达 ⇒ 在任何写盘/进 fastboot 前就停）
+rm -f "$TMP/stub.log"
+out=$(STUB_LOG=$TMP/stub.log PATH="$TMP/bin:$PATH" TAB=selftest@127.0.0.1 DEVICE_LOCK=$TMP/preflight.lock \
+	DEVICE_QUARANTINE_DIR=$TMP/q ODIRECT_SHA_ALLOW_BUFFERED=1 \
+	"$TRIAL" --part recovery_b --slot b --image "$TMP/trial.img" --label preflightfail --outdir "$TMP/preflight-out" 2>&1); rc=$?
+check_rc "flashed-trial 预检 ssh 不可达 ⇒ rc=6（拒绝盲刷）" 6 "$rc"
+check_has "flashed-trial 预检失败落 NO_LINUX_PREFLIGHT" "VERDICT=NO_LINUX_PREFLIGHT" "$TMP/preflight-out/verdict.txt"
+if grep -qE "fastboot CALLED.*(flash|set_active|reboot)" "$TMP/stub.log" 2>/dev/null; then
+	bad "flashed-trial 预检失败仍调用了写盘/切槽 fastboot"; cat "$TMP/stub.log" >&2
+else
+	ok "flashed-trial 预检失败零 fastboot 写盘/切槽调用"
+fi
+if [ -e "$TMP/no-art-a" ] || [ -e "$TMP/no-art-b" ] || [ -e "$TMP/no-art-c" ] || [ -e "$TMP/no-art-d" ] || [ -e "$TMP/no-art-e" ] || [ -e "$TMP/no-art-f" ] || [ -e "$TMP/no-art-g" ]; then
 	bad "flashed-trial dry-run/拒绝门创建了产物目录"
 else
 	ok "flashed-trial dry-run/拒绝门未创建产物目录"
@@ -204,6 +223,20 @@ fi
 check_no "flashed-trial 无写死 set_active a 调用" "fbx set_active a" "$TRIAL"
 check_no "flashed-trial 无写死 mark-successful a 调用" "mark-successful a'" "$TRIAL"
 check_no "flashed-trial 无写死 slot-unbootable:a 读回" "slot-unbootable:a" "$TRIAL"
+# LUN 归属闸（PITFALLS #686）接入与顺序：Linux 预检 < 进 fastboot < 刷写
+check_has "flashed-trial 含设备侧 partlun check-label 调用" 'python3 /tmp/partlun.py check-label $PART --dev $PART_DEV' "$TRIAL"
+check_has "flashed-trial 含 dtbo_a LUN 闸" 'check-label dtbo_a --dev $dtbo_dev' "$TRIAL"
+check_has "flashed-trial 有 PART_LUN_MISMATCH verdict" "VERDICT=PART_LUN_MISMATCH" "$TRIAL"
+check_has "flashed-trial 有 NO_LINUX_PREFLIGHT verdict" "VERDICT=NO_LINUX_PREFLIGHT" "$TRIAL"
+line_pre=$(grep -n '== \[pre\] Linux 预检' "$TRIAL" | head -1 | cut -d: -f1)
+line_trialgate=$(grep -n 'trial.sh" gate' "$TRIAL" | head -1 | cut -d: -f1)
+line_reboot=$(grep -n 'Linux → fastboot' "$TRIAL" | head -1 | cut -d: -f1)
+line_flash=$(grep -n 'fbx flash "\$PART"' "$TRIAL" | head -1 | cut -d: -f1)
+if [ -n "$line_pre" ] && [ -n "$line_trialgate" ] && [ -n "$line_reboot" ] && [ -n "$line_flash" ] && [ "$line_pre" -lt "$line_trialgate" ] && [ "$line_trialgate" -lt "$line_reboot" ] && [ "$line_reboot" -lt "$line_flash" ]; then
+	ok "flashed-trial 预检(Linux) 在 trial gate / 进 fastboot / 刷写之前（行 $line_pre<$line_trialgate<$line_reboot<$line_flash）"
+else
+	bad "flashed-trial 预检顺序异常（pre=$line_pre gate=$line_trialgate reboot=$line_reboot flash=$line_flash）"
+fi
 
 echo "==== selftest: pass=$pass fail=$fail ===="
 [ "$fail" -eq 0 ]

@@ -1,0 +1,30 @@
+### --part boot_a
+[dry-run] uefi-flashed-trial.sh 计划（未访问任何设备/未取锁/未建产物目录）
+[dry-run] part=boot_a slot=a reboot=1 mark_ok=1 label=selftest
+[dry-run] image=/tmp/trial.img size=11 B（O_DIRECT sha 硬门仅在真跑时计算）
+[dry-run] lun_gate=partlun:boot_a->LUN4（真跑在设备 Linux 侧复核 check-label+sysfs，不符拒绝写盘；PITFALLS #686）
+[dry-run] a_slot_prep=check-only：若 dtbo_a 非 READY 则拒绝写盘；需显式 --yes-wipe-dtbo-a 或 --skip-a-slot-prep
+[dry-run] 真跑顺序: Linux 预检(LUN 闸 + 分区尺寸/镜像大小) → [a_slot_prep] → trial gate --slot a → snap pre → reboot bootloader → flash boot_a → set_active a → getvar 读回 → reboot → 断言 → mark-successful a
+[dry-run] 未调用任何 ssh/fastboot/device-ctl/锁（executed_device_commands=0，rc=0）
+rc=0
+### --part recovery_b
+[dry-run] uefi-flashed-trial.sh 计划（未访问任何设备/未取锁/未建产物目录）
+[dry-run] part=recovery_b slot=b reboot=1 mark_ok=1 label=selftest
+[dry-run] image=/tmp/trial.img size=11 B（O_DIRECT sha 硬门仅在真跑时计算）
+[dry-run] lun_gate=partlun:recovery_b->LUN4（真跑在设备 Linux 侧复核 check-label+sysfs，不符拒绝写盘；PITFALLS #686）
+[dry-run] a_slot_prep=not-needed（--part recovery_b 不属 a 槽）
+[dry-run] 真跑顺序: Linux 预检(LUN 闸 + 分区尺寸/镜像大小) → [a_slot_prep] → trial gate --slot b → snap pre → reboot bootloader → flash recovery_b → set_active b → getvar 读回 → reboot → 断言 → mark-successful b
+[dry-run] 未调用任何 ssh/fastboot/device-ctl/锁（executed_device_commands=0，rc=0）
+rc=0
+### --part misc --slot b
+[dry-run] uefi-flashed-trial.sh 计划（未访问任何设备/未取锁/未建产物目录）
+[dry-run] part=misc slot=b reboot=1 mark_ok=1 label=selftest
+[dry-run] image=/tmp/trial.img size=11 B（O_DIRECT sha 硬门仅在真跑时计算）
+[dry-run] lun_gate=partlun:misc->LUN0（真跑在设备 Linux 侧复核 check-label+sysfs，不符拒绝写盘；PITFALLS #686）
+[dry-run] a_slot_prep=not-needed（--part misc 不属 a 槽）
+[dry-run] 真跑顺序: Linux 预检(LUN 闸 + 分区尺寸/镜像大小) → [a_slot_prep] → trial gate --slot b → snap pre → reboot bootloader → flash misc → set_active b → getvar 读回 → reboot → 断言 → mark-successful b
+[dry-run] 未调用任何 ssh/fastboot/device-ctl/锁（executed_device_commands=0，rc=0）
+rc=0
+### --part no_such_part --slot b
+REFUSE: 分区 no_such_part 无法在 partlun 静态表唯一确定 LUN（未知或同名歧义；no_such_part	UNKNOWN）
+rc=2

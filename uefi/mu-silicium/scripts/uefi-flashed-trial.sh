@@ -25,6 +25,12 @@
 #   · `set_active` / `mark-successful` / getvar 读回一律使用解析出的目标槽，不再写死 a；
 #   · dtbo_a 清零只在 `*_a` 分区且显式 `--yes-wipe-dtbo-a` 时才做（现盘 Android a 槽依赖原厂 dtbo_a）；否则拒绝写盘。
 #
+# LUN/分区预检（2027-01-03，PITFALLS #686）：
+#   · 主机侧先用 `device/scripts/partlun.py resolve <part>` 查静态归属表（未知/同名歧义 ⇒ 设备访问前 rc=2 拒绝）；
+#   · 真跑必须先让设备在 Linux（ssh 可达）：把 partlun.py 送上去，用 `check-label <part> --dev $(readlink -f ...)`
+#     校「标签/LUN/sysfs」三者一致，再用 blockdev 读回分区尺寸与镜像大小比较；两项都在**重启进 fastboot 之前**做完，
+#     失败即拒绝写盘（旧版把 blockdev 放在已进 fastboot 之后，ssh 必超时 ⇒ 永远 PART_MISSING）。
+#
 # 铁律（PITFALLS #371/#584/#585/#590）：
 #   · 目标必须显式锁定：SER 或 product 唯一匹配 `elden`，0 个/多个一律 FATAL；
 #   · fastboot 一律单发 + `timeout -k`，输出**不进管道**；
@@ -97,11 +103,21 @@ else
 	echo "REFUSE: 无法从 --part $PART 推断目标槽，需显式 --slot a|b（现盘 active=_b，禁猜槽）" >&2; exit 2
 fi
 IMG=$(cd "$(dirname "$IMG")" && pwd)/$(basename "$IMG")
+# ---- LUN 归属静态表解析/拒绝门（PITFALLS #686；设备访问/加锁/dry-run 之前）----
+PARTLUN=$ROOT/device/scripts/partlun.py
+if [ ! -f "$PARTLUN" ]; then
+	echo "REFUSE: 缺 $PARTLUN（无法做 LUN 归属闸，PITFALLS #686）" >&2; exit 2
+fi
+if ! PART_LUN=$(python3 "$PARTLUN" resolve "$PART" 2>&1); then
+	echo "REFUSE: 分区 $PART 无法在 partlun 静态表唯一确定 LUN（未知或同名歧义；$PART_LUN）" >&2; exit 2
+fi
+PART_LUN=${PART_LUN##*$'\t'}
 if [ "$DRY_RUN" = 1 ]; then
 	IMGSZ=$(stat -c %s "$IMG")
 	echo "[dry-run] uefi-flashed-trial.sh 计划（未访问任何设备/未取锁/未建产物目录）"
 	echo "[dry-run] part=$PART slot=$SLOT reboot=$DO_REBOOT mark_ok=$MARK_OK label=$LABEL"
 	echo "[dry-run] image=$IMG size=$IMGSZ B（O_DIRECT sha 硬门仅在真跑时计算）"
+	echo "[dry-run] lun_gate=partlun:$PART->LUN$PART_LUN（真跑在设备 Linux 侧复核 check-label+sysfs，不符拒绝写盘；PITFALLS #686）"
 	if [ "$PART" != "${PART%_a}" ]; then
 		if [ "$SKIP_ASLOT_PREP" = 1 ]; then
 			echo "[dry-run] a_slot_prep=skipped（--skip-a-slot-prep，自行承担 dtbo_a 风险）"
@@ -113,7 +129,7 @@ if [ "$DRY_RUN" = 1 ]; then
 	else
 		echo "[dry-run] a_slot_prep=not-needed（--part $PART 不属 a 槽）"
 	fi
-	echo "[dry-run] 真跑顺序: trial gate --slot $SLOT → snap pre → reboot bootloader → flash $PART → set_active $SLOT → getvar 读回 → reboot → 断言 → mark-successful $SLOT"
+	echo "[dry-run] 真跑顺序: Linux 预检(LUN 闸 + 分区尺寸/镜像大小) → [a_slot_prep] → trial gate --slot $SLOT → snap pre → reboot bootloader → flash $PART → set_active $SLOT → getvar 读回 → reboot → 断言 → mark-successful $SLOT"
 	echo "[dry-run] 未调用任何 ssh/fastboot/device-ctl/锁（executed_device_commands=0，rc=0）"
 	exit 0
 fi
@@ -138,6 +154,14 @@ ensure_slot_attr() {
 	cat "$ROOT/device/scripts/slot-attr.py" | timeout -k 3 60 ssh -o BatchMode=yes -o ConnectTimeout=8 \
 		-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "$TAB" \
 		'cat > /tmp/slot-attr.py && chmod +x /tmp/slot-attr.py' 2>/dev/null
+}
+
+# LUN 归属闸工具在设备侧也用同一份静态表（与 slot-attr.py 同款推送法）
+ensure_partlun() {
+	sshc 'test -f /tmp/partlun.py' 10 && return 0
+	cat "$PARTLUN" | timeout -k 3 60 ssh -o BatchMode=yes -o ConnectTimeout=8 \
+		-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "$TAB" \
+		'cat > /tmp/partlun.py && chmod +x /tmp/partlun.py' 2>/dev/null
 }
 
 # ---- 目标锁定（product 唯一匹配）----
@@ -256,12 +280,51 @@ a_slot_prep() {
 		say "FATAL: dtbo_a 需要清零（否则卡 logo），但目标未锁定。先跑 SER=<SN> uefi/slot-gpt-bcb/scripts/uefi-a-slot-prepare.sh --yes-wipe-dtbo-a，"
 		say "       或显式 --skip-a-slot-prep 自行承担风险。"
 		return 1; }
+	ensure_partlun
+	local dtbo_dev dtbo_gate_rc
+	dtbo_dev=$(sshc "d=\$(readlink -f /dev/disk/by-partlabel/dtbo_a); [ -b \"\$d\" ] && printf '%s\\n' \"\$d\"" 20 2>/dev/null | head -1)
+	if [ -z "${dtbo_dev:-}" ]; then
+		say "FATAL: 读不到设备上的 /dev/disk/by-partlabel/dtbo_a —— 拒绝清 dtbo_a"; return 1
+	fi
+	dtbo_gate_rc=0
+	sshc "python3 /tmp/partlun.py check-label dtbo_a --dev $dtbo_dev" 30 > "$OUTDIR/lun-gate-dtbo-a.txt" 2>&1 || dtbo_gate_rc=$?
+	say "   dtbo_a LUN 归属闸：$(tr '\n' ' ' < "$OUTDIR/lun-gate-dtbo-a.txt")"
+	[ "$dtbo_gate_rc" = 0 ] || { say "FATAL: dtbo_a LUN 归属闸未通过（rc=$dtbo_gate_rc）—— 拒绝清 dtbo_a（PITFALLS #686）"; return 1; }
 	say "   调 uefi/slot-gpt-bcb/scripts/uefi-a-slot-prepare.sh --yes-wipe-dtbo-a（备份 → 写 32 MiB 全 0 → 读回校验）"
 	SER="$SER" bash "$ROOT/uefi/slot-gpt-bcb/scripts/uefi-a-slot-prepare.sh" --yes-wipe-dtbo-a || { say "FATAL: a 槽 dtbo 前置失败"; return 1; }
 	st=$(bash "$ROOT/uefi/slot-gpt-bcb/scripts/uefi-a-slot-prepare.sh" --check 2>/dev/null | grep -oE 'STATUS=[A-Z_]+' | head -1)
 	[ "$st" = "STATUS=READY" ] || { say "FATAL: 写后复检仍非 READY（${st:-?}）"; return 1; }
 	say "   a 槽 dtbo 前置 OK（读回 = 全 0）"
 }
+
+# ---- [pre] Linux 侧只读预检：LUN 归属闸 + 分区尺寸/镜像大小（必须在任何写盘/进 fastboot 之前）----
+# 2027-01-03：旧版把这两项放在 reboot bootloader 之后（fastboot 态 ssh 必超时 ⇒ 恒 PART_MISSING）。
+say "== [pre] Linux 预检（partlun 静态表期望 $PART -> LUN$PART_LUN；ssh 只读）"
+ensure_partlun
+PART_DEV=$(sshc "d=\$(readlink -f /dev/disk/by-partlabel/$PART); [ -b \"\$d\" ] && printf '%s\\n' \"\$d\"" 20 2>/dev/null | head -1)
+if [ -z "${PART_DEV:-}" ]; then
+	say "FATAL: 读不到设备上的 /dev/disk/by-partlabel/$PART（分区名错，或设备不在 Linux 导致 ssh 不可达）"
+	say "       本脚本的 LUN/GPT 预检需要设备在 Linux；请先回 Linux 再发（拒绝在 fastboot 盲刷）"
+	echo "VERDICT=NO_LINUX_PREFLIGHT" > "$OUTDIR/verdict.txt"; exit 6
+fi
+say "   目标节点 $PART_DEV（readlink -f /dev/disk/by-partlabel/$PART）"
+LUN_RC=0
+sshc "python3 /tmp/partlun.py check-label $PART --dev $PART_DEV" 30 > "$OUTDIR/lun-gate.txt" 2>&1 || LUN_RC=$?
+say "   LUN 归属闸：$(tr '\n' ' ' < "$OUTDIR/lun-gate.txt")"
+if [ "$LUN_RC" != 0 ]; then
+	say "FATAL: 分区 $PART 的 LUN 归属闸未通过（rc=$LUN_RC；期望 LUN$PART_LUN）—— 拒绝写盘（PITFALLS #686）"
+	echo "VERDICT=PART_LUN_MISMATCH" > "$OUTDIR/verdict.txt"; exit 6
+fi
+PSZ=$(sshc "blockdev --getsize64 $PART_DEV" 20 2>/dev/null | tr -dc '0-9')
+say "   目标分区 $PART 尺寸=${PSZ:-读不到} B ; 镜像 $IMGSZ B"
+if [ -z "${PSZ:-}" ]; then
+	say "FATAL: 读不到 $PART_DEV 的尺寸（blockdev 失败）"
+	echo "VERDICT=PART_MISSING" > "$OUTDIR/verdict.txt"; exit 6
+fi
+if [ "$IMGSZ" -gt "$PSZ" ]; then
+	say "FATAL: 镜像 $IMGSZ B 大于分区 $PSZ B —— 写下去必然截断"
+	echo "VERDICT=PART_TOO_SMALL" > "$OUTDIR/verdict.txt"; exit 6
+fi
 
 case "$PART" in
 	*_a)
@@ -312,17 +375,8 @@ done
 resolve_target || exit 3
 say "fastboot 在线: $(echo "$_FB_OUT")"
 
-# GPT 核对（P0 类：写之前确认分区存在且装得下镜像；dd/fastboot 都不会替你查）
-PSZ=$(sshc "blockdev --getsize64 /dev/disk/by-partlabel/$PART" 20 2>/dev/null | tr -dc '0-9')
-say "目标分区 $PART 尺寸=${PSZ:-读不到} B ; 镜像 $IMGSZ B"
-if [ -z "${PSZ:-}" ]; then
-	say "FATAL: 读不到 /dev/disk/by-partlabel/$PART（分区名错？设备不在 Linux？）"
-	echo "VERDICT=PART_MISSING" > "$OUTDIR/verdict.txt"; exit 6
-fi
-if [ "$IMGSZ" -gt "$PSZ" ]; then
-	say "FATAL: 镜像 $IMGSZ B 大于分区 $PSZ B —— 写下去必然截断"
-	echo "VERDICT=PART_TOO_SMALL" > "$OUTDIR/verdict.txt"; exit 6
-fi
+# GPT/LUN 预检已在 [pre] Linux 侧完成（$PART -> $PART_DEV，LUN$PART_LUN，PSZ=$PSZ B，镜像 $IMGSZ B）
+say "   [pre] 预检已通过：$PART=$PART_DEV LUN$PART_LUN 尺寸 $PSZ B ≥ 镜像 $IMGSZ B"
 
 say "== [3/6] flash $PART"
 t_flash0=$(date +%s.%N)
