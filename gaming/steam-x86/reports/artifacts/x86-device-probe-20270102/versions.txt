@@ -1,0 +1,7 @@
+device_ssh=root@192.168.7.1
+device_rootfs=/root/glibc-rootfs
+box64_version=Box64 arm64 v0.4.5 4a7c358a7 with Dynarec built on Dec 15 2026 00:22:11
+box64_sha256=58e26dabbff224b34abcdd55418386fe54584c11d5e85d8a65d3827c0176e059
+libprobe_sha256=ce0f5915a9ce969dd16e0802125b5f3a6c7089ae783c787417df4a493fb09401
+dynprobe_sha256=86a6f8dafda3134400cc4138e8b73ad4c6d097e1835b92d2b077d45ce38e02aa
+probe_sha256=6e0854badc79827d5df1f26c5365daac4f2019700aa28b49d293a5535ce8422c

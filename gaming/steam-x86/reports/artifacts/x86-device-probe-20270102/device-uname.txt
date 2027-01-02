@@ -1,0 +1,2 @@
+Linux elden 7.4.0-rc6-debug-vk189-suspend-rustbinder-g0c176e8fd5eb #1 SMP PREEMPT Wed Dec 16 11:49:25 CST 2026 aarch64 GNU/Linux
+dt_model=Lenovo Legion Y700 Gen4

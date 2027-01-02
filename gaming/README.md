@@ -5,7 +5,7 @@
 
 ## 进度与下一步
 
-**2027-01-02 · Steam / Proton。** [Box64 宿主重建](steam-x86/reports/x86-host-rebuild-20261228.md)验证静态 x86_64 探针；[动态 ELF 基线](steam-x86/reports/x86-dyn-elf-baseline-20270102.md) 已补：动态 PIE + 自建 x86_64 DSO `libx86probe.so` 由 box64 以 emulated 路径加载（`dso_value=5a5a1234`），正/反例退出码 0/7、stderr 空。仍仅宿主双层模拟（qemu-aarch64+box64），**Wine/PE 未部署、非 wrapped 库（GL/Vulkan 等）未验、平板 chroot 重建与真机未做**。下一步在平板重建环境并记录 Proton 实际启动；真实登录及二次验证由本人完成，分别记录下载和 Proton 实际启动结果，不记录账号信息。
+**2027-01-02 · Steam / Proton。** [Box64 宿主重建](steam-x86/reports/x86-host-rebuild-20261228.md)验证静态 x86_64 探针；[动态 ELF 基线](steam-x86/reports/x86-dyn-elf-baseline-20270102.md) 已补：动态 PIE + 自建 x86_64 DSO `libx86probe.so` 由 box64 以 emulated 路径加载（`dso_value=5a5a1234`），正/反例退出码 0/7、stderr 空。[设备侧上机](steam-x86/reports/x86-device-probe-20270102.md) 已补：`/root/glibc-rootfs` 在 Y700 真机重建，chroot 内 box64 0.4.5 Dynarec 跑通静态/动态 x86_64 探针与 DSO（`dso_value=5a5a1234`，正/反例 rc 0/7、stderr 空，`Using emulated …libx86probe.so`）。**Wine/PE 未部署、非 wrapped 库（GL/Vulkan 等）未验**。下一步恢复 ARM64 Steam 树/Proton 部署并在图形会话记录 Proton 实际启动；真实登录及二次验证由本人完成，分别记录下载和 Proton 实际启动结果，不记录账号信息。
 
 **Limbus**：[兼容性记录](../integrity/README.md#进度与下一步)仍未确认退出原因，不能从宿主探针推断游戏可运行。
 
@@ -16,7 +16,7 @@
   - `scripts/limbus-rootcap/`、`scripts/limbus-localversion-ab-arm.sh`：主机侧套件/selftest 夹具/身份 A/B 脚本
   - `docs/plans/lane-limbus-appsealing-PLAN.md`
 - `steam-x86/`：**G3 原生 ARM64 Steam / Proton / x86 兼容层**
-  - `scripts/steam/`（bootstrap/旧 weston 启动器 + `steam-xwayland-launch.sh` standalone Xwayland 启动器 + `osk-toggle.sh` OSK 开关）、`scripts/{win-x86-*,denial-x86-*,fetch-x86-assets.sh}`
+  - `scripts/steam/`（bootstrap/旧 weston 启动器 + `steam-xwayland-launch.sh` standalone Xwayland 启动器 + `osk-toggle.sh` OSK 开关）、`scripts/{win-x86-*,host-x86-prefix-rebuild.sh,device-x86-probe.sh,denial-x86-*,fetch-x86-assets.sh}`
   - `desktop/`、`assets/`、`docs/STEAM-PROTON.md`、`docs/plans/lane-g3-x86-PLAN.md`
 - `scripts/`（主题根通用件）：`build-ffrumble.sh` / `ffrumble.c`（触觉 EV_FF 客户端；被 `distro/packaging/elden-userland/`、`phosh/scripts/deploy-desktop-shell.sh` 引用）、`hk-save-decrypt.py`。
 - `archive/`：历史归档（旧轮次/旧报告/旧计划），默认不检索。

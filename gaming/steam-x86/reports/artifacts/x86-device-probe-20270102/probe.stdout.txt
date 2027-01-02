@@ -1,0 +1,9 @@
+probe=x86_64-box64
+argv0=/root/probe-x86_64
+argc=1
+uname.sysname=Linux
+uname.machine=x86_64
+pointer_bits=64
+endian=little
+checksum=2e762cc25e116f20
+probe_rc=0

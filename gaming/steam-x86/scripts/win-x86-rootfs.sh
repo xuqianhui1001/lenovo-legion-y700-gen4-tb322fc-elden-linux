@@ -1,8 +1,9 @@
 #!/bin/bash
 # win-x86-rootfs.sh — 构建/部署 glibc aarch64 rootfs（Win-x86 转译 PoC 阶段A）
 #
-# ⛔ STALE 2026-11-29（lane C 审计）：设备侧默认路径 `/root/glibc-rootfs` 2026-10-28 实测已不存在
-#   （PoC 阶段收尾后清理）；`--deploy`/`deploy` 会 scp 到该路径并失败。复跑前需先重建设备侧目录。
+# 历史注（2026-11-29 lane C 审计）：设备侧 `/root/glibc-rootfs` 曾于 2026-10-28 实测不存在；
+#   2027-01-02 已用 host-x86-prefix-rebuild.sh 构建 + device-x86-probe.sh 重新部署到设备
+#   `/root/glibc-rootfs` 并跑通 box64 静态/动态探针（见 reports/x86-device-probe-20270102.md）。
 #
 # 主机侧（本机 x86_64，交叉构建）：下载 Ubuntu base arm64 并解包成可 chroot 目录；
 # 或用 --debootstrap 走 debootstrap+qemu-user-static 交叉构建 Debian/Ubuntu rootfs。
