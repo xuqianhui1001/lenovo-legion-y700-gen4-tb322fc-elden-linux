@@ -15,6 +15,8 @@ const { HUB_PATHS, hubFetchJson, isLocalEndpoint, resolveHubEndpoint } = pi('pi-
 const { listLivePresence, peerSessionPresence } = pi('pi-session-registry/lib');
 const cwd = realpathSync(join(import.meta.dirname, '..', '..'));
 const dryRun = process.argv.includes('--dry-run');
+const spawnDelayMs = Number.parseInt(process.env.PI_TOPIC_KEEPALIVE_SPAWN_DELAY_MS ?? '10000', 10);
+const poolStatusUrl = process.env.PI_TOPIC_KEEPALIVE_POOL_STATUS_URL ?? 'http://127.0.0.1:4000/pool/status';
 
 function fail(reason) {
     console.error('topic-keepalive:', reason);
@@ -67,6 +69,21 @@ function localSessions() {
             .filter(entry => typeof entry?.cwd === 'string' && isAbsolute(entry.cwd));
     } catch {
         fail('local session registry unavailable');
+    }
+}
+
+async function poolReady() {
+    if (poolStatusUrl === 'off') return { ready: true };
+    try {
+        const response = await fetch(poolStatusUrl, { signal: AbortSignal.timeout(3000) });
+        if (!response.ok) return { ready: false, reason: `pool HTTP ${response.status}` };
+        const status = await response.json();
+        if (status?.state !== 'healthy') return { ready: false, reason: `pool state=${status?.state}` };
+        const group = status?.signal?.upstream?.groups?.default;
+        if (group && group.status !== 'healthy') return { ready: false, reason: `default group=${group.status}` };
+        return { ready: true };
+    } catch (error) {
+        return { ready: false, reason: `pool status unavailable (${error?.name || 'error'})` };
     }
 }
 
@@ -144,6 +161,7 @@ async function tick() {
 
     let busy = 0, spawned = 0, deferred = 0, failed = 0;
     let stop = null;
+    let lastSpawnAt = 0;
     for (let i = 0; i < ordered.length; i += 1) {
         const topic = ordered[i];
         if (stop) { deferred += 1; continue; }
@@ -158,7 +176,19 @@ async function tick() {
             spawned += 1;
             continue;
         }
+        if (lastSpawnAt && spawnDelayMs > 0) {
+            const wait = lastSpawnAt + spawnDelayMs - Date.now();
+            if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
+        }
+        const pool = await poolReady();
+        if (!pool.ready) {
+            deferred += 1;
+            stop = pool.reason;
+            console.log(`topic-keepalive: ${topic.name} deferred: ${pool.reason}`);
+            continue;
+        }
         const outcome = spawnTopic(topic, sessions);
+        lastSpawnAt = Date.now();
         if (outcome.kind === 'spawned') {
             spawned += 1;
             console.log(`topic-keepalive: ${topic.name} spawned session=${outcome.sessionId}`);

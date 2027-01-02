@@ -76,7 +76,10 @@ for (const [name, pattern, status = 0] of [
         if (name === 'locked') args.unshift('flock', join(home, 'elden-topic-keepalive.lock'));
         const result = spawnSync(args.shift(), args, {
             cwd: root, encoding: 'utf8', timeout: 10000,
-            env: { CASE: name, HOME: home, XDG_RUNTIME_DIR: home, PATH: home + ':/usr/bin:/bin' },
+            env: {
+                CASE: name, HOME: home, XDG_RUNTIME_DIR: home, PATH: home + ':/usr/bin:/bin',
+                PI_TOPIC_KEEPALIVE_SPAWN_DELAY_MS: '0', PI_TOPIC_KEEPALIVE_POOL_STATUS_URL: 'off',
+            },
         });
         assert.equal(result.status, status, result.stderr + result.stdout);
         assert.match(result.stdout + result.stderr, pattern);
