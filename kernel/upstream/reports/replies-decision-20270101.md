@@ -1,5 +1,7 @@
 # 三封内核原线程回信 · 2027-01-01 UTC
 
+> 归并说明（2027-01-03）：本文是 `mail/replies-20270101` 隔离树的投前与回填记录，已随 7 个提交并入主干保留作历史证据；生产投递与当前结论以[主仓回信决定](mail-reply-gate-decision-20270101.md)和[实发账](../versions/send-log.tsv)为准。
+
 **3/3 封均已投递，列表原文回读 12/12。主仓代发 2 封，本人另投 1 封，不重发。** 以[主仓核账](https://github.com/xuqianhui1001/lenovo-legion-y700-gen4-tb322fc-elden-linux/blob/64c484ab2852b6713766e4f8713e45161b171906/kernel/upstream/reports/mail-reply-gate-decision-20270101.md#实际投递)和[生产实发账](https://github.com/xuqianhui1001/lenovo-legion-y700-gen4-tb322fc-elden-linux/blob/64c484ab2852b6713766e4f8713e45161b171906/kernel/upstream/versions/send-log.tsv#L105-L107)为准，隔离树的账不是生产账。
 
 - 09:35:20 UTC [pstore v2](https://lore.kernel.org/linux-fsdevel/179879612053.2089272.13075932643942864559@mail.ustc.edu.cn/)、09:35:21 [USB v19](https://lore.kernel.org/linux-usb/179879612125.2089501.12681367444182852555@mail.ustc.edu.cn/) 分别在我方原 cover 下请求暂缓合入。两封沿用原展示指纹，经主仓严格回执、登记、排期和预演后各投一次。已核 Sent Items、lore 全线程和 Patchwork 评论。

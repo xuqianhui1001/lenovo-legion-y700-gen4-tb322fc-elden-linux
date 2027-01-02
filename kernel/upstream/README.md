@@ -11,7 +11,7 @@
 
 - **待跟踪**：按[投递账](versions/send-log.tsv)逐线程核 MDSS v9、elden DTS v14 与 boot、WCN7861 BT v6、CAMSS v3、battmgr SDP v17 和 AW99706。双箱只读查询在本地已复核；用 [mailctl](scripts/mailctl.py) 查回信，非零退出不能记为无信。[PR 清单](../../upstream/versions/upstream-watch.tsv)另跟 HexagonRPC #31/#35、AudioReach #99。
 - **2027-01-02 查信**：MDSS v9 1/3 获 krzk `Reviewed-by`（08:51:32Z，仅 1/3，无需回帖或重发），见 [M8 mdss v9 报告](../display/reports/m8-mdss-v9-krzk-reviewed-by-20270102.md)。
-- **归档**：对照 [1 月 1 日的回信规则](reports/mail-reply-gate-decision-20270101.md)与实发回执，核完 `mail/replies-20270101` 相对主线的 7 个提交再决定如何归并。不能凭工作树干净就删除或再投。
+- **2027-01-03 归档**：`mail/replies-20270101` 的 7 个提交已对照 [1 月 1 日的回信规则](reports/mail-reply-gate-decision-20270101.md)与实发回执核完并归并；三封定稿、预检/复核快照与[隔离树决定记录](reports/replies-decision-20270101.md)留在主干（含批准台账引用的展示版 `81500ffa8f`、记录 `5bce6ac18c`），生产账仍以主仓决定与[实发账](versions/send-log.tsv)为准。隔离 worktree 与分支已删，三封不重发。
 
 ## 容易误判的结果
 
