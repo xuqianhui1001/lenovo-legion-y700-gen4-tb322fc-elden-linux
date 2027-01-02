@@ -1,0 +1,50 @@
+Subject: [EXPERIMENT ONLY] H2-C1: keep tail observer shared state on PID 1
+
+Apply after 0003 with -p1 in a copy of kernel/general/drafts/h2-ufs-late/
+(module only). Only ordinary PID 1 restart state is mutated; ineligible
+kmsg_dump callbacks return before reading prepared or writing diag_reason,
+and a non-PID 1 kernel_restart does not commit a frame. No wire change.
+
+--- a/h2_blk_late.c
++++ b/h2_blk_late.c
+@@ -101,7 +101,8 @@
+ 
+ static int request(struct notifier_block *nb, unsigned long action, void *cmd)
+ {
+-	ordinary = action == SYS_RESTART && !cmd && current->pid == 1;
++	if (current->pid == 1)
++		ordinary = action == SYS_RESTART && !cmd;
+ 	return NOTIFY_DONE;
+ }
+ static struct notifier_block request_nb = { .notifier_call = request };
+@@ -110,7 +111,7 @@
+ {
+ 	struct kmsg_dump_iter it;
+ 
+-	if (ordinary && current->pid == 1) {
++	if (current->pid == 1 && ordinary) {
+ 		kmsg_dump_rewind(&it);
+ 		floor_seq = it.next_seq;
+ 		prepared = true;
+@@ -181,8 +182,10 @@
+ 	u64 start, seq, end, elapsed;
+ 	size_t n, need;
+ 
+-	if (why->reason != KMSG_DUMP_SHUTDOWN || system_state != SYSTEM_RESTART ||
+-	    current->pid != 1 || !prepared) {
++	if (why->reason != KMSG_DUMP_SHUTDOWN || current->pid != 1 ||
++	    system_state != SYSTEM_RESTART)
++		return;
++	if (!prepared) {
+ 		diag_reason = 1;
+ 		return;
+ 	}
+@@ -254,6 +257,8 @@
+ {
+ 	struct frame diag;
+ 
++	if (current->pid != 1)
++		return;
+ 	if (captured) {
+ 		captured = false;
+ 		put_frame(&line);

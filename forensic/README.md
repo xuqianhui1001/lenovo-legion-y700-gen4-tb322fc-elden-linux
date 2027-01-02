@@ -8,7 +8,7 @@
 
 ## 进度与下一步
 
-**2027-01-02 · H2-C1。** [B18 生产实读](reports/h2-c1-early-cache-device-20270102.md)两笔只有 EUI，符合 B17 要求的 NAA 为 0；[B19 替代根盘识别离线设计](reports/h2-c1-early-alt-root-20270102.md)表明 EUI 单独仍会在[同位副本反例](reports/h2-c1-early-root-20270101.md)上认错且缺独立预期，未放宽 B17；新鲜根内挑战可拒收写前既有副本，但需生产根写入与另行批准，未上机。三次启动同根样本仍为 0 组。晚期 [K3](reports/h2-c1-tail-qemu-20270101.md) 是另一条诊断，需单独审包，尚未入上机包。另修复 [D 晚期重放测试](scripts/test-h2-late-qemu.py)：默认从归档 `forensic/reports/artifacts/h2-c1-late-restart-20261230/qemu/` 读取并兼容 `serial.txt`/`mailbox.txt`，`-v` 不再被当作目录，7/7 通过；离线复核不改变原四轮与真机边界。
+**2027-01-02 · H2-C1。** [B18 生产实读](reports/h2-c1-early-cache-device-20270102.md)两笔只有 EUI，符合 B17 要求的 NAA 为 0；[B19 替代根盘识别离线设计](reports/h2-c1-early-alt-root-20270102.md)表明 EUI 单独仍会在[同位副本反例](reports/h2-c1-early-root-20270101.md)上认错且缺独立预期，未放宽 B17；新鲜根内挑战可拒收写前既有副本，但需生产根写入与另行批准，未上机。三次启动同根样本仍为 0 组。晚期 [K3](reports/h2-c1-tail-qemu-20270101.md) 是另一条诊断，需单独审包，尚未入上机包；[K4 离线并发预审](reports/h2-c1-tail-isolate-20270103.md)用候选补丁 0004 把观察器共享状态限制到 PID 1，宿主 4/4 与两轮 QEMU 各 9/9 通过，仍未上机/未入包。另修复 [D 晚期重放测试](scripts/test-h2-late-qemu.py)：默认从归档 `forensic/reports/artifacts/h2-c1-late-restart-20261230/qemu/` 读取并兼容 `serial.txt`/`mailbox.txt`，`-v` 不再被当作目录，7/7 通过；离线复核不改变原四轮与真机边界。
 
 **D23**：[kdump 全链](scripts/d23-kdump-run.sh)仍缺批准的重启窗口。先预演，真正验收须能从触发追到崩溃内核、转储和回生产；模拟串口复位不计入。
 
@@ -26,7 +26,7 @@
 ## 按问题找入口
 
 - **H2-C1 串口与重启** → [晚期重启原行和独立出口](reports/h2-c1-late-restart-20261230.md) · [A3.4：Plymouth 与 UFS 配对](reports/h2-c1-a3-ufs-pair.md) · [A4.8：模拟 ACM 断开与重绑](reports/h2-c1-ufs-acm-20270101.md)。先导 5 个客体中 4 个读到重启原行并复位，1 个截止时只有初始 ARM 帧；定时 sham/bind 配对延到 165 s 后 2 个 sham 仍为 ARM、2 个 bind 均复位但服务路径分 Started 与 timeout/SIGKILL。追加的 6 轮 PTY 探针中 4 轮默认配置见成功 TIOCCONS 与 PID1 写余量归零，2 轮 `plymouth.nolog` 无 TIOCCONS、串口写等待仍在但 PID1 经超时清理后复位；均为 QEMU，不证明真机根因。
-- **H2-C1 启动与观察窗口** → [B5 临时服务对照](reports/h2-c1-early-unit-20270101.md) · [B6 真实 udevd 激活前后样与迟到回读](reports/h2-c1-early-udevd-20270101.md) · [B7 独立 ext4 文件跨启动读回与 B7.HW 诊断条件](reports/h2-c1-early-file-20270101.md#b7hw-后续上机)（前置读数见 B18） · [K3 同核改变写者注册次序](reports/h2-c1-tail-qemu-20270101.md)（两项完整实验均未上机、未部署）。另见 [B8 逐笔复算与错轮反例](reports/h2-c1-early-samples-20270101.md) · [B9 ext4 共块与只读恢复](reports/h2-c1-early-ext4-20270101.md) · [B10 未卸载时的原件与恢复副本](reports/h2-c1-early-cut-20270101.md)。隔离实验和离线回放都不是设备放行依据。
+- **H2-C1 启动与观察窗口** → [B5 临时服务对照](reports/h2-c1-early-unit-20270101.md) · [B6 真实 udevd 激活前后样与迟到回读](reports/h2-c1-early-udevd-20270101.md) · [B7 独立 ext4 文件跨启动读回与 B7.HW 诊断条件](reports/h2-c1-early-file-20270101.md#b7hw-后续上机)（前置读数见 B18） · [K3 同核改变写者注册次序](reports/h2-c1-tail-qemu-20270101.md)（两项完整实验均未上机、未部署） · [K4 PID 1 隔离预审](reports/h2-c1-tail-isolate-20270103.md)（候选补丁，未入包）。另见 [B8 逐笔复算与错轮反例](reports/h2-c1-early-samples-20270101.md) · [B9 ext4 共块与只读恢复](reports/h2-c1-early-ext4-20270101.md) · [B10 未卸载时的原件与恢复副本](reports/h2-c1-early-cut-20270101.md)。隔离实验和离线回放都不是设备放行依据。
 - **H2-C1 日志时间** → [B11 同启动两次读尾与 udevd 激活](reports/h2-c1-early-clock-20270101.md)。3/3 普通轮激活晚于早读尾、早于 Started 日志；用首次后样代替激活会判反。
 - **H2-C1 防重发与切根** → [B12 宿主单次消费账](reports/h2-c1-early-ledger-20270101.md) · [B13 双阶段 `/init` 交接](reports/h2-c1-early-handoff-20270101.md)。空槽不是重发依据；无盘 QEMU 中移交 `/run` 后 2/2 有回执，额外挂载覆盖后 0/2。
 - **H2-C1 实际根归属** → [B14–17 三阶段同根、只读 ext4 切根、双 LUN 与 SCSI 缓存对照](reports/h2-c1-early-root-20270101.md)。同次核唯一挂载 ID 和父盘代次，跨启动核独立存储标识和 LUN；同位同标识副本 2/2 不可辨，真机可归属 0 组。[B18 生产缓存实读](reports/h2-c1-early-cache-device-20270102.md)仅 EUI、合格 NAA 0；[B19 离线设计](reports/h2-c1-early-alt-root-20270102.md)未放宽 B17。

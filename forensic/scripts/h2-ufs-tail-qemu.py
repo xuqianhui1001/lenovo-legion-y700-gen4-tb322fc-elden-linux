@@ -26,18 +26,24 @@ BASE = OUT / VARIANTS['v2']['bundle_dir']
 OLD = BASE / 'bundle/h2_blk_late.ko'
 PCI = BASE / 'pci/ufshcd-pci.ko'
 PATCH = ROOT / 'kernel/usb/patches/h2-ufs-late/0003-h2-tail-debug.patch'
-PATCHED = 'e2df3190127c4ea5be96fc3c1174ed17022e001cb535e7b1dfb826d02cc02828'
+ISOLATE = ROOT / 'kernel/usb/patches/h2-ufs-late/0004-h2-tail-pid1-isolation.patch'
+PATCHED = {
+    False: 'e2df3190127c4ea5be96fc3c1174ed17022e001cb535e7b1dfb826d02cc02828',
+    True: 'ed188e5ea09b077882e0284c3d79c666b8e763d73987ae2b9ebdb560beec88ca',
+}
 CASES = ('last', 'old', 'next', 'duplicate', 'after', 'no-time', 'off', 'gap', 'timeout')
 FAULT = ('gap', 'timeout')
 
 
-def build(work):
+def build(work, isolate=False):
     src = ROOT / 'kernel/general/drafts/h2-ufs-late'
     module = work / 'h2_blk_late.c'
     shutil.copyfile(src / module.name, module)
     shutil.copyfile(HERE / 'h2_tail_writer.c', work / 'h2_tail_writer.c')
-    sp.run(['patch', '--batch', '--forward', '-F0', '-p1', '-i', PATCH], cwd=work, check=True)
-    need(sha(module) == PATCHED, 'unexpected patched source')
+    patches = [PATCH] + ([ISOLATE] if isolate else [])
+    for patch in patches:
+        sp.run(['patch', '--batch', '--forward', '-F0', '-p1', '-i', patch], cwd=work, check=True)
+    need(sha(module) == PATCHED[isolate], 'unexpected patched source')
     fault = work / 'fault'
     fault.mkdir()
     shutil.copyfile(module, fault / 'witness.inc')
@@ -124,7 +130,7 @@ def verify(case, a, x, boot, token, hit, following):
     return f'DIAG9 +{diag.offset} {diag.status} length={diag.next_length} match={diag.next_match}'
 
 
-def run(work, case):
+def run(work, case, isolate=False):
     dest = work / case
     dest.mkdir()
     writer = work / 'h2_tail_writer.ko'
@@ -132,7 +138,7 @@ def run(work, case):
     initrd = guest(work, dest, case, module, writer)
     token = str(uuid.uuid4())
     cmd = Q['cmdline']('no-time' if case == 'no-time' else 'restart', token, True)
-    meta = dict(limit=55, qmp=[], shutdown=[], case=case, image=sha(IMAGE), module=sha(module),
+    meta = dict(limit=55, qmp=[], shutdown=[], case=case, isolate=isolate, image=sha(IMAGE), module=sha(module),
                 writer=sha(writer), initrd=sha(initrd), pci=sha(PCI), challenge=token)
     disk = dest / 'blk.raw'
     disk.write_bytes(b'K3'.ljust(SLOT_BYTES, b'\0') + ufs.TAIL)
@@ -207,15 +213,17 @@ def replay(rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--replay', type=Path, help='check saved QEMU frames and PL011 excerpts only')
+    parser.add_argument('--isolate', action='store_true',
+                        help='also apply 0004 PID 1 isolation after the K2 patch')
     args = parser.parse_args()
     if args.replay:
         replay(json.loads(args.replay.read_text()))
         return
     need(ufs.variant(dict(image=sha(IMAGE), module=sha(OLD), pci=sha(PCI))) == 'v2', 'UFS2 only')
-    work = Path(tempfile.mkdtemp(prefix='h2-k3-', dir=OUT))
+    work = Path(tempfile.mkdtemp(prefix='h2-k4-' if args.isolate else 'h2-k3-', dir=OUT))
     print('private output:', work, flush=True)
-    build(work)
-    rows = [run(work, case) for case in CASES]
+    build(work, args.isolate)
+    rows = [run(work, case, args.isolate) for case in CASES]
     replay(rows)
     (work / 'guests.json').write_text(json.dumps(rows, indent=2) + '\n')
     print('PASS', len(CASES), 'guests; no hardware')

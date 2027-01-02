@@ -1,0 +1,61 @@
+test_non_pid1_commit_writes_no_frame (__main__.Isolation.test_non_pid1_commit_writes_no_frame) ... ok
+test_non_pid1_dump_cannot_clobber_diagnostic_reason (__main__.Isolation.test_non_pid1_dump_cannot_clobber_diagnostic_reason) ... ok
+test_non_pid1_restart_request_cannot_cancel_line (__main__.Isolation.test_non_pid1_restart_request_cannot_cancel_line) ... ok
+test_ordinary_pid1_output_is_byte_identical (__main__.Isolation.test_ordinary_pid1_output_is_byte_identical) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.181s
+
+OK
+patching file h2_blk_late.c
+test_cli_redacts_text_and_never_returns_success (__main__.TailDebug.test_cli_redacts_text_and_never_returns_success) ... ok
+test_duplicate_is_decided_on_the_whole_record (__main__.TailDebug.test_duplicate_is_decided_on_the_whole_record) ... ok
+test_existing_strict_cli_only_accepts_unique_final_hit (__main__.TailDebug.test_existing_strict_cli_only_accepts_unique_final_hit) ... ok
+test_failures_on_each_advance_do_not_retry_or_leak (__main__.TailDebug.test_failures_on_each_advance_do_not_retry_or_leak) ... ok
+test_lengths_and_padding (__main__.TailDebug.test_lengths_and_padding) ... ok
+test_only_one_successor_and_all_offsets_in_k1_windows (__main__.TailDebug.test_only_one_successor_and_all_offsets_in_k1_windows) ... ok
+test_original_budget_before_between_after (__main__.TailDebug.test_original_budget_before_between_after) ... ok
+test_original_paths_identical_including_read_and_write_counts (__main__.TailDebug.test_original_paths_identical_including_read_and_write_counts) ... ok
+test_reject_corruption_and_resealed_contradictions (__main__.TailDebug.test_reject_corruption_and_resealed_contradictions) ... ok
+test_reject_wrong_round_even_when_crc_is_valid (__main__.TailDebug.test_reject_wrong_round_even_when_crc_is_valid) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.384s
+
+OK
+test_corruption_and_impossible_diagnostics (__main__.TailTests.test_corruption_and_impossible_diagnostics) ... ok
+test_equal_sectors_hide_position_writer_and_duplicate (__main__.TailTests.test_equal_sectors_hide_position_writer_and_duplicate) ... ok
+test_preview_does_not_decide_match_from_a_shared_prefix (__main__.TailTests.test_preview_does_not_decide_match_from_a_shared_prefix) ... ok
+test_proposed_trailer_fits_but_is_not_evidence (__main__.TailTests.test_proposed_trailer_fits_but_is_not_evidence) ... ok
+test_same_reason_and_length_opposite_failures (__main__.TailTests.test_same_reason_and_length_opposite_failures) ... ok
+test_strict_only_when_the_only_hit_is_last (__main__.TailTests.test_strict_only_when_the_only_hit_is_last) ... ok
+test_wrong_round_in_either_frame (__main__.TailTests.test_wrong_round_in_either_frame) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.001s
+
+OK
+test_device_normal_control (__main__.WitnessTests.test_device_normal_control) ... ok
+test_independent_serial_truth (__main__.WitnessTests.test_independent_serial_truth) ... ok
+test_layout_crc_and_identity (__main__.WitnessTests.test_layout_crc_and_identity) ... ok
+test_neither_reader_passes_wide_or_malformed (__main__.WitnessTests.test_neither_reader_passes_wide_or_malformed) ... ok
+test_noncanonical_record (__main__.WitnessTests.test_noncanonical_record) ... ok
+test_qemu_two_lines_three_arms (__main__.WitnessTests.test_qemu_two_lines_three_arms) ... ok
+test_sequences_and_arm_fields (__main__.WitnessTests.test_sequences_and_arm_fields) ... ok
+test_window_and_time_boundaries (__main__.WitnessTests.test_window_and_time_boundaries) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.206s
+
+OK
+
+python3 -OB scripts/h2_ufs_tail_isolate_test.py
+test_non_pid1_commit_writes_no_frame (__main__.Isolation.test_non_pid1_commit_writes_no_frame) ... ok
+test_non_pid1_dump_cannot_clobber_diagnostic_reason (__main__.Isolation.test_non_pid1_dump_cannot_clobber_diagnostic_reason) ... ok
+test_non_pid1_restart_request_cannot_cancel_line (__main__.Isolation.test_non_pid1_restart_request_cannot_cancel_line) ... ok
+test_ordinary_pid1_output_is_byte_identical (__main__.Isolation.test_ordinary_pid1_output_is_byte_identical) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.170s
+
+OK

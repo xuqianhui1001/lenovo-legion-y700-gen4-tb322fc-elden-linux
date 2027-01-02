@@ -121,10 +121,14 @@ static ssize_t kernel_read(struct file *f, void *p, size_t n, loff_t *pos)
 
 #include "witness.inc"
 
-/* argv: debug fault target-index measure-ns text-ns records... */
+/* argv: debug fault target-index measure-ns text-ns records...
+ * Optional H2_HOST_HOOK=other-restart|other-dump|other-commit injects one
+ * synthetic non-PID-1 call at that point; unset preserves the old flow.
+ */
 int main(int argc, char **argv)
 {
 	struct kmsg_dump_detail why = { KMSG_DUMP_SHUTDOWN };
+	const char *hook = getenv("H2_HOST_HOOK");
 
 	assert(argc >= 6);
 	debug = atoi(argv[1]);
@@ -140,9 +144,30 @@ int main(int argc, char **argv)
 	arm.floor = arm.seq = arm.end = 90;
 	line = arm;
 	request_nb.notifier_call(&request_nb, SYS_RESTART, NULL);
+	if (hook && !strcmp(hook, "other-restart")) {
+		pid1.pid = 2;
+		request_nb.notifier_call(&request_nb, SYS_RESTART, NULL);
+		pid1.pid = 1;
+	}
 	prepare(NULL);
 	observer.dump(&observer, &why);
-	assert(!writes && rewinds == 2 && !prepared);
+	assert(!writes && !prepared);
+	if (!hook)
+		assert(rewinds == 2);
+	if (hook && !strcmp(hook, "other-dump")) {
+		struct kmsg_dump_detail other = { KMSG_DUMP_SHUTDOWN };
+
+		pid1.pid = 2;
+		observer.dump(&observer, &other);
+		pid1.pid = 1;
+	}
+	if (hook && !strcmp(hook, "other-commit")) {
+		pid1.pid = 2;
+		commit();
+		pid1.pid = 1;
+		printf("%u %u %u\n", measures, texts, writes);
+		return fwrite(sector, 1, sizeof(sector), stdout) != sizeof(sector);
+	}
 	commit();
 	printf("%u %u %u\n", measures, texts, writes);
 	return fwrite(sector, 1, sizeof(sector), stdout) != sizeof(sector);
