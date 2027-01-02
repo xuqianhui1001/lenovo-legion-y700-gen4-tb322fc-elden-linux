@@ -1,0 +1,6 @@
+kernel/general/reports/artifacts/pstore-initrd-v3-qemu-20261230/overlap-reserved-nomap/Image.guard.reserved.0x4ff00000.log
+SHA-256: 2064312ce4c81a789666d9c963676a8384c6d59ff03ee6e691e48907a6000589
+11: [    0.000000][    T0] OF: reserved mem: Reserved memory: failed to reserve memory for node 'ramoops@4ff00000': base 0x000000004ff00000, size 2 MiB
+13: [    0.000000][    T0] OF: reserved mem: 0x000000004ff00000..0x00000000500fffff (2048 KiB) nomap non-reusable ramoops@4ff00000
+42: [    0.000000][    T0] Kernel command line: console=ttyAMA0,115200 earlycon=pl011,0x09000000 keep_bootcon loglevel=8 ignore_loglevel panic=-1 initrd=0x50000000,1067651
+113: [    0.374199][    T1] ramoops 4ff00000.ramoops: refusing ramoops 0x4ff00000-0x500fffff: it overlaps initrd pages 0x50000000-0x50104fff
