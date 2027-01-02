@@ -78,9 +78,17 @@ async function poolReady() {
         const response = await fetch(poolStatusUrl, { signal: AbortSignal.timeout(3000) });
         if (!response.ok) return { ready: false, reason: `pool HTTP ${response.status}` };
         const status = await response.json();
-        if (status?.state !== 'healthy') return { ready: false, reason: `pool state=${status?.state}` };
         const group = status?.signal?.upstream?.groups?.default;
-        if (group && group.status !== 'healthy') return { ready: false, reason: `default group=${group.status}` };
+        const retryAfterMs = Math.max(1000, Math.min(10000, (Number(status?.retry?.after_s) || 3) * 1000));
+        if (group) {
+            // Topic agents use the default group (deepseek-flash). Ignore other
+            // groups' flaky state; only defer when default has no usable key.
+            if (group.healthy === false || group.status === 'unavailable' || !(group.available_keys > 0)) {
+                return { ready: false, reason: `default group=${group.status}`, retryAfterMs };
+            }
+            return { ready: true };
+        }
+        if (status?.state !== 'healthy') return { ready: false, reason: `pool state=${status?.state}`, retryAfterMs };
         return { ready: true };
     } catch (error) {
         return { ready: false, reason: `pool status unavailable (${error?.name || 'error'})` };
@@ -162,6 +170,7 @@ async function tick() {
     let busy = 0, spawned = 0, deferred = 0, failed = 0;
     let stop = null;
     let lastSpawnAt = 0;
+    let poolWaitBudget = 60000;
     for (let i = 0; i < ordered.length; i += 1) {
         const topic = ordered[i];
         if (stop) { deferred += 1; continue; }
@@ -180,7 +189,13 @@ async function tick() {
             const wait = lastSpawnAt + spawnDelayMs - Date.now();
             if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
         }
-        const pool = await poolReady();
+        let pool = await poolReady();
+        while (!pool.ready && poolWaitBudget > 0) {
+            const wait = Math.min(poolWaitBudget, pool.retryAfterMs ?? 3000);
+            await new Promise(resolve => setTimeout(resolve, wait));
+            poolWaitBudget -= wait;
+            pool = await poolReady();
+        }
         if (!pool.ready) {
             deferred += 1;
             stop = pool.reason;
