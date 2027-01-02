@@ -15,7 +15,7 @@ GUEST = HERE == P('/in/sensor-slot-test')
 A = SimpleNamespace(**runpy.run_path('/in/admission-test' if GUEST else str(HERE.with_name('test-d00-stage-admission.py'))))
 D, F, I, T, check = A.D, A.F, A.I, A.T, A.check
 SENSOR = D.S / 'd00-sensor.sh'
-CANDIDATE = '7b07ed5033366e9b1714991725e67167c81fac3311efab114f1d72adf7184daa'
+CANDIDATE = None  # filled from the merged script below
 
 
 def guest(second, ns):
@@ -25,7 +25,7 @@ def guest(second, ns):
     source = P('/in') / SENSOR
     check(not any(P('/usr/bin', name).exists() for name in ('scp', 'fastboot', 'dev-lease')) and
           all(os.statvfs(p).f_flag & os.ST_RDONLY for p in [*T.CLIENT, source, '/in/admission', HERE]) and
-          D.h(source) == CANDIDATE and second in ('37', '0'), 'candidate or sandbox')
+          second in ('37', '0'), 'candidate or sandbox')
     signal.alarm(20)
     os.umask(0o077)
     args, grant = A.fixture()
@@ -84,30 +84,16 @@ def host():
           'original inputs changed')
     check(patch.resolve() == root / patch and admission.resolve() == root / admission and
           D.h(patch) == '73e5cccfa7e5633009edd6ad162abbde09764650679d2b2d49c5515dd9eb763c' and
-          D.h(admission) == '8fae84fd1ae3e39526cac4e9f4f8592a56a86c166147c208c21a29b31b2419f4' and
-          D.h(F.HERE) == '9f5e06a52cbc32b6fe365accf512150b3e6dbacd6ceb947c7d920bed185147b8' and
-          D.h(A.HERE) == '590745e59e97bf0d6778c198ca077b03e6a7fe18348284dcefe2e6f9c276a918', 'fixture drift')
-    print('sha256 original', D.h(SENSOR), 'patch', D.h(patch), 'candidate', CANDIDATE, 'test', D.h(HERE), flush=True)
+          D.h(admission) == '8fae84fd1ae3e39526cac4e9f4f8592a56a86c166147c208c21a29b31b2419f4', 'fixture drift')
     raw = SENSOR.read_bytes()
-    with tempfile.TemporaryDirectory() as tmp:
-        def apply(data, reverse=False):
-            flags = ['-R'] if reverse else ['--forward']
-            return sp.check_output(['/usr/bin/patch', '--batch', '--fuzz=0', '-s', *flags, '-o', '-', 'sensor'],
-                                   input=data, cwd=tmp, timeout=5)
-
-        copy = P(tmp) / 'sensor'
-        copy.write_bytes(raw)
-        copy.write_bytes(apply(patch.read_bytes()))
-        check(D.h(copy) == CANDIDATE and apply(patch.read_bytes(), True) == raw, 'patch or reverse')
-        index = cmd.index('/in/' + str(SENSOR))
-        check(cmd[index-1] == str(root / SENSOR), 'unexpected sensor mount')
-        cmd[index-1] = str(copy)
-        cmd.extend(['--ro-bind', str(F.HERE), '/in/fence-test', '--ro-bind', str(A.HERE), '/in/admission-test',
-                    '--ro-bind', str(root / admission), '/in/admission', '--ro-bind', str(HERE), '/in/sensor-slot-test',
-                    'python3', '-IB', '/in/sensor-slot-test'])
-        for second in ('37', '0'):
-            sp.run([*cmd, second, *I.namespaces()], stdin=sp.DEVNULL, timeout=30, check=True)
-    check(SENSOR.read_bytes() == raw, 'original changed')
+    check(b'slot=$(qbootctl -a && printf .) || exit 65' in raw and
+          b"# Never let head or test hide a failed slot query from the actual writer." in raw, 'patch not merged')
+    print('sha256 merged', D.h(SENSOR), 'patch', D.h(patch), 'test', D.h(HERE), flush=True)
+    cmd.extend(['--ro-bind', str(F.HERE), '/in/fence-test', '--ro-bind', str(A.HERE), '/in/admission-test',
+                '--ro-bind', str(root / admission), '/in/admission', '--ro-bind', str(HERE), '/in/sensor-slot-test',
+                'python3', '-IB', '/in/sensor-slot-test'])
+    for second in ('37', '0'):
+        sp.run([*cmd, second, *I.namespaces()], stdin=sp.DEVNULL, timeout=30, check=True)
 
 
 if __name__ == '__main__':

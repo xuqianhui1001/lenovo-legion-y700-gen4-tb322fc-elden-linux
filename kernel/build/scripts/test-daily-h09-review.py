@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""No scheduler, window, hook, launch, probe or device code is executed."""
+"""Offline H09 review checks; historical pin and current authorized pack are separate."""
 import hashlib
 import json
 import os
@@ -14,7 +14,35 @@ import unittest
 TOOL = Path(__file__).resolve().with_name('prepare-daily-h09-review.py')
 review = runpy.run_path(str(TOOL))
 OUT = review['OUT']
+ROOT = review['ROOT']
 Stop = review['Stop']
+
+
+def digest(src):
+    return hashlib.sha256(''.join(
+        f'{hashlib.sha256(src[n]).hexdigest()}  {n}\n' for n in sorted(src)).encode()).hexdigest()
+
+
+def pinned_sources():
+    src = {}
+    for name in review['SOURCES']:
+        src[name] = subprocess.check_output(
+            ['git', 'cat-file', 'blob', review['REF'] + ':' + name], cwd=ROOT, timeout=10)
+    if digest(src) != review['HISTORICAL_PIN']:
+        raise RuntimeError('pinned historical source set differs')
+    return src
+
+
+def current_sources():
+    src = {}
+    for name in review['SOURCES']:
+        path = ROOT / name
+        if path.resolve() != path or not path.is_file():
+            raise RuntimeError('missing/indirect source: ' + name)
+        src[name] = path.read_bytes()
+    if digest(src) != review['PIN']:
+        raise RuntimeError('current source set differs from reviewed pin')
+    return src
 
 
 class ReviewTests(unittest.TestCase):
@@ -23,7 +51,8 @@ class ReviewTests(unittest.TestCase):
         if OUT.resolve() != OUT:
             raise RuntimeError('need local device/out')
         OUT.mkdir(exist_ok=True)
-        cls.src = review['snapshot'](review['ROOT'])
+        cls.old_src = pinned_sources()
+        cls.src = current_sources()
 
     def setUp(self):
         tmp = tempfile.TemporaryDirectory(prefix='h09-review-test-', dir=OUT)
@@ -37,29 +66,26 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(run.returncode, rc, run.stderr)
         return run
 
-    def package(self):
-        name = 'h09-review-' + secrets.token_hex(12)
-        self.cli(name)
-        dest = OUT / name
-        self.addCleanup(dest.rmdir)
-        file = dest / 'review.json'
-        self.addCleanup(file.unlink)
-        self.assertEqual(list(dest.iterdir()), [file])
-        self.assertEqual(dest.stat().st_mode & 0o777, 0o700)
-        self.assertEqual(file.stat().st_mode & 0o777, 0o600)
-        return file
+    def report(self):
+        work = self.work / ('build-' + secrets.token_hex(4))
+        work.mkdir()
+        return review['build'](self.src, work)
 
     def test_identical_two_builds_and_consumers(self):
-        data = self.package().read_bytes()
-        self.assertEqual(data, self.package().read_bytes())
-        report = json.loads(data)
-        self.assertEqual(len(report['sources']), 36)
-        self.assertEqual(len(report['historical']), 12)
-        self.assertEqual(len(report['d02_required']), 23)
-        self.assertEqual(report['d02_required']['probe.sh'], {'status': 'missing non-mock dispatcher'})
-        self.assertEqual(sum(r['status'] == 'OFFLINE_ONLY verdict' for r in report['d02_required'].values()), 3)
-        self.assertEqual(set(report['entrypoints']), {'D00', 'D01', 'D02', 'recover'})
-        texts = report['texts']
+        a, b = self.report(), self.report()
+        self.assertEqual(json.dumps(a, sort_keys=True), json.dumps(b, sort_keys=True))
+        self.assertEqual(len(a['sources']), 36)
+        self.assertEqual(len(a['historical']), 12)
+        self.assertEqual(len(a['d02_required']), 23)
+        self.assertEqual(a['d02_required']['probe.sh'], {'status': 'missing non-mock dispatcher'})
+        self.assertEqual(sum(r['status'] == 'OFFLINE_ONLY verdict' for r in a['d02_required'].values()), 3)
+        haptic = a['d02_required']['hapticd']
+        self.assertEqual(haptic['build_sha256'], review['HAPTICD_BUILD_SHA256'])
+        self.assertIn('reproducible AArch64 build', haptic['status'])
+        self.assertEqual(a['d02_required']['identity.py']['status'],
+                         'source only: repo-relative private lookup')
+        self.assertEqual(set(a['entrypoints']), {'D00', 'D01', 'D02', 'recover'})
+        texts = a['texts']
         self.assertEqual(len(texts), 6)
         for key, row in texts.items():
             self.assertEqual(hashlib.sha256(row['text'].encode()).hexdigest(), row['sha256'], key)
@@ -74,40 +100,60 @@ class ReviewTests(unittest.TestCase):
         self.assertIn('not a sandbox rehearsal', texts['H09/window.sh']['text'])
         self.assertIn('D00/guard.sh', texts['D00/probe.sh']['text'])
         self.assertIn('D01/hooks.sh', texts['D01/probe.sh']['text'])
-        print('review.json sha256:', hashlib.sha256(data).hexdigest())
 
-    def test_identity_path_is_not_relocatable(self):
-        # Lexical paths only. Never resolve/read any device data.
-        original = review['ROOT'] / review['SUPPORT']['identity.py']
+    def test_identity_path_relocated(self):
+        identity = ROOT / review['SUPPORT']['identity.py']
+        mod = runpy.run_path(str(identity))
         moved = OUT / 'daily-placeholder' / 'D02' / 'identity.py'
-        self.assertEqual(original.parents[3], review['ROOT'])
-        self.assertEqual(moved.parents[3], review['ROOT'] / 'device')
+        self.assertEqual(moved.parents[4], ROOT)
+        self.assertIn('def repository_root', identity.read_text())
+        self.assertTrue(callable(mod['repository_root']))
+        # Old pinned review copy still has its historical lookup text.
+        self.assertIn(b"Path(__file__).resolve().parents[3] / 'device/backup'",
+                      self.old_src[review['SUPPORT']['identity.py']])
+        old, window, _ = review['reconstruct'](self.src, self.work)
+        with self.assertRaisesRegex(Stop, 'reassess identity lookup'):
+            review['inspect']({**self.src, review['SUPPORT']['identity.py']:
+                               self.old_src[review['SUPPORT']['identity.py']]}, old, window)
+
+    def test_historical_pin_rejects_old_pack(self):
+        with self.assertRaisesRegex(Stop, 'source pin drift'):
+            review['build'](self.old_src, self.work)
 
     def test_refuse_overwrite(self):
-        package = self.package()
-        before = package.read_bytes(), package.stat().st_ino, package.stat().st_mtime_ns
-        self.assertIn(b'output exists', self.cli(package.parent.name, 65).stderr)
-        self.assertEqual(before, (package.read_bytes(), package.stat().st_ino, package.stat().st_mtime_ns))
+        target = OUT / ('h09-review-' + secrets.token_hex(8))
+        target.mkdir(mode=0o700)
+        self.addCleanup(target.rmdir)
+        before = target.stat().st_ino, target.stat().st_mtime_ns
+        self.assertIn(b'output exists', self.cli(target.name, 65).stderr)
+        self.assertEqual(before, (target.stat().st_ino, target.stat().st_mtime_ns))
 
     def test_refuse_run_or_traversal(self):
         for name in ('daily-sample', 'h09-review-../x', 'h09-review-/x'):
             self.assertIn(b'invalid review name', self.cli(name, 65).stderr)
 
-    def test_private_copy_drift(self):
-        # Worktree side of snapshot is a private copy; Git still reads the local HEAD.
-        for name, content in self.src.items():
-            path = self.work / name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(content)
-        bad = self.work / review['PATCH']
-        bad.write_bytes(bad.read_bytes() + b'\n')
-        with self.assertRaisesRegex(Stop, 'worktree drift: .*window.patch'):
-            review['snapshot'](self.work)
-        real = bad.rename(bad.with_suffix('.copy'))
-        real.write_bytes(self.src[review['PATCH']])
-        bad.symlink_to(real)
-        with self.assertRaisesRegex(Stop, 'missing/indirect: .*window.patch'):
-            review['snapshot'](self.work)
+    def test_prepare_current_pack(self):
+        name = 'h09-review-test-' + secrets.token_hex(4)
+        target = OUT / name
+        try:
+            run = self.cli(name, 0)
+            self.assertIn(b'OFFLINE ONLY: device/out/' + name.encode(), run.stdout)
+            self.assertEqual([p.name for p in target.iterdir()], ['review.json'])
+            self.assertEqual(target.stat().st_mode & 0o777, 0o700)
+            report = json.loads((target / 'review.json').read_text())
+            self.assertEqual(report['source_pin'], review['PIN'])
+            self.assertEqual(json.dumps(report, sort_keys=True), json.dumps(self.report(), sort_keys=True))
+        finally:
+            if target.is_dir():
+                for child in target.iterdir():
+                    child.unlink()
+                target.rmdir()
+
+    def test_refuse_altered_patch(self):
+        name = review['PATCH']
+        bad = {**self.src, name: self.src[name] + b'\n'}
+        with self.assertRaisesRegex(Stop, 'source pin drift'):
+            review['build'](bad, self.work)
 
     def test_refuse_injected_hook(self):
         name = review['SUPPORT']['hooks.sh']

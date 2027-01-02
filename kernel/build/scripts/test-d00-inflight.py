@@ -25,7 +25,7 @@ REQUEST, DROP, PAUSED, RESUME = [P('/work') / n for n in ('request', 'disconnect
 TOOLS, LOG = P('/work/writer'), P('/work/actions')
 CMD_SHA = hashlib.sha256((D.CMD+'\n').encode()).hexdigest()
 # #983 stage-lost: expanded argv/stdout/rc (not the observer's comment), puts and first who.
-CONTROL = '703b9c5f6581a9fe4f84dcf0f94a1e0db860dd73f3bda34006a0cd4b1f0d0aa7'
+CONTROL = '0690d32b71b6afa693c4702d35d95c1d06dfea83413cf9de190e278815502d76'
 
 
 def report(point, **data):

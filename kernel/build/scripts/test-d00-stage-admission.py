@@ -191,7 +191,7 @@ def host():
     check(len(set(paths)) == len(paths) == 18 and hashlib.sha256(manifest.encode()).hexdigest() == F.PIN,
           'input drift')
     check(F.HERE.resolve() == root / D.S / 'test-d00-writer-fence.py' and
-          D.h(F.HERE) == '9f5e06a52cbc32b6fe365accf512150b3e6dbacd6ceb947c7d920bed185147b8' and
+          D.h(F.HERE) == '8e0908dc205145973a0796773990595dbfd2680a7162fd95630ad1232b508a5f' and
           admission.resolve() == root / admission and
           D.h(admission) == '8fae84fd1ae3e39526cac4e9f4f8592a56a86c166147c208c21a29b31b2419f4', 'draft drift')
     print('sha256 inputs', F.PIN, 'draft', D.h(admission), 'test', D.h(HERE), flush=True)

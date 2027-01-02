@@ -98,7 +98,7 @@ def scheduler(argv, case):
     trace(['dev-lease', *argv])
     mode = argv[5]
     check(argv[0] == 'run' and argv[2:9] == ['-s', SER, '--mode', mode, '--ttl', '60m', '--'] and
-          argv[9:] == ['bash', str((O / 'H09/window.sh').absolute()), 'D00'], argv)
+          argv[9:] == ['bash', str((O / 'H09/D00/window.sh').absolute()), 'D00'], argv)
     check((mode == 'recover' and len(rows) == 1 and rows[0]['state'] == 'recovery') or
           (mode == 'critical' and not rows), 'not quarantined or nested')
     lock = BRIDGE.open('a')
@@ -298,7 +298,7 @@ def fixture(case, originals=()):
         put(P('/') / path, (P('/in') / PKG / 'files' / path).read_text())
     doubles(originals)
     E.mkdir(parents=True)
-    window = put(O / 'H09/window.sh', (S / 'd00-window.sh').read_text())
+    window = put(O / 'H09/D00/window.sh', (S / 'd00-window.sh').read_text())
     frame = put(W / 'frame.sh', (P('/in') / FRAME).read_text())
     probe = put(W / 'probe.sh', (S / 'd00-probe.sh').read_text())
     sensor = put(W / 'sensor.sh', (S / 'd00-sensor.sh').read_text())
@@ -307,7 +307,7 @@ def fixture(case, originals=()):
         guard.pop()
     guards = put(W / 'guards.sha256', ''.join(f'{h(p)}  {p}\n' for p in guard))
     items = [*HOST_INPUTS, *STUBS, window, frame, probe, sensor, guards]
-    inputs = put(A / 'H09/inputs.sha256', ''.join(f'{h(p)}  {p}\n' for p in items))
+    inputs = put(A / 'H09/D00/inputs.sha256', ''.join(f'{h(p)}  {p}\n' for p in items))
     uts = '7.4-fixture'
     bundle = O / 'B01/stage' / ('modules-'+uts+'.tar.gz')
     bundle.parent.mkdir(parents=True)
@@ -406,7 +406,7 @@ def invoke(approval, case, ticket=None):
 def guest(case):
     put(CASE, case)
     approval = fixture(case)
-    frozen = [W / 'review.tsv', A / 'accepted.tsv', A / 'H09/inputs.sha256', W / 'guards.sha256']
+    frozen = [W / 'review.tsv', A / 'accepted.tsv', A / 'H09/D00/inputs.sha256', W / 'guards.sha256']
     hashes = list(map(h, frozen))
     if case == 'normal':
         env = dict(os.environ, RUN=RUN, TARGET='fixture', TAB='root@fixture')
@@ -417,6 +417,10 @@ def guest(case):
         check('offline review only' in first[2], first)
     expected = {'normal': 0, 'first-error': 37, 'signal-before': 143, 'signal-after': 143,
                 'signal-staged': 143, 'lost-remove': 255}.get(case, 65)
+    if first[0] != expected:
+        for f in (W / 'critical.out', W / 'critical.err', R / 'events.tsv'):
+            if f.exists():
+                print(f, f.read_text()[-1200:], file=sys.stderr)
     check(first[0] == expected, (case, first, expected))
     events = R / 'events.tsv'
     runs = list(BOARD.glob('*.lease'))

@@ -34,7 +34,9 @@ cat >"$W/read.sh" <<'REMOTE'
 set -eu
 export LC_ALL=C
 [ "$(cat /proc/sys/kernel/random/boot_id)" = "$1" ]
-[ "$(qbootctl -a | head -1)" = 'Active slot: _b' ]
+slot=$(qbootctl -a && printf .) || exit 65
+[ "$slot" = 'Active slot: _b
+.' ] || exit 65
 kv() { printf '%s\t%s\n' "$1" "$2"; }
 ui() { timeout -k 2 20 setpriv --reuid=1001 --regid=1001 --init-groups env HOME=/run/user/1001 XDG_RUNTIME_DIR=/run/user/1001 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1001/bus WAYLAND_DISPLAY=wayland-0 "$@"; }
 kv uts "$(uname -r)"; kv boot_id "$1"

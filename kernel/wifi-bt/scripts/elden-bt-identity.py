@@ -30,6 +30,21 @@ def extract(dump, serial):
     return serial + '\n' + addr + '\n'
 
 
+def repository_root(script=None, env=None):
+    env = os.environ if env is None else env
+    explicit = env.get('REPO_ROOT')
+    if explicit:
+        candidates = [Path(explicit).resolve()]
+    else:
+        here = Path(__file__ if script is None else script).resolve()
+        candidates = list(here.parents)
+    for root in candidates:
+        if ((root / 'device/backup').is_dir() and
+                (root / 'kernel/wifi-bt/scripts/elden-bt-identity.py').is_file()):
+            return root
+    raise ValueError('cannot locate repository root')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('private_output', type=Path)
@@ -37,7 +52,7 @@ def main():
     try:
         serial = os.environ.get('DEV_LEASE_SERIAL', '')
         require(re.fullmatch('[A-Za-z0-9_-]+', serial), 'need a leased target')
-        backup = Path(__file__).resolve().parents[3] / 'device/backup'
+        backup = repository_root() / 'device/backup'
         matches = list(backup.glob(serial + '-*/pre-unlock/getprop-locked.txt'))
         require(len(matches) == 1, 'need one same-device pre-unlock dump')
         path = matches[0]

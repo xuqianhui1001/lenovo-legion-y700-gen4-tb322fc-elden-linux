@@ -388,7 +388,8 @@ def timed(argv, env, fds, limit, out, err, left, accept):
 
 
 IDENTIFY = ('set -eu; uname -r; cat /proc/sys/kernel/random/boot_id; cat /proc/cmdline; '
-            'qbootctl -a | head -1; sha256sum /dev/disk/by-partlabel/boot_b /boot/grub/grub.cfg; findmnt -no SOURCE /')
+            'slot=$(qbootctl -a) || exit 65; [ "$slot" = "Active slot: _b" ] || exit 65; '
+            'printf "%s\\n" "$slot"; sha256sum /dev/disk/by-partlabel/boot_b /boot/grub/grub.cfg; findmnt -no SOURCE /')
 POWER = ('set -eu; cd /sys/class/power_supply; cat qcom-battmgr-bat/capacity qcom-battmgr-bat/temp '
          'qcom-battmgr-bat/status qcom-battmgr-usb/online; systemctl reboot --help | grep -q -- --reboot-argument; '
          'systemctl list-jobs --plain --no-pager --no-legend; ps -eo comm')
@@ -819,7 +820,7 @@ def main(argv):
     A = ROOT / 'kernel/build/reports/artifacts' / ('daily-' + RUN)
     O = ROOT / 'device/out' / ('daily-' + RUN)
     E, W = A / 'D00', O / 'D00'
-    REVIEW, WINDOW, INPUTS = W / 'review.tsv', O / 'H09/window.sh', A / 'H09/inputs.sha256'
+    REVIEW, WINDOW, INPUTS = W / 'review.tsv', O / 'H09/D00/window.sh', A / 'H09/D00/inputs.sha256'
     need(all(d.resolve() == d and d.is_dir() for d in (E, W)), 'missing or indirect D00 directory')
     if action != '--check':
         # Review candidate only. No environment flag, argument or review grants live operation.
