@@ -1,5 +1,13 @@
 # USB 恢复（B）
 
+## 进度与下一步
+
+**2027-01-02 · A4.C 暂停。** [健康对照](../../usb/reports/dwc3-v19-h2-c1-a4-c-device-20270101.md) C0 全项 1/4，C1 在探针前回退，连续配对 0 对。不重开 C2。分开查早期回退和晚期打印；[A4.N 单口 nosplash](../../usb/reports/dwc3-v19-h2-c1-a3-dispatch-20261231.md)只作可选复测，不算 F1。[B18 生产实读](../../../forensic/reports/h2-c1-early-cache-device-20270102.md)不满足跨启动根盘识别条件。A4.F 要先有 2/2 健康对照，再另获专项许可及现场复位窗口。
+
+**其余硬件项**：[Held-C](reports/dwc3-v19-h2-held-c-20261229.md) 仍要核 VBUS 撤销和延迟工作、ep3in 请求与 UDC 重启、超时后自动回生产、真挂起和重绑静默；GPIO29 切换与双路防反灌需实测。[双向交接](../../mainline-next/usb/reports/dwc3-v19-h2-dd-interface-20261229.md)要核旧端断开、新端枚举和重叠，不能借用 v20 的单活口结果。
+
+## 实验记录
+
 | 报告 | 内容 |
 |---|---|
 | [H2-C1 UFS 离线准入 A4.1](../../usb/reports/dwc3-v19-h2-c1-a4-preflight-20261231.md) | [帧回放](../../usb/reports/dwc3-v19-h2-c1-a3-frame.md)与[配对实验](../../../forensic/reports/h2-c1-a3-ufs-pair.md)是取证对照，不能替代真机健康轮或救援演练 |

@@ -1,5 +1,11 @@
 # waydroid/ — Waydroid 安卓容器（G2 冷备）
 
+## 进度与下一步
+
+**2027-01-02 · 冷备，不排期。** [Droidloom 74](../droidloom/reports/droidloom-74-upgrade-20261228.md)是主路线。按[冷备评估](reports/route-plan-20261220-waydroid-coldbackup.md)保留镜像布局与兼容性对照，不重建 AOSP、不把旧 HAL 套到新容器。若主路线有确定阻断或明确需要 Waydroid 独有能力，再按需只读核实镜像可用性、Mesa 版本和外设互斥，决定是否重启单项验证。
+
+## 目录
+
 - `patches/`：Waydroid 补丁与相机/音频/输入相关备料。
 - `scripts/`：Waydroid 部署/网络/代理脚本。
 - `net/` `ota/`：代理与 OTA 资源；`reference/`：参考件。

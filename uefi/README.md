@@ -5,20 +5,26 @@
 > 与 Linux 内核对界的只有 EFI-stub 交棒、DTB/dtbo overlay、cmdline 三处；内核侧改动仍在 `kernel/`。
 > 2026-12-26 由 `kernel/uefi/` 升为顶层主题目录（同步 `patches/uefi/` → `mu-silicium/patches/`；2026-12-26 再按小节收拢 `mu-silicium/` `grub-esp/` `slot-gpt-bcb/`）。
 
+## 进度与下一步
+
+**2027-01-02 · 引导链。** [补丁台账](versions/patches-uefi-status.tsv)本地补登 7 个目录，覆盖 119/119；[全链烟测](../device/scripts/qemu-full-chain-smoke.sh)缺镜像时提示显式指定，不再依赖旧 vk188。[脚本自检](grub-esp/scripts/selftest-uefi-scripts.sh) 35/35，不是重跑全链。
+
+- **菜单**：[GRUB 夹具](reports/uefi-grub-menu-fixture-20261231.md)已有 QEMU 正反对照。下一步用真实按键和屏幕核选项、超时与实际去向；缺实物夹具。`recovery_b` 和 BCB 持久部署另需确认、备份、回滚和读回。
+- **保留区**：[p71 实机已复现 initrd 覆盖 ramoops](reports/pstore-mu-uefi-initrd-overlap-repro-20261231.md)，不能代签菜单或内核修订。[Mu 问题草稿](drafts/pstore-mu-uefi-initrd-overlap-20261231/ISSUE-DRAFT.md)未发，先更新查重与已过期预检，再决定是否报送。
+
 ## 目录索引
 
 | 路径 | 内容 | 核对入口 |
 |---|---|---|
 | `reports/` | 现行报告（含 2026-12-25 双系统可行性调研）+ `artifacts/`、`trials/` 证据 | `reports/uefi-dual-boot-survey-20261225.md` |
 | [旧轮取回](../device/reports/rotation-decision-20270102.md) | 旧世代实验与读数 | 按提交查，不沿用旧版本结论 |
-| `mu-silicium/patches/` | Mu UEFI 补丁栈（现 116 个目录 / 139 个 `.patch` + p*-recipe 配方；原 `patches/uefi/`；2026-11-06 快照为 75/98） | `mu-silicium/patches/README.md`、`versions/patches-uefi-status.tsv` |
+| `mu-silicium/patches/` | Mu UEFI 补丁栈与各代配方 | [世代与组合](mu-silicium/patches/README.md) |
 | `mu-silicium/scripts/` | Mu UEFI 构建/repack/logfs 解码/黑匣子/探针脚本（`probes/blackbox/`） | 各脚本头注 |
 | `grub-esp/` | ESP 写入、GRUB 造件/嵌入菜单/字体/grubenv 脚本与 `patches/uefi-initrd-probe-20261115/` | 各脚本头注 / 补丁 README |
 | `slot-gpt-bcb/scripts/` | a 槽 `dtbo` 清零/槽与 BCB 前置脚本（`uefi-a-slot-prepare.sh`） | 脚本头注 |
 | `scripts` 证据与产物 | 脚本 `ROOT` 均按仓库根 `../../..` 解析 | — |
 | `pitfalls/sessions/` | UEFI 线踩坑原文（含 76/191/939/304 等；`device/pitfalls/` 索引可查） | `device/scripts/pitfall query <kw>` |
 | `reference/upstream-mu-silicium/` | Mu-Silicium 上游快照与 UFSDxe 补丁参考（只留小件，218 MB 仓外按需取） | `reference/upstream-mu-silicium/README.md` |
-| `versions/patches-uefi-status.tsv` | 补丁目录逐目录分级（活/已废 + 理由 + 证据；表内 109/116，R71 起 7 个目录未登） | 现查该表 |
 
 ## 按问题找入口
 

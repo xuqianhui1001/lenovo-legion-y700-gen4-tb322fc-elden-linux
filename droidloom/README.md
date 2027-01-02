@@ -2,6 +2,12 @@
 
 旧代升级脚本、单键和 vendor 探针见[轮换记录](../device/reports/rotation-decision-20270102.md)，不作为当前安装入口。
 
+## 进度与下一步
+
+**2027-01-02 · [74 是主路线](reports/droidloom-74-upgrade-20261228.md)。** [双摄](reports/droidloom-74-camera-20261228.md)已做 Camera2 预览和 JPEG，等 [#206](https://github.com/denialwm/droidloom/issues/206) 上游处理；[音频 #130](audio/reports/droidloom-issue130-followup-20261221.md)已关闭，归档前保留投递回执链接。
+
+**下一步**：[传感器 -19](sensors/reports/hal-delta-20261229.md)升级前就存在，[生产只读](../ime/reports/input-preflight-device-20270102.md)也未见传感器投影。先核镜像、服务注册、socket 与宿主数据源，再在有人在场的独立窗口验 cell 枚举、连续采样与恢复。中文输入由 [IME](../ime/README.md#进度与下一步)验选中、绑定和实输。
+
 ## 目录（主题内小板块）
 
 - `camera/`：**宿主相机转发（issue #119）**

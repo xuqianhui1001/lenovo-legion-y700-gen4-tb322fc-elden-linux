@@ -7,6 +7,12 @@
 
 [双系统重部署实测](android-aslot-redeploy-20261225.md) · [布局摘要](docs/README.md) · [工具](scripts/README.md) · [报告](reports/README.md) · [故障记录](pitfalls/README.md) · [引导链](../uefi/README.md)
 
+## 进度与下一步
+
+**2027-01-02 · 原生系统。** [12 月 25 日重部署](android-aslot-redeploy-20261225.md)时，按实际 LP 分段修正写入后 a 槽进桌面，开发者选项恢复；当时仍保留 `vendor_a` 三个调试块。该次成功不说明今天的槽位或分区表。
+
+**待确认**：先核[同一设备的布局](docs/android-device-layout.md)与两份 GPT 表，再决定 LUN0 以 18 项双系统布局还是 16 项 Denial 布局为准，同步核验脚本。恢复原厂三块前先确认替代 adb 维护通道与回滚条件；a 槽 KSU 旧计划前提已变，另行评估，不作为恢复步骤。
+
 ## 先看这几条（违反即事故）
 
 1. **设备现态判据 = `device/scripts/device-ctl who`**（Linux 侧只看 `ssh 192.168.7.1`）；`adb` 非空 ≠ 本机在 Android。

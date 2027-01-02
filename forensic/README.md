@@ -6,6 +6,12 @@
 > 2026-12-25 从 `device/reports/`、`device/scripts/` 迁入；**不写设备**（`forensic-channel.sh` 只读或仅写一行 `/dev/kmsg`；
 > `d23-kdump-run.sh` 默认 `--dry-run`，碰设备必须显式 `--go`）。
 
+## 进度与下一步
+
+**2027-01-02 · H2-C1。** [B18 生产实读](reports/h2-c1-early-cache-device-20270102.md)两笔只有 EUI，符合 B17 要求的 NAA 为 0，三次启动可确认同一根盘的样本仍为 0 组。先离线设计替代的根盘识别办法，用[同位副本反例](reports/h2-c1-early-root-20270101.md)验证不会认错；不能直接放宽 B17。晚期 [K3](reports/h2-c1-tail-qemu-20270101.md) 是另一条诊断，需单独审包，尚未入上机包。
+
+**D23**：[kdump 全链](scripts/d23-kdump-run.sh)仍缺批准的重启窗口。先预演，真正验收须能从触发追到崩溃内核、转储和回生产；模拟串口复位不计入。
+
 ## 目录索引
 
 | 目录 | 放什么 |
@@ -20,10 +26,10 @@
 ## 按问题找入口
 
 - **H2-C1 串口与重启** → [晚期重启原行和独立出口](reports/h2-c1-late-restart-20261230.md) · [A3.4：Plymouth 与 UFS 配对](reports/h2-c1-a3-ufs-pair.md) · [A4.8：模拟 ACM 断开与重绑](reports/h2-c1-ufs-acm-20270101.md)。先导 5 个客体中 4 个读到重启原行并复位，1 个截止时只有初始 ARM 帧；定时 sham/bind 配对延到 165 s 后 2 个 sham 仍为 ARM、2 个 bind 均复位但服务路径分 Started 与 timeout/SIGKILL。追加的 6 轮 PTY 探针中 4 轮默认配置见成功 TIOCCONS 与 PID1 写余量归零，2 轮 `plymouth.nolog` 无 TIOCCONS、串口写等待仍在但 PID1 经超时清理后复位；均为 QEMU，不证明真机根因。
-- **H2-C1 启动与观察窗口** → [B5 临时服务对照](reports/h2-c1-early-unit-20270101.md) · [B6 真实 udevd 激活前后样与迟到回读](reports/h2-c1-early-udevd-20270101.md) · [B7 独立 ext4 文件跨启动读回与 B7.HW 诊断条件](reports/h2-c1-early-file-20270101.md#b7hw-后续上机)（`t-20270101-906553` 仅立项） · [K3 同核改变写者注册次序](reports/h2-c1-tail-qemu-20270101.md)（晚期 `t-20270102-5e941e` 另审新包，两项均未上机、未部署）。另见 [B8 逐笔复算与错轮反例](reports/h2-c1-early-samples-20270101.md) · [B9 ext4 共块与只读恢复](reports/h2-c1-early-ext4-20270101.md) · [B10 未卸载时的原件与恢复副本](reports/h2-c1-early-cut-20270101.md)。隔离实验和离线回放都不是设备放行依据。
+- **H2-C1 启动与观察窗口** → [B5 临时服务对照](reports/h2-c1-early-unit-20270101.md) · [B6 真实 udevd 激活前后样与迟到回读](reports/h2-c1-early-udevd-20270101.md) · [B7 独立 ext4 文件跨启动读回与 B7.HW 诊断条件](reports/h2-c1-early-file-20270101.md#b7hw-后续上机)（前置读数见 B18） · [K3 同核改变写者注册次序](reports/h2-c1-tail-qemu-20270101.md)（两项完整实验均未上机、未部署）。另见 [B8 逐笔复算与错轮反例](reports/h2-c1-early-samples-20270101.md) · [B9 ext4 共块与只读恢复](reports/h2-c1-early-ext4-20270101.md) · [B10 未卸载时的原件与恢复副本](reports/h2-c1-early-cut-20270101.md)。隔离实验和离线回放都不是设备放行依据。
 - **H2-C1 日志时间** → [B11 同启动两次读尾与 udevd 激活](reports/h2-c1-early-clock-20270101.md)。3/3 普通轮激活晚于早读尾、早于 Started 日志；用首次后样代替激活会判反。
 - **H2-C1 防重发与切根** → [B12 宿主单次消费账](reports/h2-c1-early-ledger-20270101.md) · [B13 双阶段 `/init` 交接](reports/h2-c1-early-handoff-20270101.md)。空槽不是重发依据；无盘 QEMU 中移交 `/run` 后 2/2 有回执，额外挂载覆盖后 0/2。
-- **H2-C1 实际根归属** → [B14–17 三阶段同根、只读 ext4 切根、双 LUN 与 SCSI 缓存对照](reports/h2-c1-early-root-20270101.md)。同次核唯一挂载 ID 和父盘代次，跨启动核独立存储标识和 LUN；同位同标识副本 2/2 不可辨，真机可归属 0 组。[B18 生产缓存实读](reports/h2-c1-early-cache-device-20270102.md)两笔一致但仅有 EUI，合格 NAA 为 0，B17 不放行。
+- **H2-C1 实际根归属** → [B14–17 三阶段同根、只读 ext4 切根、双 LUN 与 SCSI 缓存对照](reports/h2-c1-early-root-20270101.md)。同次核唯一挂载 ID 和父盘代次，跨启动核独立存储标识和 LUN；同位同标识副本 2/2 不可辨，真机可归属 0 组。
 - **做风险操作前起/切取证窗** → `scripts/forensic-channel.sh --arm <label>` → 做操作 → `--collect <label>`
   （落 `device/out/forensics/<label>/`；判据/纪律见脚本头注与 `reports/forensic-channel-serial-ramoops-20261219.md`）
 - **当前通道是否就绪（只读门）** → `scripts/forensic-channel.sh --check`（全绿 rc=0；红 rc=1；证据不足 SKIP rc=3）
@@ -46,8 +52,7 @@
 
 ## 边界（什么在别处）
 
-- **内核 pstore 补丁草稿**：仍在 `kernel/general/drafts/pstore-ram-initrd-overlap-20261116/` 与
-  `kernel/general/drafts/pstore-ram-initrd-overlap-rebase-20261224/`（W6 内核 drafts 与 upstream tsv 收口，本目录只记录位置指针）。
+- **内核 pstore 补丁**：[B2 候选与 v2 投稿](../kernel/reliability-next/pstore/README.md)，不在取证脚本中维护。
 - **内核构建/启动脚本**：`kernel/power/scripts/make-kdump-initrd.sh`、`kernel/power/scripts/kexec-boot.sh` 仍在 `kernel/power/scripts/`。
 - **设备控制/串口**：`device/scripts/serial-*.sh`、`device/scripts/device-ctl`、`device/scripts/device-lock.sh` 仍在 `device/scripts/`。
 - **设备侧用户态件**：`distro/packaging/elden-userland/files/usr/local/sbin/{pstore-catch.sh,elden-kdump-load.sh}` 与

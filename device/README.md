@@ -5,6 +5,12 @@
 > `rootfs/` `initramfs/` `packaging/`）抽到顶层 `distro/`。本目录只保留「怎么和设备打交道」
 > 的设备自身内容，不放「设备上装什么」。
 
+## 进度与下一步
+
+**2027-01-02 · 设备调度。** [who --linux-only](patches/who-linux-only/0001-device-ctl-who-linux-only.patch)已在本地接入 [device-ctl](scripts/device-ctl)，只查指定 SSH 目标，不回退到 adb 或 fastboot。[限定首读](scripts/test-who-linux-only.py) 32/32、[中断与后代退出](scripts/test-who-supervisor.py) 3/3、[调度](scripts/test-hw-scheduler.py) 46/46、[队列](scripts/test-hw-queue.py) 4/4 均为宿主隔离测试。旧报告的“仅验补丁副本”是前一阶段。
+
+**下一步：生产只读首窗 0/1。** 按[首窗清单](reports/hw-scheduler-decision-20270102.md#首个实机小窗的上线清单非执行指令)先验证跨入口冻结和超时退出，再持租约、桥锁核同机 Linux `_b`。同一启动内记录身份、熄屏 Off/4、远端残留、进程退出与释放；回执不明不重放。此项只验调度器，不阻塞其他真机任务。
+
 ## 目录
 
 - [设备与槽位](docs/DEVICE/README.md) · [能力核对](docs/DEVICE/CAPABILITIES.md) · [资源](docs/RESOURCES/README.md) · [上机入口](docs/RUNBOOK-BRINGUP/README.md)。

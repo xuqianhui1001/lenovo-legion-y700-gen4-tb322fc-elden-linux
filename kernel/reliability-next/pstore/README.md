@@ -1,6 +1,6 @@
 # pstore/ram：避免 ramoops 覆盖 initrd 页
 
-**v2 已投；v3 有 1 个未解反例。** 只有 bootconfig、没有 cpio 时，裁尾可使 `initrd_end == initrd_start`。旧草稿过早返回，早探测和清指针后的首次模块探测都可能注册重叠的 ramoops。**B2 最小修订已独立落盘：** [候选与 QEMU 报告](reports/pstore-b2-20270101.md) 只把首次判空从 `end <= start` 改成 `end < start`；QEMU arm64 已证旧条件漏检、新条件早/晚 probe 均拒绝，**未上机、未部署、未外发**。历史 [QEMU 对照](../../upstream/reports/artifacts/vk216-p0-review-20261231/README.md#L14-L25) 仍单独保留，不与 B2 新样本混计。
+**v2 已投；原 v3 有一个纯 bootconfig 反例。** 只有 bootconfig、没有 cpio 时，裁尾可使 `initrd_end == initrd_start`。旧草稿过早返回，早探测和清指针后的首次模块探测都可能注册重叠的 ramoops。**B2 最小修订已独立落盘：** [候选与 QEMU 报告](reports/pstore-b2-20270101.md) 只把首次判空从 `end <= start` 改成 `end < start`；QEMU arm64 已证旧条件漏检、新条件早/晚 probe 均拒绝，**未上机、未部署、未外发**。历史 [QEMU 对照](../../upstream/reports/artifacts/vk216-p0-review-20261231/README.md#L14-L25) 仍单独保留，不与 B2 新样本混计。
 
 ## B2 候选（2027-01-01）
 
@@ -25,5 +25,5 @@
 
 ## 下一步验收与投递
 
-1. B2 的离线候选和 QEMU 矩阵已完成；剩余边界是 `DEBUG_VIRTUAL`/`PHYS_ADDR_MAX` 溢出、不同 bootloader 传参、真机保留/bootconfig 尾部/晚 probe。真机验证需另行授权，不能把本报告当作已修复或硬件回归。
+1. **2027-01-02 本地复核：**合入 B2 判空修订的两枚 v3 拆件可顺序套用，未签名的格式检查通过。宿主边界模型在 64/64、32/32、64/32 下分别通过 53、54、53 项；不代表真实 `DEBUG_VIRTUAL` 或接近 `PHYS_ADDR_MAX` 的内存布局已验证。下一步分引导链核保留区、纯 bootconfig 尾部与晚探测，不能拿 [Mu 的旧重叠复现](../../../uefi/reports/pstore-mu-uefi-initrd-overlap-repro-20261231.md)替代修订后实测。
 2. [v2 发信记录](../../upstream/versions/send-log.tsv#L102)不授权新稿。两枚拆件缺本人 DCO；按[上游流程](../../upstream/README.md)复核署名来源、披露和[正文](../../upstream/scripts/msg-style-check.py)，经用户二次核对后才走[投递门](../../upstream/scripts/send-gate.sh)。

@@ -29,28 +29,32 @@
 
 ---
 
-## 2. 仓库地图（按主题分仓）
+## 2. 各线进度与仓库地图
+
+**一个 Git 仓库，16 个主题目录。** 点击目录直达该线的进度、证据和下一步。跨线事项在负责验收的目录更新，根页不另抄待办。[是否拆成子仓库：依据与建议](device/reports/repo-boundary-20270102.md)
+
+**2027-01-02 盘点**：“本地”指本轮已在工作树核验、尚未随文档提交的成果，相关链接指向已入库的基线或对照。可在仓根用 `git ls-files -co --exclude-standard -- '*/reports/*20270102.md'` 定位同日各线报告。上游状态按最近回执，不代表实时查询。
 
 | 路径 | 内容 |
 |---|---|
-| [device/](device/README.md) | 怎么和设备打交道：设备/分区/槽位口径（`device/docs/`）、刷机/构建/设备控制脚本（`device/scripts/`）、踩坑（`device/pitfalls/`）、[设备报告](device/reports/README.md)、[工作树整合记录](device/reports/repo-slim-audit-20261230.md)、镜像产物（`device/out/`，不入库） |
-| [distro/](distro/README.md) | 设备上装什么：Linux 发行版根构建面（`distro/rootfs/`）、initramfs 真源（`distro/initramfs/`）、用户态固化包（`distro/packaging/elden-userland/`）、Mobian 下游打包与协作备料（`distro/mobian/`） |
-| [kernel/](kernel/README.md) | 内核各子系统：`display/` `dts/` `audio/` `wifi-bt/` `camera/` `usb/` `power/` `thermal/` `haptics/` `sensors/` `storage/` `interconnect/` `virtualization/` `general/`；构建与配置 `kernel/build/`；上游投递 `kernel/upstream/` |
-| [uefi/](uefi/README.md) | UEFI 固件与引导链（Project Mu/Silicium 补丁与配方、ABL 槽/GPT/BCB、ESP/GRUB、双系统菜单） |
-| [Android/](Android/README.md) | 原生 Android（ZUXOS / 原厂 a/b 槽 / ABL/GPT / super / 双系统重部署） |
-| [phosh/](phosh/README.md) | 桌面栈（[Stevia 单屏旋转复核](phosh/stevia/reports/stevia-353-maskcap-20261231.md)），按上游组件分 `shell/` `phoc/` `stevia/` `pms/` `gtk/` `ux/`，主题级构建/部署脚本在 `phosh/scripts/` |
-| [droidloom/](droidloom/README.md) | droidloom 安卓容器（主路线） |
-| [waydroid/](waydroid/README.md) | Waydroid 安卓容器（冷备）+ 网络/OTA 资源 |
-| [atl/](atl/README.md) | Android Translation Layer（ATL）用户态 |
-| [ime/](ime/README.md) | 中文输入法 / fcitx5 / rime / OSK 相关 |
-| [gaming/](gaming/README.md) | x86 模拟 / Steam / Limbus / 游戏相关 |
-| [upstream/](upstream/README.md) | 上游评审记录与邮件通道、修复跟进和下游退役 |
-| [forensic/](forensic/README.md) | 取证通道（pstore / kexec / kdump / forensic-channel）、[QEMU 串口与 UFS 重启对照](forensic/reports/h2-c1-ufs-acm-20270101.md) |
-| [hostnet/](hostnet/README.md) | 主机侧网络/代理/时间基线脚本与证据（含 `hostnet/waydroid-proxy/`） |
-| [integrity/](integrity/README.md) | 安卓容器鉴权/完整性（Play Integrity / Widevine / AppSealing / KSU / ZUXOS 风控面） |
-| [sensors-userspace/](sensors-userspace/README.md) | 传感器用户态（libssc / iio-sensor-proxy / sensorspd；内核态在 `kernel/sensors/`） |
+| [device/](device/README.md#进度与下一步) | 设备与槽位、操作脚本、夹具、踩坑、[实验报告](device/reports/README.md)和[工作树整合](device/reports/repo-slim-audit-20261230.md) |
+| [distro/](distro/README.md#进度与下一步) | 发行版根、initramfs、用户态装机包与 Mobian |
+| [kernel/](kernel/README.md#进度与下一步) | 内核构建、日用验收、子系统与主线对齐、[换基](kernel/mainline-next/baseline/README.md#进度与下一步)、[USB 恢复](kernel/reliability-next/usb-recovery/README.md#进度与下一步)、[内核投稿](kernel/upstream/README.md#进度与下一步) |
+| [uefi/](uefi/README.md#进度与下一步) | UEFI 固件与引导链（Project Mu/Silicium 补丁与配方、ABL 槽/GPT/BCB、ESP/GRUB、双系统菜单） |
+| [Android/](Android/README.md#进度与下一步) | 原生 Android（ZUXOS / 原厂 a/b 槽 / ABL/GPT / super / 双系统重部署） |
+| [phosh/](phosh/README.md#进度与下一步) | 桌面栈：Shell、Phoc、Stevia、PMS、GTK、Wayland 与交互测试 |
+| [droidloom/](droidloom/README.md#进度与下一步) | droidloom 安卓容器（主路线） |
+| [waydroid/](waydroid/README.md#进度与下一步) | Waydroid 安卓容器（冷备）+ 网络/OTA 资源 |
+| [atl/](atl/README.md#进度与下一步) | Android Translation Layer（ATL）用户态 |
+| [ime/](ime/README.md#进度与下一步) | 中文输入法 / fcitx5 / rime / OSK 相关 |
+| [gaming/](gaming/README.md#进度与下一步) | x86 模拟 / Steam / Limbus / 游戏相关 |
+| [upstream/](upstream/README.md#进度与下一步) | 上游评审记录与邮件通道、修复跟进和下游退役 |
+| [forensic/](forensic/README.md#进度与下一步) | 串口、pstore、kexec、kdump 与 [QEMU 串口和 UFS 重启对照](forensic/reports/h2-c1-ufs-acm-20270101.md) |
+| [hostnet/](hostnet/README.md#进度与下一步) | 主机侧网络/代理/时间基线脚本与证据（含 `hostnet/waydroid-proxy/`） |
+| [integrity/](integrity/README.md#进度与下一步) | 原生 Android 与容器的完整性及应用兼容性记录 |
+| [sensors-userspace/](sensors-userspace/README.md#进度与下一步) | 传感器用户态（libssc / iio-sensor-proxy / sensorspd；内核态在 `kernel/sensors/`） |
 
-**进度按轮次读。** 超过 14 天的读数、方案、补丁和脚本只说明当时做过什么。看设备以同机读回为准，看代码以当前构建和测试为准。分仓、复制或改索引不算复验。[轮换记录与取回方法](device/reports/rotation-decision-20270102.md) · [资产入口](device/docs/RESOURCES/README.md)
+**进度按轮次读。** 超过 14 天的读数、方案、补丁和脚本只说明当时做过什么。看设备以同机读回为准，看代码以当前构建和测试为准。移动文件或改索引不算复验。[轮换记录与取回方法](device/reports/rotation-decision-20270102.md) · [资产入口](device/docs/RESOURCES/README.md)
 
 ---
 

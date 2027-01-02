@@ -3,17 +3,21 @@
 主题：**Limbus 游戏存活（在 ARM Linux 上启动）的 AppSealing 反作弊探测面** 与 **Google Play Integrity** 的只读取证、复析与对照判据。
 2026-12-25 从 `gaming/` 拆出（原属 `gaming/evidence|patches|reports|scripts` 下的 limbus 风控/Play Integrity 线）。
 
+## 进度与下一步
+
+**2027-01-02 · 未定因。** [原生系统与容器对照](reports/limbus-droidloom-20063-zuxos-diff-20261230.md)不能解释 Limbus 20059/20063；本地 E9 离线复核仍判旧样本不足，没有新增真机结论。[Play Integrity 记录](reports/limbus-risk-control-zuxos-20261225.md)中空判定也不能直接解释 70036。
+
+**下一步**：按系统版本、应用版本与时间分开整理已有观察和缺失项。对外只提供脱敏的兼容性摘要；未确认的关联不写成根因，未批准的设备变更不列入执行计划。
+
 ## 目录索引
 
 | 目录 | 放什么 |
 |---|---|
 | `evidence/` | 设备侧只读采集原始件与派生分析：`zuxos-risk-20261225/`（ZUXOS a 槽 29 项风控面、SPIC 请求、Limbus 25 s 基线、ftrace 复析 `probe-20261225{a,b}/`）、`play-integrity-20261225/`（装真 Play Store 前后对照、`pi-after-store*/` 原始回包、`limbus-baseline-after-store/`） |
 | `patches/` | `limbus-risk-droidloom-20261225/`（droidloom cell 只读对照探针 + README）、`droidloom-appsealing-identity-20261205/`（已 `RETIRED.md`，只留证据） |
-| `reports/` | `limbus-risk-control-zuxos-20261225.md`：本轮唯一汇总报告（探测面表、风控实证、droidloom 落地清单） |
+| `reports/` | [原生系统基线](reports/limbus-risk-control-zuxos-20261225.md)与分轮对照 |
 | `scripts/` | `zuxos-risk-probe.sh`（`collect` / `pi [--install]` / `limbus-baseline` / `list`）、`limbus-probe-analyze.py`（ftrace → 路径/属性/风险命中 TSV + summary，带 `--self-test`） |
 | `archive/` | 归档位（`.ignore` 全忽略：默认检索跳过本目录全部内容；归档件按需落盘，不入库） |
-
-报告入口：`integrity/reports/limbus-risk-control-zuxos-20261225.md`（结论数字在 §0）。
 
 ## 分工边界
 

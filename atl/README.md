@@ -3,6 +3,13 @@
 > 2026-12-26 主题内细分：`webview/ clipboard/ opensles-audio/ openxr/ api-impl/ runtime/` + 上游整备任务 `open-mrs-rework-20261226/`。
 > 主题根保留跨轮次 `reports/` 与 `archive/`；脚本随功能面入各节。
 
+## 进度与下一步
+
+**2027-01-02 · !383 优先回到 arm64。** [设备三臂](reports/atl-dialog-dismiss-device-20270102.md)确认按钮关闭时重复 dismiss，旧候选重显后第二次关不掉。后续[GTK 生命周期探针](api-impl/probes/dismiss-383/gtk-lifetime/)在本地复现销毁后重显；改用关闭时隐藏、关闭栈内去重，新候选仅在 x86 宿主通过。下一步同一 arm64 实例验 OK、Cancel 各回调一次，重显再关闭后不可见；无按钮关闭仍有效。未更新 MR。
+
+- [其他七份 MR](reports/atl-copy-review-20261230.md)：!368/369 等评审；!373 补 arm64 解码，!374/375/376 逐项验行为。!374 拆分与署名、!379 是否补实测描述待本人决定。
+- [OpenXR S5](openxr/reports/openxr-runtime-preflight-20270102.md) 真运行时样本 0/2。先核两份 APK、独立前缀与空间；!375 能干净退出不能代替出窗验收。
+
 ## 目录（主题内小板块）
 
 - `webview/`：**WebView / WebChromeClient 功能面（r106/r110/r116/r121/r127/r135 + dialogs !379）**

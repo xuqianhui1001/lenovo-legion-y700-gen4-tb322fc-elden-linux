@@ -3,6 +3,12 @@
 > 2026-12-25 从 `device/` 拆出：`device/` 只放「怎么和设备打交道」（控制/取证/写读/刷写），
 > 本目录放「设备上装什么」。两者边界以 `AGENTS.md` 仓库布局为准。
 
+## 进度与下一步
+
+**2027-01-02 · Mobian。** [droid-juicer !46](mobian/droid-juicer-elden-20261203/README.md) 已在原 MR 修正 GPU 固件目的目录，`03966c9f` 的 [CI 通过，仍待合入](../upstream/versions/upstream-watch.tsv)。当时设备没有可运行的 droid-juicer，不能把 CI 当成固件提取成功。
+
+**下一步**：先用隔离根按[源码审计](../device/reports/droid-juicer-46-source-audit-20261226.md)逐项核 20 件固件、两处目录的复制层级和传感器实际服务根；有目标包后再核动态分区映射和驱动取件。改启动内容时同步核 [initramfs](scripts/check-init.sh) 与[用户态装机清单](packaging/elden-userland/MANIFEST.tsv)，不要只改装机副本。
+
 ## 目录
 
 - `rootfs/`：现役 Debian/Mobian 根构建面 —— `debian/`（`build-rootfs.sh`、`stage.sh`、

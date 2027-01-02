@@ -8,6 +8,12 @@
 > 2026-12-25 由 `device/scripts/`、`device/scripts/systemd/`、`waydroid/net/waydroid-proxy/`、
 > `device/reports/time-baseline-captive-portal-investigation-20261219.md` 迁入。
 
+## 进度与下一步
+
+**2027-01-02 · 启动校时。** [离线回放](reports/time-baseline-offline-20270101.md) 14/14 复现了当前行为，包括跳转页的 `Date` 被采用、设时失败仍打印设时日志、重试超过 120 秒。这是问题复现，不是校时通过。
+
+**下一步**：为跳转、设时失败和总时限补拒收断言，修改时核对[发行副本](../distro/packaging/elden-userland/files/usr/local/sbin/time-sync.sh)。[现场](reports/time-baseline-captive-portal-investigation-20261219.md)仅有 DNS/HTTP 通而 NTP 不通的一次冷启；还缺认证门户和完全离线两种冷启。分别记录两服务争锁、系统启动耗时和联网后相对可信时钟的误差。
+
 ## 目录索引
 
 | 路径 | 内容 | 权威入口 |

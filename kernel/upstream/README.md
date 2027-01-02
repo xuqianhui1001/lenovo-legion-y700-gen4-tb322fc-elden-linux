@@ -5,6 +5,13 @@
 - [邮件通道与归档](../../upstream/etiquette/upstream-mail-ustc/SKILL.md) · [评审反馈](../../upstream/etiquette/upstream-kernel-style/SKILL.md) · [投递记录](versions/send-log.tsv)
 - [MSM cover 样例](https://lore.kernel.org/linux-arm-msm/20261102190010.720443-1-robin.clark@oss.qualcomm.com)：依赖在首行，各版 changelog 附线程 Link，末尾保留 diffstat 和 `base-commit:`，To/Cc 每行一个地址。
 
+## 进度与下一步
+
+**2027-01-02 · 原线程。** pstore v2、DWC3 v19 的暂缓合入回信和本人对 AW99706 v2 的评审均已入账。这三封不重发，也不授权 [pstore 新稿](../reliability-next/pstore/README.md)或 [DWC3 v20](../usb/reports/dwc3-v20-hwtest-result-20270102.md)。
+
+- **待跟踪**：按[投递账](versions/send-log.tsv)逐线程核 MDSS v9、elden DTS v14 与 boot、WCN7861 BT v6、CAMSS v3、battmgr SDP v17 和 AW99706。双箱只读查询在本地已复核；用 [mailctl](scripts/mailctl.py) 查回信，非零退出不能记为无信。[PR 清单](../../upstream/versions/upstream-watch.tsv)另跟 HexagonRPC #31/#35、AudioReach #99。
+- **归档**：对照 [1 月 1 日的回信规则](reports/mail-reply-gate-decision-20270101.md)与实发回执，核完 `mail/replies-20270101` 相对主线的 7 个提交再决定如何归并。不能凭工作树干净就删除或再投。
+
 ## 容易误判的结果
 
 - 对 Git 已跟踪的补丁，checkpatch 按文件名读取可能当作源码，漏查标题、签署和 Fixes；投前检查从 stdin 喂入（#725）。

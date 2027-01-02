@@ -1,5 +1,16 @@
 # phosh/ — Phosh / Phoc / Stevia 桌面栈
 
+## 进度与下一步
+
+**2027-01-02 · 组件分别验收。**
+
+| 组件 | 已验证 | 下一步 |
+|---|---|---|
+| Phoc | [!838 已转正式，rebase 后 CI 通过](phoc/phoc-838/reports/issue438-reply-and-mr838-ready-20270102.md)，未合入。[#438 四档对照](phoc/rotation/reports/phoc-438-budget-ab-20270102.md)选 150 ms，本地版过渡测试 5/5；!829 手势层按六条意见重写并编译，尚未推送。 | !829 补手势专项测试；!838 核对 OSK 归因更正稿，补[双输出与真实 DP 撤插](phoc/phoc-838/reports/t136-mr838-multioutput-20261227.md)。待 !838 落地后再单提动画。 |
+| Stevia | [S3 插桩](stevia/reports/stevia-s3-trace-20270102.md)本地已用 Debian 同版源包跑 newim、mapped 各 1 窗。两窗均超时 3 秒，唯一等待项都是已销毁的 G2；分析器通过不等于修好。 | 对比只提交状态与不提交两种情况，再验[实体撤屏重插和输入恢复](stevia/reports/stevia-replug-20270101.md)。[!350](stevia/stevia-350/reports/stevia-350-release-pipeline-20261231.md)另核在役件、真实双拇指输入及[长按空档](stevia/reports/stevia-350-long-press-spacer-20261227.md)。 |
+| PMS | [0.59.0-1 现装包](pms/reports/pms-panel-prod-readonly-20270102.md)未启用 gcc-panels；本地启用和回退方案只过静态检查 4/4，尚未构建。 | 先在干净环境构建并核注册函数，再验 Wi-Fi 落页和蓝牙、声音、应用页，恢复原包。[!418](pms/pms-418/reports/pms-418-option-b-20261231.md)另等评审。 |
+| Shell / GTK / Wayland | [!2018 夹具](shell/phosh-2018/reports/phosh-2018-fixture-f5-f6-device-20261227.md)不能代替实体操作。[GTK !10837](gtk/gtk-10837/reports/fork-ci-tuning-pipeline-1174630-20261228.md)目标任务通过，整条流水线仍因 macOS 取源 406 失败。 | 复测实体旋转与按钮点击；核 CI 取源和附件清理权限。按[跟踪清单](../upstream/versions/upstream-watch.tsv)等 GTK !10010 角色接口、Wayland !561 与 gtk4-layer-shell #134 反馈；确认发行包覆盖后再撤四项临时回移（gmobile ≥ 0.7.6、Phosh ≥ 0.60）。 |
+
 ## 目录（按上游组件分子目录，2026-12-25 拆分；2026-12-26 组件内按 MR/任务收拢）
 
 - `shell/`：**phosh shell 本体**。主题内任务小节：`phosh-2005/`（!2005 power-mode 评审/合并）、
@@ -11,7 +22,7 @@
 - `stevia/`：**stevia OSK**。[!353 路线](stevia/reports/stevia-353-history-20261229.md) · [上机清单与双屏对照](stevia/reports/stevia-353-device-plan-20261229.md) · [!350 双拇指键盘 MR 与流水线回读](stevia/stevia-350/reports/stevia-350-release-pipeline-20261231.md)；
   formal IME 协议在 `ime/stevia-formal-ime/`（不属 phosh 组件）；其余 0.59/127/keypad/swipe 补丁留组件根。
 - `pms/`：**phosh-mobile-settings**。主题内任务小节：`pms-418/`（MR !418 rework/a11y 复核）、`pms-26/`（#26 applications 面板）；
-  [PMS 0.59.0-1 生产核查](pms/reports/pms-panel-prod-readonly-20270102.md#p8-离线核对注册函数和内嵌模板)：同摘要程序的控制中心注册函数直接返回，六页初始禁用；Wi-Fi 落页仍需交互实测。
+  [控制中心注册函数和六页模板](pms/reports/pms-panel-prod-readonly-20270102.md#p8-离线核对注册函数和内嵌模板)。
 - `gtk/`：**GTK 工具包面**。主题内任务小节：`gtk-10837/`（entrycompletion 行高 MR !10837）、`gtk-10010/`（GTK4 迁移闸门 trace）、
   `wayland-nav/`（gdk nav patch + 玩具客户端 + outreach）。
 - `ux/`：**跨组件交互与验证**。主题内任务小节：`nav-343/`（wayland-protocols #343 navigation-intent 全套）、
@@ -42,14 +53,14 @@
 - 补丁/草稿按组件落位：`phosh/<组>/patches/`、`phosh/<组>/drafts/`
 - 脚本：`phosh/scripts/`（构建/部署/会话/工具）+ `phosh/<组>/scripts/`（组件探针与自检）
 - 报告：`phosh/<组>/reports/`；证据留 `phosh/reports/artifacts/`
-- 不含：中文输入法栈（已独立到 `armlinux-ime`）、设备 gsettings/dconf/服务清单、`gmobile-elden-*.json`（留 y700）
+- 不含：[中文输入法栈](../ime/README.md)、设备 gsettings/dconf/服务清单、`gmobile-elden-*.json`（留 y700）
 
 - **D02 真机只读会话探针（2027-01-01）**：[生产 D02 清点](../kernel/daily-next/display-input/reports/d02-production-20270101.md) 记录生产根的工具、DSI、背光与 SPI 触摸父链；[DPMS/会话探针报告](../kernel/daily-next/display-input/reports/d02-dpms-20270101.md)记录一次 `--check-session` 只读核对（rc=0、无 `SetActive`），不计 20 轮灭亮或日用 D02 签收。
 - **P10 生产根只读复核（2027-01-01）**：[逐包与 OSK 报告](shell/reports/phosh-packages-device-20270101.md)记录 41 项包策略、在役 Stevia 进程/文件和升级覆盖风险；未安装、卸载或修改设备。
 
 - **固定单屏**：[GTK3 主机](stevia/reports/stevia-353-host-20261229.md) · [服务端](stevia/reports/stevia-353-server-20261229.md) · [设备 A/C](stevia/reports/stevia-353-device-20261230.md) · [协议复核](stevia/reports/stevia-353-audit-20261230.md)。[采集器校准](stevia/reports/stevia-353-capture-20261231.md)后，[8 轮设备对照](stevia/reports/stevia-353-maskcap-20261231.md)中两处旋转的合成输出撤罩时间从 A 的 3.100–3.130 s 降至 C 的 0.488–0.536 s，不是面板实测时延。
 - **主机反例**：[固定尺度动画](stevia/reports/stevia-353-anim-20261230.md)的结果不能推广到[跨尺度切换](stevia/reports/stevia-353-xscale-20261230.md)（24/24 个特定交叠样本断连，A/C 都有）或[撤屏后退出](stevia/reports/stevia-353-lifecycle-20261231.md)（两臂均有断言）。[嵌套遮挡](stevia/reports/stevia-353-occ-20261231.md)单独统计，不并入设备样本。撤屏悬空指针的最小修复与宿主回归见[输入面重建候选](stevia/reports/stevia-input-surface-20270101.md)（原码撤屏 18/18 断言 → 补丁 0/18，未上机、未部署）。
-- **撤屏期间失名与连续撤屏**：[S1 宿主补测](stevia/reports/stevia-replug-20270101.md)命中 10/10 个目标时序，候选 7/7 正常退出、4/4 次恢复输入均见协议转发，但 3/7 出现 Phoc 布局事务超时。零输出后重新插入未证实。[S2 逐行复核](stevia/reports/stevia-pending-20270101.md)确认三段末次 ack 到销毁之间均无同面 commit，50/50 个变异拒收；[S3 跟踪补丁与分析器](stevia/reports/stevia-s3-trace-20270102.md)覆盖 12 个合成流，拒收 58 个反例；[核包](stevia/reports/stevia-s3-trace-20270102.md#派前核对-debian-源包)只有匹配二进制，缺 Debian 0.59.0-1 源包，插桩实跑 0 轮，超时余项归属未证实。另见[单屏无客户端启动对照](../kernel/daily-next/display-input/reports/d02-touch-20270101.md#隔离测试面与屏幕键盘)：首代隐藏销毁也有 3 秒超时，A/B/C 各 3 次，超时 3/0/3。
+- **撤屏期间失名与连续撤屏**：[S1 宿主补测](stevia/reports/stevia-replug-20270101.md)命中 10/10 个目标时序，候选 7/7 正常退出、4/4 次恢复输入均见协议转发，但 3/7 出现 Phoc 布局事务超时。零输出后重新插入未证实。[S2 逐行复核](stevia/reports/stevia-pending-20270101.md)确认三段末次 ack 到销毁之间均无同面 commit，50/50 个变异拒收；[S3 跟踪补丁与分析器](stevia/reports/stevia-s3-trace-20270102.md)覆盖 12 个合成流，拒收 58 个反例；两窗本地实跑结果见[本轮进度](#进度与下一步)。另见[单屏无客户端启动对照](../kernel/daily-next/display-input/reports/d02-touch-20270101.md#隔离测试面与屏幕键盘)：首代隐藏销毁也有 3 秒超时，A/B/C 各 3 次，超时 3/0/3。
 
 ## 上游
 `gitlab.gnome.org/World/Phosh/{phoc,phosh,stevia,gmobile}`、`guidog/phosh-mobile-settings`、`wayland-protocols`。
