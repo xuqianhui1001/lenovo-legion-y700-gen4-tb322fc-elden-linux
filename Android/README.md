@@ -9,14 +9,13 @@
 
 ## 进度与下一步
 
-**2027-01-02 · 原生系统。** [12 月 25 日重部署](android-aslot-redeploy-20261225.md)时，按实际 LP 分段修正写入后 a 槽进桌面，开发者选项恢复；当时仍保留 `vendor_a` 三个调试块。该次成功不说明今天的槽位或分区表。
+**2026-12-26 · a 槽纯净基线已落机（D1）。** [12 月 25 日重部署](android-aslot-redeploy-20261225.md)后，D1 批次按真实 LP extents 把 `vendor_a` 3 个 debug 块回写为原厂 pre（LBA `3351335/3351337/3422683`，读回 sha 与目标件一致），同时 `init_boot_a` 回 `259 stock`（`e8206b81…`）、`vbmeta_a` 保持自签 Flags1（`419e01ac…`）；a 槽进 ZUXOS 桌面，`ro.debuggable=0`、`ro.adb.secure=1` 且 adb 在线。备件/读回在 `device/backup/HA2EXB0E-16+512/aslot-clean-20261226/`，证据见 [D1 设备报告](../device/reports/device-d1-ondevice-20261226.md)。12-31 只读采样再次确认 a 槽桌面指纹与属性（`sys.boot_completed=1`、`_a`、debuggable 0/0、adb 在线）。
 
-**2027-01-03 · LUN0 canonical 已定盘。** 现场只读读回主/备表（`d903f4bb…` / `bd68a833…`）确认为 **18 项双系统布局**：`super` 22 GiB、`userdata` `5972392..73277434`、`linux17` `73277435..123871226`、`pstoreblk` `5970344..5972391`；无 `denial`/`eldenesp`。Denial 16 项只留历史，canonical 改为 `device/assets/gpt-dual18/`，护栏/线刷 XML 护栏/共存契约脚本已同步（槽后缀分区 byte6 随切槽变化，仅提示不判漂移）。详见[核对报告](reports/android-lun0-canonical-18-20270103.md)。
+**2027-01-03 · LUN0 canonical 已定盘并对账。** 现场只读读回主/备表（`d903f4bb…` / `bd68a833…`）确认为 **18 项双系统布局**：`super` 22 GiB、`userdata` `5972392..73277434`、`linux17` `73277435..123871226`、`pstoreblk` `5970344..5972391`；无 `denial`/`eldenesp`。Denial 16 项只留历史，canonical 改为 `device/assets/gpt-dual18/`，护栏/线刷 XML 护栏/共存契约脚本已同步（槽后缀分区 byte6 随切槽变化，仅提示不判漂移）。详见[核对报告](reports/android-lun0-canonical-18-20270103.md)；a 槽纯净基线与 KSU 离线评估见[状态对账](reports/android-baseline-state-20270103.md)。
 
 **下一步**：
-- 恢复 `vendor_a` 3 个 debug 块前，先确认替代 adb 维护通道与回滚条件（Linux b 侧 + 屏幕操作），未确认前不写。
-- a 槽 KSU 旧计划前提已变（重部署后状态），另行评估，不作为恢复步骤。
-- 本次未写设备；LUN0 写表仍属无人值守跳过项。
+- a 槽 KSU 实测仍未做：旧 r121（12-17）失败前提已被 12-25/12-26 推翻；现存 KSU 对（`init_boot_a.ksu-e30ce75d.img` + `vbmeta_a.ksu-5d93ba43.img`）离线校验自洽、avbtool PASS，但位于 `aslot-clean-20261226/`，原 `device/out/android-root-20261119` 包目录已缺失。刷 `vbmeta_a/init_boot_a` 属刷固件，按[无人值守边界](../device/reports/unattended-device-decision-20261231.md)跳过，留待授权窗口。
+- LUN0 写表、未知引导链实验仍属无人值守跳过项；本轮未写设备。
 
 ## 先看这几条（违反即事故）
 

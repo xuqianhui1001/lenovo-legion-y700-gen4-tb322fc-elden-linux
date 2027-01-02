@@ -3,6 +3,7 @@
 > 性质：**只读汇总/提炼**。把 2026-10 .. 12-25 散落在 `device/` 的本主题报告压成一条主线；本轮无新设备动作、无新裁决。
 > 最新一手的实测报告在 `../android-aslot-redeploy-20261225.md`（下称 **R25**）；本文件只做索引与浓缩，冲突处以 R25 实测为准并在文中标注。
 > 口径：`[实测]` / `[文证]` = 有报告或设备读数；`[未解]` / `[未证实]` / `[未上机]` = 不得当结论。
+> **2026-12-26 后续（D1）**：`vendor_a` 3 个 debug 块已按真实 LP extents 回写原厂 pre 并读回，a 槽进 ZUXOS 桌面且 adb 在线（`ro.debuggable=0`、`ro.adb.secure=1`），证据见 [D1 设备报告](../../device/reports/device-d1-ondevice-20261226.md)。本页 §2.3/§5/§7/§8 中“vendor_a 3 块暂留 / 未解”为 12-25 当时口径，已据此更新；a 槽 KSU 与残留 linker/seapp 报错仍未证实。
 > 源路径均为 `Android/reports/`（下称 `R/`）或 `Android/archive/`（下称 `A/`）内的副本名，原址见 `R/README.md`。
 
 ---

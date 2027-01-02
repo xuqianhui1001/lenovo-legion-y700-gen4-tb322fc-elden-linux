@@ -77,7 +77,7 @@
 - **`recover-lun4-slotguid.sh`**：`SN` 默认 `HA2EXB0E`；`--apply` 走 `linux-gpt-apply.sh` 真写表，**默认 dry-run 别直接 `--apply`**。
 - **`android-lpdump.py` / `android-rom-segassemble.py`**：硬编码绝对路径 `ROM=/home/xuqianhui/y700-elden/device/backup/official-rom-15.10.259` 与默认 `--outdir`；`android-lpdump.py` 的段映射表写入绝对 LBA（`super_1.img@90504` 等）——**换包/换单元必须重验**。
 - **`android-assets-extract-20261119.py` / `android-min-build.sh`**：默认路径指向 `device/out/...` 旧产物（`device/out/` 已 gitignore 且旧件可能不在盘上），脚本不写死但**不可自包含**；头注已标 SUPERSEDED（v3 构建器未入库，仅报告在 `device/archive/`）。
-- **`android-ksu-flash.sh`**：默认 dry-run；`--apply` 前必须先 `--backup-only`（EDL 只读备份）；只写 `vbmeta_a`/`init_boot_a`（结构上不碰 b 槽与 super/GPT），但**仍要求设备在 fastboot 且 `current-slot=a`**。
+- **`android-ksu-flash.sh`**：默认 dry-run；`--apply` 前必须先 `--backup-only`（EDL 只读备份）；只写 `vbmeta_a`/`init_boot_a`（结构上不碰 b 槽与 super/GPT），但**仍要求设备在 fastboot 且 `current-slot=a`**。默认 `KSU_PKG=device/out/android-root-20261119` 已随 14 天轮换缺失，现存自洽 KSU 对在 `device/backup/HA2EXB0E-16+512/aslot-clean-20261226/{init_boot_a.ksu-e30ce75d.img,vbmeta_a.ksu-5d93ba43.img}`（无原包目录、`revert/` 与 `SHA256SUMS` 需按 D1 备件另用 `KSU_PKG` 提供）；真刷属无人值守跳过项。
 - **`dev-super-relabel.sh`**：改 GPT 类型码/名字（零数据搬移）；`--apply` 必须显式 `SN=<序列号>`，否则拒绝。**这是改分区表语义，属写 GPT 类操作，先 dump 双表**。
 - **`fix-ab-mark-successful.sh`**：`--alpine-install` 是 Alpine/OpenRC 历史分支，**Debian 根勿跑**（用 `--install` + systemd 单元）。
 

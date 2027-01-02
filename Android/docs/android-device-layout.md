@@ -99,7 +99,7 @@
 | `dtbo_a` / `dtbo_b` | 32 MiB ×2（`0x2000000`） | ABL 在 `BootLinux` 后 Apply Overlay；原厂 Android DTBO 会污染 Linux DTB ⇒ Linux 侧写 4 KiB 假件（`out/dtbo-dummy.img`）；假 dtbo 要**两槽都写** |
 | `vbmeta_a` / `vbmeta_b` | 64 KiB ×2 | ABL 的 AVB 入口；a 槽原厂 Flags=0（校验开），b 槽我方 Flags=3（VERIFICATION_DISABLED+HASHTREE_DISABLED）；`vbmeta_b` 含 `chain:boot` + `hash:dtbo` |
 | `recovery_a` / `recovery_b` | 100 MiB ×2 | `boot-recovery` 目标；`recovery_a` 原厂 sha `3807dd63…`（在机值）、`recovery_b` 已刷 TWRP。注意 `backup/stock-259/recovery_a.img` 是 TWRP 形态、不是在机原厂件 |
-| `init_boot_a` / `init_boot_b` | 8 MiB ×2 | Android 13+ init ramdisk 槽；`init_boot_a` 为 KSU 补丁版、`init_boot_b` 为 Magisk 版 |
+| `init_boot_a` / `init_boot_b` | 8 MiB ×2 | Android 13+ init ramdisk 槽；`init_boot_a` 自 2026-12-26 D1 起为 259 stock（`e8206b81…`），旧 KSU 件（`e30ce75d…`）留在 `aslot-clean-20261226/`；`init_boot_b` 为 Magisk 版 |
 | `vendor_boot_a` / `vendor_boot_b` | 96 MiB ×2 | Android GKI 第二段（vendor ramdisk/bootconfig） |
 | `uefi_a` / `uefi_b` | 5 MiB ×2 | Qualcomm UEFI 固件本体（XBL 之后第二个 EL）；两槽**代次不同**（见 §2） |
 | `imagefv_a/b`、`uefisecapp_a/b`、`toolsfv` | 2/2/1 MiB | UEFI FV / SecureApp / 工具 FV |
@@ -146,7 +146,7 @@ LUN4 GPT 的 `boot_*` / `uefi_*` 条目 **attribute byte6**：
   - ext0：LP `0..2898942` → 物理 LBA `303496..3202438`
   - ext1：LP `2898943..2941463` → 物理 LBA `3784928..3827448`
   - ext2：LP `2941464..2959354` → 物理 LBA `3842836..3860726`
-  - （其余 ext3..ext14 见 `Android/android-aslot-redeploy-20261225.md` §3.3 与 `device/out/phase0-redeploy-20261224/19-fix-extent-mapping-write.log`）
+  - （其余 ext3..ext14 见 `Android/android-aslot-redeploy-20261225.md` §3.3；原始 `device/out/` 运行日志已按 14 天轮换清理）
 - **写规则**：写 super 内任意块前先解析 LP geometry/metadata 算**真实物理 LBA**；写后必须用**真实 extents 构造 dm-linear** 挂载验证（不能连续映射自证）。反例：旧 E-I 把 r3/r4 按连续偏移写到 LBA 3219848/3243699，实际命中 `system_ext_a`（覆盖 36 KiB），`system_a` 的 capex 也没写对 ⇒ a 槽 20 s 早期反复复位；按真实 extents 修正后 a 槽进 recovery → Factory data reset → 进 ZUXOS 桌面。
 - **旧式读法**：`losetup -o <off> --sizelimit <len> /dev/loop0 /dev/sda10`（`03-…` #18）；注意旧笔记记 extent 单位 512 B 扇区 vs GPT/EDL 的 LBA 4096 B —— **以 `android-lpdump.py` 输出为准，勿混单位**。
 - **split-super**：官方 `rawprogram*.xml` 里 `super_1..8.img` 都写 `label="super"`；缺一片时 `qdl` 会静默跳过 ⇒ 预检必须硬拒（`scripts/rawprogram-preflight.py` R6，`319-…` #687）；`userdata_1..11` 官方刻意不带件，默认豁免。
@@ -191,6 +191,7 @@ LUN4 GPT 的 `boot_*` / `uefi_*` 条目 **attribute byte6**：
 | `device/backup/HA2EXB0E-16+512/edl-20261120-22{08,35}/` | 六 LUN GPT dump（2026-11-20 两次） |
 | `device/backup/HA2EXB0E-16+512/edl-apply-readback-20261120-223802/` | 写前回退基线 |
 | `device/backup/HA2EXB0E-16+512/redeploy-20261224/` | `{lun0-primary,lun0-backup,lun4-primary,lun4-backup}.bin` + `SHA256SUMS.txt` + `pre/` 12 个关键分区：`metadata`、`misc`、`rawdump`、`boot_a`、`vbmeta_a`、`vbmeta_system_a`、`dtbo_a`、`init_boot_a`、`vendor_boot_a`、`recovery_a`、`recovery_b`、`vendor_boot_b`（`.img`） |
+| `device/backup/HA2EXB0E-16+512/aslot-clean-20261226/` | 2026-12-26 D1 写前/目标件（`target_vendor_a_*.bin`、`target_init_boot_a_259stock.img`、`target_vbmeta_a_flags1_19ac.img`、KSU 对 `init_boot_a.ksu-e30ce75d.img` / `vbmeta_a.ksu-5d93ba43.img`、LUN0/LUN4 GPT、misc、`SHA256SUMS.txt`） |
 | `device/backup/official-rom-15.10.259/` | 原厂 `gpt_main4.bin`、`gpt_backup4.bin`（**槽属性判读基线**）、`recovery.img`（sha `3807dd63…`） |
 | `device/backup/stock-259/` | 原厂回滚件（如 `boot_a.img`；注意其 `recovery_a.img` 为 TWRP 形态，非在机原厂件） |
 | `device/backup/lun4-gpt-20261101/` | 2026-11-01 LUN4 主表 dump（`boot_b=0xf3` 判读对照） |
@@ -199,7 +200,7 @@ LUN4 GPT 的 `boot_*` / `uefi_*` 条目 **attribute byte6**：
 | `~/下载/tb322fc/` + `~/edl/qdl/build/qdl` + `xbl_s_devprg_ns.melf` | EDL 救砖链（loader + qdl v2.9）；注意该原厂目录**不含** dtbo/vendor_boot/recovery/super，**不能全量恢复**，只能逐分区 |
 | `device/backup/HA2EXB0E-16+512/redeploy-20261224/pre/metadata.img` | sha `0aa4d38c…`；**禁止对这个归档件跑 `fsck.f2fs -l`**（会原地改 4 字节） |
 | `~/android-backup/` | 应用数据备份（adb 明文导出 + README + sha256 + decrypted） |
-| `device/out/` | 运行日志/读数（**不入 git**，仅本机存在；如 `phase0-redeploy-20261224/`） |
+| `device/out/` | 运行日志/读数（**不入 git**，仅本机存在；按 14 天轮换，旧 `phase0-redeploy-20261224/` 已清理） |
 
 ---
 
@@ -242,5 +243,5 @@ python3 scripts/rawprogram-preflight.py <pkgdir>
 ## 10. 未解 / 未证实 / 未上机（汇总，避免读成「已完成」）
 
 - **未上机**：`scripts/eldroid-bootctl` 的 `--no-unbootable`+回读 与 `scripts/slot-attr.py` 写序改造（2026-11-18 起）；`mark-successful b` 把 `boot_b` 写成 `0x7c` 是否无害；`android-v3-bringup-walkthrough.sh` S1 缺的「复位 `boot_a` 属性」补丁。
-- **未证实**：`vendor_a` 3 个 debug 块（强制 adb/`vendor.usb.use_gadget_hal=0`/`ro.adb.secure=0`）长期保留是否有副作用；crash log 里 `vendor.qti.qvirt-service_rs` 缺 `liblogger.dylib.so` 是否原厂既有；a 槽恢复后「ABL 选 recovery_a」属无证据命题（`334-…` 已按 #703 收紧）。
+- **未证实**：a 槽 KSU root 从未在 Android userspace 验证（r121 失败前提已变，见 [状态对账](../reports/android-baseline-state-20270103.md)）；crash log 里 `vendor.qti.qvirt-service_rs` 缺 `liblogger.dylib.so` 是否原厂既有（主机侧证据见 [残留报错核对](../reports/android-residual-linker-seapp-hostcheck-20261227.md)）；a 槽恢复后「ABL 选 recovery_a」属无证据命题（`334-…` 已按 #703 收紧）。`vendor_a` 3 debug 块已在 12-26 D1 回原厂 pre，长期保留副作用问句作废。
 - **未解**：`audio-share-client` 是否自身忽略 SIGTERM（`954-…`）；暖复位后立刻 `fastboot boot` 崩坏的残留未解释项（`286-…`，无 pstore 记录）。

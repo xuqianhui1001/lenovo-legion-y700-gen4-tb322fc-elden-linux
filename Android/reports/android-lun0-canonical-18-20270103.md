@@ -51,5 +51,6 @@ python3 Android/scripts/elden-gpt-guard.py check \
 
 ## 未做 / 后续
 
-- 未写设备、未重建/恢复 `vendor_a` debug 三块；恢复前仍需确认替代 adb 维护通道与回滚条件。
-- a 槽 KSU 旧计划前提已变，另行评估。
+- 本轮未写设备、未动 GPT、未重建/恢复 `vendor_a` debug 三块。
+- `vendor_a` 3 个 debug 块已于 2026-12-26 D1 批次按真实 LP extents 回写原厂 pre 并读回，a 槽进 ZUXOS 桌面且 adb 在线（见 [D1 设备报告](../../device/reports/device-d1-ondevice-20261226.md)）；因此“先确认 adb 通道再恢复 vendor_a”的旧待办作废。
+- a 槽 KSU root 仍从未在 Android userspace 验证；旧 r121 计划前提已变，离线复核见 [状态对账](android-baseline-state-20270103.md)。
