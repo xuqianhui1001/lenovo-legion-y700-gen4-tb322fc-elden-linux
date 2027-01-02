@@ -26,21 +26,27 @@ DEBVER=${DEBVER:-0.59~rc1-1}
 WRAPMODE=${WRAPMODE:-nodownload}
 BUILD=$REPO/../phosh/scripts/build-phoc-arm64.sh
 INSTALL=$REPO/../phosh/scripts/phoc-install.sh
-SOURCES="../phosh/patches/phoc-syncobj-20261111/ ../phosh/patches/phoc-osk-versiongate-20261111/"
+SOURCES="../phosh/phoc/patches/phoc-syncobj-20261111/ ../ime/phoc-ime/patches/phoc-osk-versiongate-20261111/"
+# build-phoc-arm64.sh 的默认 EXTRA_DIR 仍指拆分前的 phosh/phoc/osk/...（已只剩 PREFLIGHT）；
+# 显式传入现址，避免静默漏打 versiongate 补丁。
+EXTRA_DIR=$(cd "$REPO/../ime/phoc-ime/patches/phoc-osk-versiongate-20261111" 2>/dev/null && pwd)
 
 need_file "$BUILD" || exit 1
 need_file "$INSTALL" || exit 1
 for d in $SOURCES; do need_file "$REPO/$d" || exit 1; done
+[ -n "$EXTRA_DIR" ] && ls "$EXTRA_DIR"/*.patch >/dev/null 2>&1 \
+	|| { printf 'ERROR: %s 下没有 *.patch\n' "$EXTRA_DIR" >&2; exit 1; }
 
 note "phoc $VER；构建脚本 $BUILD"
 note "补丁源: $SOURCES"
+note "EXTRA_DIR: $EXTRA_DIR"
 note "产物: $(device_root)/out/phoc-syncobj-arm64-<日期>/phoc-${VER}-syncobj-osk"
 note "上机钉住: $INSTALL --install <产物>（dpkg-divert + apt-mark hold，见 PITFALLS #654）"
 
 # 产物命名与 build-phoc-arm64.sh 的 OUTTAG 逻辑一致：有额外补丁 ⇒ syncobj-osk
 TAG=syncobj-osk
 
-run env VER="$VER" DEBVER="$DEBVER" WRAPMODE="$WRAPMODE" bash "$BUILD"
+run env VER="$VER" DEBVER="$DEBVER" WRAPMODE="$WRAPMODE" EXTRA_DIR="$EXTRA_DIR" bash "$BUILD"
 
 if [ "$DRY_RUN" = 0 ]; then
 	OUT=$(ls -d "$(device_root)"/out/phoc-syncobj-arm64-* 2>/dev/null | tail -1)

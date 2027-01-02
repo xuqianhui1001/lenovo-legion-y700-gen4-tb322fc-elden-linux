@@ -56,7 +56,7 @@ bash packaging/elden-userland/build/phoc.sh --dry-run       # 覆盖件：phoc �
 |---|---|
 | 目标 | `/usr/bin/phoc`（pkg `phoc`） |
 | 回退基座 | `/usr/bin/phoc.dpkg-dist`（dpkg 原件，`dpkg-divert` 重定向） |
-| 补丁 | `patches/phoc-syncobj-20261111/`（C12 L2 的 syncobj 广告）+ `patches/phoc-osk-versiongate-20261111/`（G1-38 去版本门） |
+| 补丁 | `phosh/phoc/patches/phoc-syncobj-20261111/`（C12 L2 的 syncobj 广告）+ `ime/phoc-ime/patches/phoc-osk-versiongate-20261111/`（G1-38 去版本门；配方显式传 `EXTRA_DIR`） |
 | 真跑 | `sudo env VER=0.59~rc1 DEBVER=0.59~rc1-1 WRAPMODE=nodownload bash build/phoc.sh --apply` |
 | 上机 | `scripts/phoc-install.sh --install <产物>`（**必须**走它，它做 divert + hold + 幂等） |
 | 复核 | `scripts/phoc-install.sh --check`（divert/hold/补丁特征串三判据） |
