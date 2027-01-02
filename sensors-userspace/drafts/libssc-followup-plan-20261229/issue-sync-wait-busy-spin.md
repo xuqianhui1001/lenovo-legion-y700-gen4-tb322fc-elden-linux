@@ -25,6 +25,7 @@ Assisted-by: pi coding agent (LLM)
 
 ## 3. 证据指针与命令
 
+- 边界探针与原生回归测试备料：[libssc-sync-wait-boundary-20270102.md](../../reports/libssc-sync-wait-boundary-20270102.md)。当前 main `cbc7175` 主机（GLib 2.88.0）五种等待场景下 B 均低 CPU/无零超时轮询，A 每次等待数十万次零超时轮询：延迟完成、另一线程完成、立即就绪、嵌套主循环（期间 50 ms 外源仍触发）、默认主上下文被另一线程占用 150 ms（GLib 先等上下文可用再阻塞轮询）。原生回归测试补丁 [tests-common-wait.patch](../../patches/libssc-sync-wait-20270102/tests-common-wait.patch)（容器 GLib 2.90.3）：B 4/4 PASS，A 首断言失败（501,437 次零超时 poll，rc=134）；仍为本地备料，未附到远端 MR。
 - 单变量主机实验：[libssc-sync-wait-single-variable-20261228.md](../../reports/libssc-sync-wait-single-variable-20261228.md)。原始上游 `61d3f4676e2bc88f2b1465bba8c411abd96d6764`；2027-01-02 在当前 main `cbc717593c6f7b8c3c1c8cf7530803e750ed3e65` 复跑（[refresh 报告](../../reports/libssc-followup-refresh-20270102.md)、[日志](../../reports/artifacts/libssc-followup-refresh-20270102/sync-wait-ab-cbc7175.out)），脚本支持 `LIBSSC_PIN` 覆盖基线。A=原版 `FALSE`，B=仅 [0003-common-block-in-main-context-while-waiting.patch](../../../kernel/sensors/patches/libssc-20261221/0003-common-block-in-main-context-while-waiting.patch)（`TRUE`），x86_64、GIO 2.88.0、ABBA、250 ms 定时器完成 GTask；探针包装默认 `GPollFunc` 透传计数（不是 strace）。
 - 设备整包对照：[libssc2-ppoll-ab-20261228.md](../../reports/libssc2-ppoll-ab-20261228.md)。在役 `0.4.4-2.1+0001-0003b`（sha `2a010d56…`）vs 备份库 `libssc.so.2.orig`（sha `c45bc140…`）；仅临时客户端树，未改已安装库、未向 `iio-sensor-proxy` 发 ClaimProximity；服务 PID/重启数不变、5 个常驻 ssccli 不变、临时件清除。
 - 调用点清单：[call-sites.txt](../../reports/artifacts/libssc-sync-wait-single-variable-20261228/call-sites.txt)；补丁与探针哈希：[source-checks.txt](../../reports/artifacts/libssc-sync-wait-single-variable-20261228/source-checks.txt)；原始输出：[sync-wait-main-original.txt](../../reports/artifacts/libssc-sync-wait-single-variable-20261228/sync-wait-main-original.txt)、[sync-wait-ab-rerun.txt](../../reports/artifacts/libssc-sync-wait-single-variable-20261228/sync-wait-ab-rerun.txt)、[ppoll.txt](../../reports/artifacts/libssc2-ppoll-ab-20261228/ppoll.txt)。
@@ -42,10 +43,11 @@ bash sensors-userspace/scripts/libssc2-deb-20261228/sync-wait-ab.sh \
 ## 4. 依赖、未验证与边界
 
 - 依赖：无（原基线 `61d3f467`；2027-01-02 在当前 main `cbc7175` 上补丁应用检查与 ABBA 复跑通过）；候选补丁在仓内 [0003](../../../kernel/sensors/patches/libssc-20261221/0003-common-block-in-main-context-while-waiting.patch)，属本地备料；是否提 PR 前需按本人环境重测。
-- 未验证：只隔离了单线程默认主上下文 + 正常延迟完成；跨线程完成、默认 `GMainContext` 被其它线程占有/并发使用、嵌套主循环下的唤醒与重入**未验证**；没有增加超时，固件请求永不完成时仍可能无限等待；未测更低 GLib 版本；设备 93,526→156/3s 来自三补丁整包，不能归因单行；proximity 返回样本未证实；**不形成任何功耗结论**，也不声称在役服务 CPU 占用改善。
+- 已验证（主机）：当前 main `cbc7175` 上延迟完成、跨线程完成、立即就绪、嵌套主循环（外源在等待期间仍被派发）、默认 `GMainContext` 被另一线程占用 150 ms 后释放，B 均保持原语义且无忙等（GLib 2.88.0 边界探针；GLib 2.90.3 容器原生测试 4/4，见边界报告）；未上真机。
+- 未验证：更低 GLib 版本行为；没有增加超时，固件请求永不完成时仍可能无限等待；设备 93,526→156/3s 来自三补丁整包，不能归因单行；proximity 返回样本未证实；**不形成任何功耗结论**，也不声称在役服务 CPU 占用改善。
 - 维护者确认边界（本人核对后再发）：
   1. 共用等待函数在默认主上下文阻塞式迭代是否可接受，是否担心嵌套/跨线程调用者；
-  2. 先 issue 还是直接一行 PR + 测试（当前报告无原生回归测试，需本人补）；
+  2. 先 issue 还是直接一行 PR + 测试（本地已备原生回归测试补丁 `tests-common-wait.patch`，是否随 PR 附带由本人/维护者定）；
   3. 关联 #130/#133 的措辞是否合适，是否不提 #133 关联；
   4. 设备整包数字是否保留在 issue（避免被读成单补丁效果/功耗结论），或只留主机单变量实验；
   5. 保留 AI 披露；署名与本人重测声明由本人决定，不代签。

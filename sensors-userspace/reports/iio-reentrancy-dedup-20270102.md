@@ -38,4 +38,4 @@
 
 - 本轮只读查询 GitLab API；未发任何 issue/MR/评论，未推送、未改 `upstream/versions/upstream-watch.tsv`，未接触真机、未 commit。
 - 该备稿仍是本地草案：仍需本人逐字改写/亲测/署名、`upstream-gate check` 门禁与用户二次核对后才可外发；投递来源归属（该用 issue 还是 MR）由维护者反馈决定，当前先独立设计问询 issue。
-- 其他未完成项沿用[待办审计](sensors-pending-audit-20270102.md)与[刷新报告](libssc-followup-refresh-20270102.md)：libssc C 的 pressure 仍未在设备或 mock 上验证（仅主机编译）；D 仍缺原生回归测试与跨线程/嵌套边界验证。
+- 其他未完成项沿用[待办审计](sensors-pending-audit-20270102.md)与[刷新报告](libssc-followup-refresh-20270102.md)：libssc C 的 pressure 已补 QEMU mock 18/18（[报告](libssc-pressure-mock-20270102.md)），仍未上真机；D 已补主机边界探针与原生回归测试备料（[报告](libssc-sync-wait-boundary-20270102.md)），仍未署名与走发前门禁。

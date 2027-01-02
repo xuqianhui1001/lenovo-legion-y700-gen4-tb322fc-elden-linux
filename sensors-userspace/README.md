@@ -8,7 +8,7 @@
 
 - 实时主线上游 `cbc7175`（`8a8be30` 后新增 pressure 传感器）；全历史 59 issue + 58 PR + 220 评论查重见 [刷新报告](reports/libssc-followup-refresh-20270102.md) 与 [快照](reports/artifacts/libssc-dedup-20270102/dedup.json)。C 仍只命中 #120（同为 GLib 诊断、属 ADSP 崩溃恢复，需说明区别），D 仍只命中既有 #130/#133/#125/#59，决策均为 `new:`。
 1. **libssc 重复 close（C）**：[真机 72 例](reports/libssc-close-retry-device-20261229.md)离线复核仍一致；补丁已扩到七文件（含新增 pressure），当前 main 应用+主机编译通过；[pressure QEMU mock 18/18](reports/libssc-pressure-mock-20270102.md) 复现 base 默认 1 条 stale CRITICAL、严格在第二 disable 前终止，clear 两模式全过。仍缺 pressure 真机上机、本人改写署名与发前门禁，先独立询问重复关闭语义。
-2. **libssc 同步等待（D）**：[单变量对照](reports/libssc-sync-wait-single-variable-20261228.md)在当前 main 复跑 4/4（A ~250 ms CPU / ~82 万 poll vs B 31/77 µs / 1 poll），调用点更新为 23。仍缺原生回归、跨线程/嵌套边界与发前门禁；不能推断设备功耗。
+2. **libssc 同步等待（D）**：[单变量对照](reports/libssc-sync-wait-single-variable-20261228.md)在当前 main 复跑 4/4（A ~250 ms CPU / ~82 万 poll vs B 31/77 µs / 1 poll），调用点更新为 23。2027-01-02 补齐[主机边界探针与原生回归测试补丁](reports/libssc-sync-wait-boundary-20270102.md)（跨线程完成、嵌套主循环、上下文被占用 150 ms 均保持语义且不忙等；测试 B 4/4、A 失败，GLib 2.88/2.90）。仍缺本人改写署名与发前门禁；不能推断设备功耗。
 3. **iio 驱动重入**：[回归](reports/iio-442-reentrancy-20261229.md) 10/10，两个阴性样本按预期失败；2027-01-02 补齐 GitLab 全历史查重（380 issue + 188 MR + 3726 评论 + 8 分支，无同题，拟 `attach:new`）并统一 libssc 根因/coredump 口径，见[查重报告](reports/iio-reentrancy-dedup-20270102.md)。仍缺本人改写与发前门禁；区分下游组合与上游基线，不并入 !421 或 !424。
 
 [已投项目](../upstream/versions/upstream-watch.tsv)：跟 !421、!424、#378/!383；!415 观察，不重复追帖。libssc #143/#144 已合入不代表发行包已覆盖；核包并回归后再退本机覆盖件。

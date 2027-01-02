@@ -1,0 +1,228 @@
+diff --git a/tests/common-wait.c b/tests/common-wait.c
+new file mode 100644
+index 0000000..eb84760
+--- /dev/null
++++ b/tests/common-wait.c
+@@ -0,0 +1,197 @@
++/* SPDX-License-Identifier: GPL-3.0-or-later */
++
++#include <glib.h>
++#include "libssc-common-private.h"
++
++static GPollFunc original_poll;
++static guint polls, zero_timeout_polls;
++static gboolean nested_event;
++
++static gint
++count_poll (GPollFD *fds, guint n, gint timeout)
++{
++	polls++;
++	if (timeout == 0)
++		zero_timeout_polls++;
++	return original_poll (fds, n, timeout);
++}
++
++static gboolean
++reply_when_ready (gpointer data)
++{
++	g_task_return_boolean (G_TASK (data), TRUE);
++	return G_SOURCE_REMOVE;
++}
++
++static gboolean
++reply_after_delay (gpointer data)
++{
++	g_task_return_boolean (G_TASK (data), TRUE);
++	return G_SOURCE_REMOVE;
++}
++
++static gboolean
++mark_nested_event (gpointer data)
++{
++	nested_event = TRUE;
++	return G_SOURCE_REMOVE;
++}
++
++static gpointer
++complete_from_thread (gpointer data)
++{
++	g_usleep (150 * 1000);
++	g_task_return_boolean (G_TASK (data), TRUE);
++	return NULL;
++}
++
++static void
++reset_counters (void)
++{
++	polls = 0;
++	zero_timeout_polls = 0;
++}
++
++static void
++setup_poll_counter (void)
++{
++	GMainContext *context = g_main_context_default ();
++
++	original_poll = g_main_context_get_poll_func (context);
++	g_main_context_set_poll_func (context, count_poll);
++}
++
++static void
++teardown_poll_counter (void)
++{
++	g_main_context_set_poll_func (g_main_context_default (), original_poll);
++}
++
++/* A delayed completion must wait without zero-timeout polling. */
++static void
++test_delayed_completion (void)
++{
++	SyncContext ctx = { 0 };
++	GTask *task;
++	gint64 start, elapsed;
++
++	reset_counters ();
++	ssc_common_init_sync_context (&ctx);
++	task = g_task_new (NULL, NULL, ssc_common_callback_sync_context, &ctx);
++	g_timeout_add (150, reply_after_delay, task);
++	start = g_get_monotonic_time ();
++	ssc_common_wait_sync_context (&ctx);
++	elapsed = g_get_monotonic_time () - start;
++
++	g_assert_true (ctx.finished);
++	g_assert_true (G_TASK (ctx.result) == task);
++	g_assert_true (g_task_propagate_boolean (task, NULL));
++	g_assert_cmpint (elapsed, >=, 100 * 1000);
++	g_assert_cmpuint (zero_timeout_polls, <=, 5);
++
++	ssc_common_clear_sync_context (&ctx);
++	g_object_unref (task);
++}
++
++/* A completion delivered from another thread must wake the blocking wait. */
++static void
++test_cross_thread_completion (void)
++{
++	SyncContext ctx = { 0 };
++	GTask *task;
++	GThread *thread;
++	gint64 start, elapsed;
++
++	reset_counters ();
++	ssc_common_init_sync_context (&ctx);
++	task = g_task_new (NULL, NULL, ssc_common_callback_sync_context, &ctx);
++	thread = g_thread_new ("completer", complete_from_thread, task);
++	start = g_get_monotonic_time ();
++	ssc_common_wait_sync_context (&ctx);
++	elapsed = g_get_monotonic_time () - start;
++	g_thread_join (thread);
++
++	g_assert_true (ctx.finished);
++	g_assert_true (G_TASK (ctx.result) == task);
++	g_assert_true (g_task_propagate_boolean (task, NULL));
++	g_assert_cmpint (elapsed, >=, 100 * 1000);
++	g_assert_cmpuint (zero_timeout_polls, <=, 5);
++
++	ssc_common_clear_sync_context (&ctx);
++	g_object_unref (task);
++}
++
++/* An already queued completion returns immediately. */
++static void
++test_immediate_completion (void)
++{
++	SyncContext ctx = { 0 };
++	GTask *task;
++
++	reset_counters ();
++	ssc_common_init_sync_context (&ctx);
++	task = g_task_new (NULL, NULL, ssc_common_callback_sync_context, &ctx);
++	g_idle_add (reply_when_ready, task);
++	ssc_common_wait_sync_context (&ctx);
++
++	g_assert_true (ctx.finished);
++	g_assert_true (G_TASK (ctx.result) == task);
++	g_assert_true (g_task_propagate_boolean (task, NULL));
++	g_assert_cmpuint (zero_timeout_polls, <=, 5);
++
++	ssc_common_clear_sync_context (&ctx);
++	g_object_unref (task);
++}
++
++static gboolean
++start_nested_wait (gpointer data)
++{
++	GMainLoop *loop = data;
++	SyncContext ctx = { 0 };
++	GTask *task;
++
++	nested_event = FALSE;
++	reset_counters ();
++	ssc_common_init_sync_context (&ctx);
++	task = g_task_new (NULL, NULL, ssc_common_callback_sync_context, &ctx);
++	g_timeout_add (150, reply_after_delay, task);
++	g_timeout_add (30, mark_nested_event, NULL);
++	ssc_common_wait_sync_context (&ctx);
++
++	g_assert_true (ctx.finished);
++	g_assert_true (G_TASK (ctx.result) == task);
++	g_assert_true (g_task_propagate_boolean (task, NULL));
++	g_assert_true (nested_event);
++	g_assert_cmpuint (zero_timeout_polls, <=, 5);
++
++	ssc_common_clear_sync_context (&ctx);
++	g_object_unref (task);
++	g_main_loop_quit (loop);
++	return G_SOURCE_REMOVE;
++}
++
++/* Pending sources must still be dispatched while iterating inside an outer loop. */
++static void
++test_nested_main_loop (void)
++{
++	GMainLoop *loop = g_main_loop_new (NULL, FALSE);
++
++	g_timeout_add (10, start_nested_wait, loop);
++	g_main_loop_run (loop);
++	g_main_loop_unref (loop);
++}
++
++int
++main (int argc, char *argv[])
++{
++	g_test_init (&argc, &argv, NULL);
++
++	setup_poll_counter ();
++	g_test_add_func ("/libssc/common-wait/delayed-completion", test_delayed_completion);
++	g_test_add_func ("/libssc/common-wait/cross-thread-completion", test_cross_thread_completion);
++	g_test_add_func ("/libssc/common-wait/immediate-completion", test_immediate_completion);
++	g_test_add_func ("/libssc/common-wait/nested-main-loop", test_nested_main_loop);
++	int ret = g_test_run ();
++	teardown_poll_counter ();
++	return ret;
++}
+diff --git a/tests/meson.build b/tests/meson.build
+index 773a417..2019104 100644
+--- a/tests/meson.build
++++ b/tests/meson.build
+@@ -107,3 +107,20 @@ if not (family == 'arm' and cpu != 'arm64')
+   )
+ 
+ endif
++
++# Host-only unit test: executable name contains 'no-service' so the mocking
++# exe_wrapper does not start an SSC server (see mocking/ssc_server/ssc-server.in).
++common_wait = executable(
++  'tests-no-service-common-wait',
++  ['common-wait.c', '../src/libssc-common.c'],
++  include_directories: includes,
++  dependencies: deps,
++)
++
++test(
++  'tests-no-service-common-wait',
++  common_wait,
++  protocol: 'exitcode',
++  suite: 'no-service',
++  is_parallel: false,
++)

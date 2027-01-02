@@ -1,0 +1,2 @@
+28382be2b98a80a0e865a47667caf38d0ca72d6c3296dc249e44594f992c8643  /home/xuqianhui/y700-elden/sensors-userspace/patches/libssc-sync-wait-20270102/tests-common-wait.patch
+00655cbc8e2f2a91bf64a655845b00e8b991e65c7156c68e485a1d84434a828c  /home/xuqianhui/y700-elden/kernel/sensors/patches/libssc-20261221/0003-common-block-in-main-context-while-waiting.patch
