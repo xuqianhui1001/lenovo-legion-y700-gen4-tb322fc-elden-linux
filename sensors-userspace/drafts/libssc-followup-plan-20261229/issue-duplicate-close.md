@@ -5,7 +5,7 @@
 ## 1. 为什么独立、是否值得
 
 - 原设备基线 `61d3f467` 与在役 Path B（`0.4.4-2.1+0001-0003b`）都能复现：同一对象 `open → close → close`（中间不重开）时，传感器子类保留旧的 `report_id`，第二次 close 再次断开同一 handler，GLib 报 `has no handler with id`；`G_DEBUG=fatal-criticals` 下在第二个 disable 发出前终止。两次 disable 应答都成功时也能复现，**不是**应答检查引入，也**不是** 130 问题。
-- 2027-01-02 实时核对当前 main `cbc7175`：`8a8be30` 之后新增的第七个 `pressure` 子类有同样模式，旧六文件补丁已扩展到七个文件并在当前 main 干净应用、主机编译通过（`pressure` 尚未在设备或 mock 上验证）。
+- 2027-01-02 实时核对当前 main `cbc7175`：`8a8be30` 之后新增的第七个 `pressure` 子类有同样模式，旧六文件补丁已扩展到七个文件并在当前 main 干净应用、主机编译通过；同日 [pressure QEMU mock 18/18](../../reports/libssc-pressure-mock-20270102.md) 复现 base 默认每例 1 条 stale CRITICAL、严格在第二个 disable 前终止（rc=250），clear 默认/严格 12 例全过（pressure 仍未上真机）。
 - 已查上游实时全历史（2027-01-02 快照 59 issue + 58 PR + 220 评论）：未见专门处理重复 close；[#129](https://codeberg.org/DylanVanAssche/libssc/pulls/129) 是 GError 传播（已关）、[#33](https://codeberg.org/DylanVanAssche/libssc/pulls/33) 是早期测量线程竞态；唯一命中 [#120](https://codeberg.org/DylanVanAssche/libssc/issues/120) 有相同 GLib 诊断，但那是 ADSP fatal error 后的崩溃恢复现场，不等同于确定性重复 close，正文需说明区别。补丁思路（沿用父类 `g_clear_signal_handler`）只消除重复断开，不自动重试、不改报文、不把失败变成功、不恢复订阅。
 - 建议形态：**独立 issue**（是否要幂等 close 是 API 语义问题），附复现与补丁方向询问；确认后再提 PR（当前 main 七文件补丁：[clear-report-id.patch](../../patches/libssc-close-retry-20270102/clear-report-id.patch)；12-29 原设备基线六文件版保留在 `patches/libssc-close-retry-20261228/clear-report-id.patch`；`mock-first-refusal.patch` 仅测试用，不作为上游实现补丁）。
 
@@ -26,7 +26,7 @@ Assisted-by: pi coding agent (LLM)
 ## 3. 证据指针与命令
 
 - QEMU 与语义边界：[libssc-disable-device-20261228.md](../../reports/libssc-disable-device-20261228.md) §2。GLib 2.84.4 严格模式 SIGTRAP；清 ID 后 15/15（每配置）无告警并完成第二次关闭、重开再关闭；mock 首次拒绝后原始 report 仍可能送来但公开 measurement 为 0，说明清 ID 不恢复订阅。
-- 真机 A/B：[libssc-close-retry-device-20261229.md](../../reports/libssc-close-retry-device-20261229.md)。原设备基线 `61d3f467` 72/72；基线默认 24/24 各 1 条 CRITICAL、严格 12/12 `rc=134`（GLib 2.90.2 SIGABRT）；清 ID 默认 24 + 严格 12 共 36/36 无告警；540 对 Control 全 0（含 192 次 disable）；在役库 sha `2a010d56…e8d0` 未变、服务 PID/NRestarts 不变、前后快照一致。2027-01-02 离线重跑 `verify-reclose.py` 与归档 `cycles.tsv` 一致；补丁扩到七文件后仅在当前 main 主机编译通过，`pressure` 未上机/未 mock。
+- 真机 A/B：[libssc-close-retry-device-20261229.md](../../reports/libssc-close-retry-device-20261229.md)。原设备基线 `61d3f467` 72/72；基线默认 24/24 各 1 条 CRITICAL、严格 12/12 `rc=134`（GLib 2.90.2 SIGABRT）；清 ID 默认 24 + 严格 12 共 36/36 无告警；540 对 Control 全 0（含 192 次 disable）；在役库 sha `2a010d56…e8d0` 未变、服务 PID/NRestarts 不变、前后快照一致。2027-01-02 离线重跑 `verify-reclose.py` 与归档 `cycles.tsv` 一致；补丁扩到七文件后当前 main 主机编译通过，pressure QEMU mock 18/18（[报告](../../reports/libssc-pressure-mock-20270102.md)），但 `pressure` 未上真机。
 - 证据校验（需本机 72 份原始日志）：
 
 ```bash
@@ -48,7 +48,7 @@ LIBSSC_SRC=/tmp/libssc-fork PATHB_WORK=/tmp/libssc-pathb-20261228/work \
 ## 4. 依赖、未验证与边界
 
 - 依赖：可独立基于当前 main `cbc7175`（原设备基线 `61d3f467`）；与 #143、B 无代码依赖（都碰 close 路径，禁止叠在同一 PR）。`g_clear_signal_handler` 自 GLib 2.62 提供且父类已在用，但未验证项目标注的更低版本。
-- 未验证：真实固件非零 disable 拒绝未制造（192 次 disable 全 0，无真实拒绝）；真实拒绝后固件是否停流、原订阅是否可用只有 QEMU mock；gyro 无 mock、仅编译，未上机；2027-01-02 新增的 pressure 子类仅主机编译，未上机/未 mock；proximity 的 enable 自旋风险不在本轮设备矩阵；严格模式终止信号随 GLib 版本不同（2.84.4 SIGTRAP/133，2.90.2 SIGABRT/134）。
+- 未验证：真实固件非零 disable 拒绝未制造（192 次 disable 全 0，无真实拒绝）；真实拒绝后固件是否停流、原订阅是否可用只有 QEMU mock；gyro 无 mock、仅编译，未上机；2027-01-02 新增的 pressure 子类已有 QEMU mock 18/18（base/clear 默认+严格），但未上真机；proximity 的 enable 自旋风险不在本轮设备矩阵；严格模式终止信号随 GLib 版本不同（2.84.4 SIGTRAP/133，2.90.2 SIGABRT/134）。
 - 维护者确认边界（本人核对后再发）：
   1. 重复 close 是否应被允许/幂等，还是只清 ID 仍发第二次 disable；
   2. 是否接受七个子类（含 pressure）改用 `gulong` + `g_clear_signal_handler` 的实现方式；

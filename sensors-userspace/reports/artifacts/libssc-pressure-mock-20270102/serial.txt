@@ -1,0 +1,337 @@
+Linux (none) 7.0.0-56-generic #56-Ubuntu SMP PREEMPT_DYNAMIC Mon Dec  7 15:38:14 UTC 2026 x86_64 GNU/Linux
+Linux (none) 7.0.0-56-generic #56-Ubuntu SMP PREEMPT_DYNAMIC Mon Dec  7 15:38:14 UTC 2026 x86_64 GNU/Linux
+/job: line 11: ldd: not found
+CASE 1-base-pressure arm=base sensor=pressure strict=0 rc=0 crit=1 warn=0 returns=3
+START sensor=pressure lib=/tmp/ssc-pressure-20270102/arms/base/libssc.so.2 glib=2.88.0
+TARGET type=pressure h=9 l=9
+BEGIN cycle=1 us=539302
+OPEN us=541610
+LIVE raw=5 public=6
+CLOSE n=1 us=1142168
+RETURN us=1142633 ok=1 error=none
+CLOSE n=2 us=1142635
+RETURN us=1143065 ok=1 error=none
+DRAIN us=1293875
+END us=1643991 raw=0 public=0 events=0
+BEGIN cycle=2 us=1644019
+OPEN us=1646603
+LIVE raw=5 public=6
+CLOSE n=1 us=2247037
+RETURN us=2247498 ok=1 error=none
+DRAIN us=2398452
+END us=2748696 raw=0 public=0 events=0
+(process:96): GLib-GObject-CRITICAL **: 16:45:08.419: ../../../gobject/gsignal.c:2723: instance '0x64011b1eae10' has no handler with id '12'
+(process:96): GLib-GObject-CRITICAL **: 16:45:08.419: ../../../gobject/gsignal.c:2723: instance '0x64011b1eae10' has no handler with id '12'
+CASE 1-clear-pressure arm=clear sensor=pressure strict=0 rc=0 crit=0 warn=0 returns=3
+START sensor=pressure lib=/tmp/ssc-pressure-20270102/arms/clear/libssc.so.2 glib=2.88.0
+TARGET type=pressure h=9 l=9
+BEGIN cycle=1 us=2845844
+OPEN us=2848052
+LIVE raw=5 public=6
+CLOSE n=1 us=3448663
+RETURN us=3449134 ok=1 error=none
+CLOSE n=2 us=3449135
+RETURN us=3449609 ok=1 error=none
+DRAIN us=3600120
+END us=3950685 raw=0 public=0 events=0
+BEGIN cycle=2 us=3950698
+OPEN us=3953287
+LIVE raw=5 public=6
+CLOSE n=1 us=4553892
+RETURN us=4554360 ok=1 error=none
+DRAIN us=4704813
+END us=5054911 raw=0 public=0 events=0
+CASE 1-base-accelerometer arm=base sensor=accelerometer strict=0 rc=0 crit=1 warn=0 returns=3
+START sensor=accelerometer lib=/tmp/ssc-pressure-20270102/arms/base/libssc.so.2 glib=2.88.0
+TARGET type=accel h=2 l=2
+BEGIN cycle=1 us=5153454
+OPEN us=5155485
+LIVE raw=5 public=6
+CLOSE n=1 us=5755836
+RETURN us=5756325 ok=1 error=none
+CLOSE n=2 us=5756326
+RETURN us=5756814 ok=1 error=none
+DRAIN us=5907341
+END us=6258210 raw=0 public=0 events=0
+BEGIN cycle=2 us=6258226
+OPEN us=6260942
+LIVE raw=5 public=6
+CLOSE n=1 us=6861487
+RETURN us=6862036 ok=1 error=none
+DRAIN us=7012464
+END us=7363482 raw=0 public=0 events=0
+(process:142): GLib-GObject-CRITICAL **: 16:45:13.033: ../../../gobject/gsignal.c:2723: instance '0x5ebb25494e10' has no handler with id '12'
+(process:142): GLib-GObject-CRITICAL **: 16:45:13.033: ../../../gobject/gsignal.c:2723: instance '0x5ebb25494e10' has no handler with id '12'
+CASE 1-clear-accelerometer arm=clear sensor=accelerometer strict=0 rc=0 crit=0 warn=0 returns=3
+START sensor=accelerometer lib=/tmp/ssc-pressure-20270102/arms/clear/libssc.so.2 glib=2.88.0
+TARGET type=accel h=2 l=2
+BEGIN cycle=1 us=7463848
+OPEN us=7466077
+LIVE raw=5 public=6
+CLOSE n=1 us=8066740
+RETURN us=8067167 ok=1 error=none
+CLOSE n=2 us=8067168
+RETURN us=8067650 ok=1 error=none
+DRAIN us=8218080
+END us=8569145 raw=0 public=0 events=0
+BEGIN cycle=2 us=8569164
+OPEN us=8571838
+LIVE raw=5 public=6
+CLOSE n=1 us=9172867
+RETURN us=9173327 ok=1 error=none
+DRAIN us=9324324
+END us=9675213 raw=0 public=0 events=0
+CASE 1-strict-base-pressure arm=base sensor=pressure strict=1 rc=250 crit=1 warn=0 returns=1
+START sensor=pressure lib=/tmp/ssc-pressure-20270102/arms/base/libssc.so.2 glib=2.88.0
+TARGET type=pressure h=9 l=9
+BEGIN cycle=1 us=9776983
+OPEN us=9779551
+LIVE raw=5 public=6
+CLOSE n=1 us=10380184
+RETURN us=10380655 ok=1 error=none
+CLOSE n=2 us=10380655
+(process:188): GLib-GObject-CRITICAL **: 16:45:17.657: ../../../gobject/gsignal.c:2723: instance '0x635123aa1e10' has no handler with id '12'
+(process:188): GLib-GObject-CRITICAL **: 16:45:17.657: ../../../gobject/gsignal.c:2723: instance '0x635123aa1e10' has no handler with id '12'
+CASE 1-strict-clear-pressure arm=clear sensor=pressure strict=1 rc=0 crit=0 warn=0 returns=3
+START sensor=pressure lib=/tmp/ssc-pressure-20270102/arms/clear/libssc.so.2 glib=2.88.0
+TARGET type=pressure h=9 l=9
+BEGIN cycle=1 us=10477849
+OPEN us=10480044
+LIVE raw=5 public=6
+CLOSE n=1 us=11080868
+RETURN us=11081345 ok=1 error=none
+CLOSE n=2 us=11081345
+RETURN us=11081808 ok=1 error=none
+DRAIN us=11232264
+END us=11582723 raw=0 public=0 events=0
+BEGIN cycle=2 us=11582738
+OPEN us=11585369
+LIVE raw=5 public=6
+CLOSE n=1 us=12185837
+RETURN us=12186275 ok=1 error=none
+DRAIN us=12336576
+END us=12687613 raw=0 public=0 events=0
+CASE 2-clear-pressure arm=clear sensor=pressure strict=0 rc=0 crit=0 warn=0 returns=3
+START sensor=pressure lib=/tmp/ssc-pressure-20270102/arms/clear/libssc.so.2 glib=2.88.0
+TARGET type=pressure h=9 l=9
+BEGIN cycle=1 us=12780091
+OPEN us=12782347
+LIVE raw=5 public=6
+CLOSE n=1 us=13383213
+RETURN us=13383742 ok=1 error=none
+CLOSE n=2 us=13383743
+RETURN us=13384229 ok=1 error=none
+DRAIN us=13534420
+END us=13885425 raw=0 public=0 events=0
+BEGIN cycle=2 us=13885436
+OPEN us=13888022
+LIVE raw=5 public=6
+CLOSE n=1 us=14488901
+RETURN us=14489659 ok=1 error=none
+DRAIN us=14640356
+END us=14991177 raw=0 public=0 events=0
+CASE 2-base-pressure arm=base sensor=pressure strict=0 rc=0 crit=1 warn=0 returns=3
+START sensor=pressure lib=/tmp/ssc-pressure-20270102/arms/base/libssc.so.2 glib=2.88.0
+TARGET type=pressure h=9 l=9
+BEGIN cycle=1 us=15095473
+OPEN us=15097705
+LIVE raw=5 public=6
+CLOSE n=1 us=15698336
+RETURN us=15698822 ok=1 error=none
+CLOSE n=2 us=15698823
+RETURN us=15699289 ok=1 error=none
+DRAIN us=15849474
+END us=16199897 raw=0 public=0 events=0
+BEGIN cycle=2 us=16199912
+OPEN us=16202628
+LIVE raw=5 public=6
+CLOSE n=1 us=16803549
+RETURN us=16803967 ok=1 error=none
+DRAIN us=16954252
+END us=17304460 raw=0 public=0 events=0
+(process:253): GLib-GObject-CRITICAL **: 16:45:22.976: ../../../gobject/gsignal.c:2723: instance '0x605e8ca22e10' has no handler with id '12'
+(process:253): GLib-GObject-CRITICAL **: 16:45:22.976: ../../../gobject/gsignal.c:2723: instance '0x605e8ca22e10' has no handler with id '12'
+CASE 2-clear-accelerometer arm=clear sensor=accelerometer strict=0 rc=0 crit=0 warn=0 returns=3
+START sensor=accelerometer lib=/tmp/ssc-pressure-20270102/arms/clear/libssc.so.2 glib=2.88.0
+TARGET type=accel h=2 l=2
+BEGIN cycle=1 us=17403396
+OPEN us=17405602
+LIVE raw=5 public=6
+CLOSE n=1 us=18006063
+RETURN us=18006589 ok=1 error=none
+CLOSE n=2 us=18006591
+RETURN us=18007155 ok=1 error=none
+DRAIN us=18157701
+END us=18508199 raw=0 public=0 events=0
+BEGIN cycle=2 us=18508217
+OPEN us=18511028
+LIVE raw=5 public=6
+CLOSE n=1 us=19111213
+RETURN us=19111694 ok=1 error=none
+DRAIN us=19262510
+END us=19612657 raw=0 public=0 events=0
+CASE 2-base-accelerometer arm=base sensor=accelerometer strict=0 rc=0 crit=1 warn=0 returns=3
+START sensor=accelerometer lib=/tmp/ssc-pressure-20270102/arms/base/libssc.so.2 glib=2.88.0
+TARGET type=accel h=2 l=2
+BEGIN cycle=1 us=19710354
+OPEN us=19713517
+LIVE raw=5 public=6
+CLOSE n=1 us=20314415
+RETURN us=20314864 ok=1 error=none
+CLOSE n=2 us=20314865
+RETURN us=20315384 ok=1 error=none
+DRAIN us=20465904
+END us=20816211 raw=0 public=0 events=0
+BEGIN cycle=2 us=20816229
+OPEN us=20820097
+LIVE raw=5 public=6
+CLOSE n=1 us=21421168
+RETURN us=21421929 ok=1 error=none
+DRAIN us=21572187
+END us=21922701 raw=0 public=0 events=0
+(process:299): GLib-GObject-CRITICAL **: 16:45:27.592: ../../../gobject/gsignal.c:2723: instance '0x581464c76e10' has no handler with id '12'
+(process:299): GLib-GObject-CRITICAL **: 16:45:27.592: ../../../gobject/gsignal.c:2723: instance '0x581464c76e10' has no handler with id '12'
+CASE 2-strict-clear-pressure arm=clear sensor=pressure strict=1 rc=0 crit=0 warn=0 returns=3
+START sensor=pressure lib=/tmp/ssc-pressure-20270102/arms/clear/libssc.so.2 glib=2.88.0
+TARGET type=pressure h=9 l=9
+BEGIN cycle=1 us=22030670
+OPEN us=22032869
+LIVE raw=5 public=6
+CLOSE n=1 us=22633539
+RETURN us=22634291 ok=1 error=none
+CLOSE n=2 us=22634293
+RETURN us=22635158 ok=1 error=none
+DRAIN us=22785855
+END us=23136212 raw=0 public=0 events=0
+BEGIN cycle=2 us=23136227
+OPEN us=23139572
+LIVE raw=5 public=6
+CLOSE n=1 us=23740475
+RETURN us=23740986 ok=1 error=none
+DRAIN us=23891722
+END us=24242618 raw=0 public=0 events=0
+CASE 2-strict-base-pressure arm=base sensor=pressure strict=1 rc=250 crit=1 warn=0 returns=1
+START sensor=pressure lib=/tmp/ssc-pressure-20270102/arms/base/libssc.so.2 glib=2.88.0
+TARGET type=pressure h=9 l=9
+BEGIN cycle=1 us=24341734
+OPEN us=24345610
+LIVE raw=5 public=6
+CLOSE n=1 us=24945853
+RETURN us=24946562 ok=1 error=none
+CLOSE n=2 us=24946563
+(process:342): GLib-GObject-CRITICAL **: 16:45:32.223: ../../../gobject/gsignal.c:2723: instance '0x58739a1bbe10' has no handler with id '12'
+(process:342): GLib-GObject-CRITICAL **: 16:45:32.223: ../../../gobject/gsignal.c:2723: instance '0x58739a1bbe10' has no handler with id '12'
+CASE 3-base-pressure arm=base sensor=pressure strict=0 rc=0 crit=1 warn=0 returns=3
+START sensor=pressure lib=/tmp/ssc-pressure-20270102/arms/base/libssc.so.2 glib=2.88.0
+TARGET type=pressure h=9 l=9
+BEGIN cycle=1 us=25059912
+OPEN us=25062485
+LIVE raw=5 public=6
+CLOSE n=1 us=25663437
+RETURN us=25664309 ok=1 error=none
+CLOSE n=2 us=25664311
+RETURN us=25665304 ok=1 error=none
+DRAIN us=25815378
+END us=26166078 raw=0 public=0 events=0
+BEGIN cycle=2 us=26166099
+OPEN us=26171279
+LIVE raw=5 public=6
+CLOSE n=1 us=26772016
+RETURN us=26772755 ok=1 error=none
+DRAIN us=26923016
+END us=27274027 raw=0 public=0 events=0
+(process:364): GLib-GObject-CRITICAL **: 16:45:32.941: ../../../gobject/gsignal.c:2723: instance '0x5e06674fae10' has no handler with id '12'
+(process:364): GLib-GObject-CRITICAL **: 16:45:32.941: ../../../gobject/gsignal.c:2723: instance '0x5e06674fae10' has no handler with id '12'
+CASE 3-clear-pressure arm=clear sensor=pressure strict=0 rc=0 crit=0 warn=0 returns=3
+START sensor=pressure lib=/tmp/ssc-pressure-20270102/arms/clear/libssc.so.2 glib=2.88.0
+TARGET type=pressure h=9 l=9
+BEGIN cycle=1 us=27420099
+OPEN us=27427147
+LIVE raw=5 public=6
+CLOSE n=1 us=28027325
+RETURN us=28037778 ok=1 error=none
+CLOSE n=2 us=28037779
+RETURN us=28042269 ok=1 error=none
+DRAIN us=28192535
+END us=28542962 raw=0 public=0 events=0
+BEGIN cycle=2 us=28542990
+OPEN us=28558758
+LIVE raw=5 public=6
+CLOSE n=1 us=29159199
+RETURN us=29166726 ok=1 error=none
+DRAIN us=29316985
+END us=29667520 raw=0 public=0 events=0
+CASE 3-base-accelerometer arm=base sensor=accelerometer strict=0 rc=0 crit=1 warn=0 returns=3
+START sensor=accelerometer lib=/tmp/ssc-pressure-20270102/arms/base/libssc.so.2 glib=2.88.0
+TARGET type=accel h=2 l=2
+BEGIN cycle=1 us=29947165
+OPEN us=29953194
+LIVE raw=5 public=6
+CLOSE n=1 us=30554063
+RETURN us=30564797 ok=1 error=none
+CLOSE n=2 us=30564799
+RETURN us=30569222 ok=1 error=none
+DRAIN us=30719915
+END us=31071732 raw=0 public=0 events=0
+BEGIN cycle=2 us=31071765
+OPEN us=31082591
+LIVE raw=5 public=6
+CLOSE n=1 us=31682720
+RETURN us=31683464 ok=1 error=none
+DRAIN us=31833941
+END us=32184711 raw=0 public=0 events=0
+(process:410): GLib-GObject-CRITICAL **: 16:45:37.842: ../../../gobject/gsignal.c:2723: instance '0x5f69a2766e50' has no handler with id '12'
+(process:410): GLib-GObject-CRITICAL **: 16:45:37.842: ../../../gobject/gsignal.c:2723: instance '0x5f69a2766e50' has no handler with id '12'
+CASE 3-clear-accelerometer arm=clear sensor=accelerometer strict=0 rc=0 crit=0 warn=0 returns=3
+START sensor=accelerometer lib=/tmp/ssc-pressure-20270102/arms/clear/libssc.so.2 glib=2.88.0
+TARGET type=accel h=2 l=2
+BEGIN cycle=1 us=32290178
+OPEN us=32293491
+LIVE raw=5 public=6
+CLOSE n=1 us=32894197
+RETURN us=32894923 ok=1 error=none
+CLOSE n=2 us=32894924
+RETURN us=32895893 ok=1 error=none
+DRAIN us=33046138
+END us=33397140 raw=0 public=0 events=0
+BEGIN cycle=2 us=33397155
+OPEN us=33402149
+LIVE raw=5 public=6
+CLOSE n=1 us=34003256
+RETURN us=34003734 ok=1 error=none
+DRAIN us=34154249
+END us=34505006 raw=0 public=0 events=0
+CASE 3-strict-base-pressure arm=base sensor=pressure strict=1 rc=250 crit=1 warn=0 returns=1
+START sensor=pressure lib=/tmp/ssc-pressure-20270102/arms/base/libssc.so.2 glib=2.88.0
+TARGET type=pressure h=9 l=9
+BEGIN cycle=1 us=34602753
+OPEN us=34605085
+LIVE raw=5 public=6
+CLOSE n=1 us=35205904
+RETURN us=35206558 ok=1 error=none
+CLOSE n=2 us=35206559
+(process:456): GLib-GObject-CRITICAL **: 16:45:42.483: ../../../gobject/gsignal.c:2723: instance '0x64940359ce10' has no handler with id '12'
+(process:456): GLib-GObject-CRITICAL **: 16:45:42.483: ../../../gobject/gsignal.c:2723: instance '0x64940359ce10' has no handler with id '12'
+CASE 3-strict-clear-pressure arm=clear sensor=pressure strict=1 rc=0 crit=0 warn=0 returns=3
+START sensor=pressure lib=/tmp/ssc-pressure-20270102/arms/clear/libssc.so.2 glib=2.88.0
+TARGET type=pressure h=9 l=9
+BEGIN cycle=1 us=35324931
+OPEN us=35329685
+LIVE raw=5 public=6
+CLOSE n=1 us=35930091
+RETURN us=35930870 ok=1 error=none
+CLOSE n=2 us=35930872
+RETURN us=35931802 ok=1 error=none
+DRAIN us=36082264
+END us=36432628 raw=0 public=0 events=0
+BEGIN cycle=2 us=36432640
+OPEN us=36437099
+LIVE raw=5 public=6
+CLOSE n=1 us=37037685
+RETURN us=37038333 ok=1 error=none
+DRAIN us=37188851
+END us=37538954 raw=0 public=0 events=0
+PRESSURE_MOCK_CASES_PASS=18
+
+JOB_RC=0
+[   37.586061] reboot: Power down

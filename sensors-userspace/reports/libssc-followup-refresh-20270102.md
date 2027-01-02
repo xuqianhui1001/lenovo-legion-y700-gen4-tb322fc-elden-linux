@@ -49,3 +49,5 @@ C（重复 close 清 `report_id`）补丁已补上新增的 pressure 子类（6 
 2. D：仍缺原生回归测试与临时分支去重快照（当前实时快照无新重复）；跨线程/嵌套边界按备稿列为未验证。
 3. iio 驱动重入：本轮未触碰，仍缺 GitLab 全历史查重与草稿/报告“根因是否已确认”口径统一。
 4. 本轮未联网写任何远端内容，未接触真机，未 commit。
+
+后续（同日晚）：C 的 pressure 子类 mock 复现已补齐，见 [pressure QEMU mock 18/18](libssc-pressure-mock-20270102.md)；上机仍待另行授权。

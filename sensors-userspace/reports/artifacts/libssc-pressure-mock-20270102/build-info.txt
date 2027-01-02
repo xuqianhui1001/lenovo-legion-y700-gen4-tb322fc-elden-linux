@@ -1,0 +1,14 @@
+# libssc pressure reclose mock build (2027-01-02)
+upstream commit: cbc717593c6f7b8c3c1c8cf7530803e750ed3e65
+clear-report-id patch sha256: 785a153e4e0f857e3995a5af1aa5fea8d47fe6ff1c126aed4eb44aff1763dfa3
+mock-pressure patch sha256: f19ca1e3bee33416915353ea4f3121be2440705ee9328afad2fe47739d9f9b99
+sensor-pressure.json sha256: f41b7d3aca77defd702a440f42002b2223a6e993c10d2b771c829cc01c985151
+probe source sha256: a3ebd99851585cd274657bc30927289fccad451aa43be88d74dafd74a876d2c7
+job.sh sha256: 3346f603ff626df05ef2d5d7526914cc5376e8cb4f6843eaad19e1a7804b5800
+base libssc.so.2 sha256: 6dd2e13ae7cd560e273747242698d7167c773f11fa823fe38c9d66be76ac72e4
+clear libssc.so.2 sha256: de80b3cce8cf49ad8bfbbf3e28955441c01368a5adcae7b6551e97dea06dbafb
+probe sha256: 63e517b9927bde8c28f6036876ebd4d51ffc47fe8b17b05385f68041d100d877
+guest glib: 2.88.0 (fatal-criticals base strict rc=250 => SIGABRT/6)
+host packages: qmi-glib 1.38.0, libprotobuf-c 1.5.1, qrtr-glib 1.2.2
+qemu kernel: 7.0.0-56-generic sha256 63bd303c089e039b6719fc9f675a633cd3e1cace2a1a405907291f626046012d
+serial.txt sha256: 4d8730482a12b05da036c32a7d616b4d0f26f62520be3b3d59df844b8e654fbc

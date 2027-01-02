@@ -1,0 +1,136 @@
+diff --git a/mocking/ssc_server/data/meson.build b/mocking/ssc_server/data/meson.build
+index cb71b28..fe468a6 100644
+--- a/mocking/ssc_server/data/meson.build
++++ b/mocking/ssc_server/data/meson.build
+@@ -11,13 +11,14 @@ mocking_config_sources = files(
+   'sensor-no-sample-rate.json',
+   'sensor-registry.json',
+   'sensor-unavailable.json',
+-  'sensor-firmware-error.json'
++  'sensor-firmware-error.json',
++  'sensor-pressure.json'
+ )
+ 
+ custom_target(
+   'copy-mocking-configure',
+   input: mocking_config_sources,
+-  output: ['sensor-accelerometer.json', 'sensor-magnetometer.json', 'sensor-proximity.json', 'sensor-rotationvector.json', 'sensor-light.json', 'sensor-no-sample-rate.json', 'sensor-registry.json', 'sensor-unavailable.json', 'sensor-firmware-error.json'],
++  output: ['sensor-accelerometer.json', 'sensor-magnetometer.json', 'sensor-proximity.json', 'sensor-rotationvector.json', 'sensor-light.json', 'sensor-no-sample-rate.json', 'sensor-registry.json', 'sensor-unavailable.json', 'sensor-firmware-error.json', 'sensor-pressure.json'],
+   command: ['cp', '@INPUT@', '@OUTDIR@'],
+   build_by_default: true
+ )
+diff --git a/mocking/ssc_server/data/sensor-pressure.json b/mocking/ssc_server/data/sensor-pressure.json
+new file mode 100644
+index 0000000..3531c0e
+--- /dev/null
++++ b/mocking/ssc_server/data/sensor-pressure.json
+@@ -0,0 +1,66 @@
++{
++	"sensor": {
++		"data_type": "pressure",
++		"uid_high": "0x0000000000000009",
++		"uid_low": "0x0000000000000009"
++	},
++	"attributes": {
++		"name": {
++			"id": 0,
++			"value": "pressure-mock"
++		},
++		"vendor": {
++			"id": 1,
++			"value": "libssc"
++		},
++		"available": {
++			"id": 3,
++			"value": true
++		},
++		"sample_rate": {
++			"id": 6,
++			"value": 5.0
++		},
++		"stream_type": {
++			"id": 16,
++			"value": 0
++		},
++		"mount_matrix": {
++			"id": 20,
++			"value": [
++				1.0,
++				0.0,
++				0.0,
++				0.0,
++				1.0,
++				0.0,
++				0.0,
++				0.0,
++				1.0
++			]
++		}
++	},
++	"measurements": [
++		{
++			"id": 1025,
++			"pressure": [
++				1013.25
++			],
++			"accuracy": 3
++		},
++		{
++			"id": 1025,
++			"pressure": [
++				1013.5
++			],
++			"accuracy": 3
++		},
++		{
++			"id": 1025,
++			"pressure": [
++				1012.75
++			],
++			"accuracy": 3
++		}
++	]
++}
+diff --git a/mocking/ssc_server/meson.build b/mocking/ssc_server/meson.build
+index 6da420f..e3dae75 100644
+--- a/mocking/ssc_server/meson.build
++++ b/mocking/ssc_server/meson.build
+@@ -12,6 +12,7 @@ msgs = [
+   'sensor-magnetometer',
+   'sensor-rotationvector',
+   'sensor-gyroscope',
++  'sensor-pressure',
+ ]
+ 
+ mocking_sources = files(
+diff --git a/mocking/ssc_server/ssc.py b/mocking/ssc_server/ssc.py
+index 8996ffb..0a8858d 100644
+--- a/mocking/ssc_server/ssc.py
++++ b/mocking/ssc_server/ssc.py
+@@ -31,6 +31,7 @@ import ssc_server.ssc_sensor_proximity_pb2 as SensorProximity
+ import ssc_server.ssc_sensor_accelerometer_pb2 as SensorAccelerometer
+ import ssc_server.ssc_sensor_magnetometer_pb2 as SensorMagnetometer
+ import ssc_server.ssc_sensor_light_pb2 as SensorLight
++import ssc_server.ssc_sensor_pressure_pb2 as SensorPressure
+ import ssc_server.ssc_sensor_rotationvector_pb2 as SensorCompass
+ 
+ SSC_SERVICE_ID = 0x190
+@@ -81,6 +82,7 @@ class DataType(Enum):
+     MAGNETOMETER = 'mag'
+     LIGHT = 'ambient_light'
+     ROTATIONVECTOR = 'rotv'
++    PRESSURE = 'pressure'
+ 
+ 
+ class SSC():
+@@ -516,6 +518,10 @@ class SSC():
+             measurement_response = SensorCompass.SscRotationvectorResponse()
+             for m in measurement['rotation']:
+                 measurement_response.rotation.append(m)
++        elif data_type == DataType.PRESSURE.value:
++            measurement_response = SensorPressure.SscPressureResponse()
++            for m in measurement['pressure']:
++                measurement_response.pressure.append(m)
+         else:
+             raise NotImplementedError(f'Unsupported sensor {uid_high},{uid_low} for measurement generation')
+         

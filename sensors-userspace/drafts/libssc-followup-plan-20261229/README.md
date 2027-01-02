@@ -22,7 +22,7 @@ A、B 不再投递；C、D 仍为本地备稿。按维护者要求，投稿须�
 |---|---|---|---|---|---|
 | A. #143 原线程答复 | 不新开项 | [回复与更正](https://codeberg.org/DylanVanAssche/libssc/pulls/143#issuecomment-30871718)已在原线程 | 无 | 不重复回复 | [历史稿](../libssc-upstream-20261224/pr-143-close-followup-20261228.md) |
 | B. disable 应答检查 0x11 | [#144](https://codeberg.org/DylanVanAssche/libssc/pulls/144) 已合入 | 独立 PR，回应 [Dylan 的邀请](https://codeberg.org/DylanVanAssche/libssc/pulls/143#issuecomment-30889577) | main `3b90734` → `8a8be30` | 真机非零 0x11 **未证实**（60/60 均为 0）；不能推断 DSP 物理停采 | [回执](pr-disable-response-status.md) |
-| C. 重复 close 清 report_id | **是，但先独立 issue 确认语义**，再决定 PR | 独立 issue（含复现/补丁方向问题）；语义确认后再 PR | 与 #143、B 均无代码依赖，但都碰 close 路径，**不要叠在同一个 PR** | 真机非零 disable 拒绝未制造；失败后订阅是否恢复未证实；gyro 仅编译、proximity 未测；当前 main 新增 pressure 子类只主机编译未上机/未 mock；`g_clear_signal_handler` 需 GLib 2.62（未验证项目更低下限） | [issue-duplicate-close.md](issue-duplicate-close.md) |
+| C. 重复 close 清 report_id | **是，但先独立 issue 确认语义**，再决定 PR | 独立 issue（含复现/补丁方向问题）；语义确认后再 PR | 与 #143、B 均无代码依赖，但都碰 close 路径，**不要叠在同一个 PR** | 真机非零 disable 拒绝未制造；失败后订阅是否恢复未证实；gyro 仅编译、proximity 未测；当前 main 新增 pressure 子类已过 QEMU mock 18/18（[报告](../../reports/libssc-pressure-mock-20270102.md)），未上真机；`g_clear_signal_handler` 需 GLib 2.62（未验证项目更低下限） | [issue-duplicate-close.md](issue-duplicate-close.md) |
 | D. 同步等待忙等（ppoll） | **是**，先独立 issue；改一行是否直接 PR 由维护者定 | 独立 issue，引用候选补丁；关联 #130/#133 | 无；**不混入** #143 message 130，也不当作 proximity 无应答修复；2027-01-02 已在当前 main cbc7175 复跑 ABBA 通过 | 跨线程完成、默认主上下文被他人占用、嵌套主循环未验证；不增加超时，固件永不回仍可无限等；设备 93,526→156/3s 属三补丁整包，不能归因一行；**无功耗结论** | [issue-sync-wait-busy-spin.md](issue-sync-wait-busy-spin.md) |
 
 独立性的硬边界：
