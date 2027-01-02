@@ -2,13 +2,15 @@
 
 ## 进度与下一步
 
+**2027-01-03 · 主机侧只读核对。** 冷备状态未变（不排期、不上机、不建树）：`scripts/` 全部 `bash -n` 通过，README 相对链接均可达；`net/` 已随 hostnet 拆分迁出（旧目录项删除）。触发条件仍见[冷备评估](reports/route-plan-20261220-waydroid-coldbackup.md) §3.2。
+
 **2027-01-02 · 冷备，不排期。** [Droidloom 74](../droidloom/reports/droidloom-74-upgrade-20261228.md)是主路线。按[冷备评估](reports/route-plan-20261220-waydroid-coldbackup.md)保留镜像布局与兼容性对照，不重建 AOSP、不把旧 HAL 套到新容器。若主路线有确定阻断或明确需要 Waydroid 独有能力，再按需只读核实镜像可用性、Mesa 版本和外设互斥，决定是否重启单项验证。
 
 ## 目录
 
 - `patches/`：Waydroid 补丁与相机/音频/输入相关备料。
-- `scripts/`：Waydroid 部署/网络/代理脚本。
-- `net/` `ota/`：代理与 OTA 资源；`reference/`：参考件。
+- `scripts/`：Waydroid 部署/网络/代理脚本（含 `scripts/wd-audio-test/` 容器音频冒烟）。
+- `ota/`：OTA 资源；`reference/`：参考件；`external/`：本地不入库资产。
 - `pitfalls/sessions/`：踩坑；`reports/`：报告；`archive/`：归档。
 
 ---
