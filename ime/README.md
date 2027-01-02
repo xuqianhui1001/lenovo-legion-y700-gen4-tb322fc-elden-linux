@@ -7,7 +7,9 @@
 
 **2027-01-02 · 先分清默认、选中与实输。** [生产只读前置](reports/input-preflight-device-20270102.md)：在役 Stevia 与本地 overlay 一致，不是 !350 试验件。Droidloom 74 的 IME 投影声明 1 条，传感器 0 条；四项功能均未签收。[同日现连 cell 只读核查](reports/droidloom74-ime-prod-readonly-20270102.md)：默认 HostInputMethod，可用 2 项；当前选中字段和中文实输未证实。[同日选中/当前只读窗](reports/droidloom74-ime-selected-20270102.md)：cell 为 Android 17/SDK 37，`mSelectedImeId` 与 `mCurImeId` 均为 `HostInputMethod`（与默认一致），解析器单窗读全；中文候选/上屏/退格/焦点仍待独立交互窗。
 
-- **Droidloom 74**：字段级选中与当前绑定已核实。下一步另开交互窗，用非私密测试串验中文候选、提交上屏、退格和焦点切换，并回收 IME 状态。
+**2027-01-02 · 宿主中文栈只读核查。** [宿主只读窗](reports/ime-hoststack-ro-20270102.md)：两窗同 boot/Off/4、租约已释放；`ime-single-stack --check` FAIL=0 SKIP=6（C1/C2/C7 OK，按脚本判 stock），`Completers default=pipe` 指向 `/usr/local/bin/elden-rime-completer`（ELF aarch64 72480 B，SHA 前缀 `21b8133f`），非私密输入 `nihao`/`ni` 实出中文候选。
+
+- **Droidloom 74**：字段级选中/当前（HostInputMethod）与宿主中文候选链均已核实；**不装 Trime/Fossify 图形 IME**（HostInputMethod 为 headless，键盘归宿主 OSK）。下一步亮屏交互窗：在 cell 应用非私密输入框持宿主焦点，用宿主 OSK 实打并读回中文候选/上屏/退格/焦点；注入触摸对 OSK layer 需先按 #755/#849 标定，否则用真手指；回收 IME 状态。
 - **桌面**：真手指复查 0.59 数字键盘返回、语音键、收起后重弹；测 [Stevia #57](stevia-formal-ime/reports/stevia-formal-ime-57-comment-20261222.md) D-Bus 往返延迟与连续输入。[#120 外接键盘](reports/stevia-120-decision-20270101.md)仅有五组验收设计，未立项。
 
 ## 目录

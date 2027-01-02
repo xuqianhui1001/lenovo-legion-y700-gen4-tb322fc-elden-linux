@@ -1,0 +1,20 @@
+== ime-single-stack（check）设备=root@192.168.7.1 用户=xuqianhui1001(1001) 状态=stock ==
+  OK    [stock] C1 screen-keyboard-enabled=true（system-db 已锁）
+  OK    [stock] C2 Completers default=pipe；Pipe command=/usr/local/bin/elden-rime-completer（存在且可执行）
+  SKIP  [stock] C3 Completers.Rime user-data：本机 schema 无 Completers.Rime（0.59 无 Rime schema）⇒ N/A（不计 FAIL；词典由 pipe 后端承担）
+  SKIP  [obsolete] C4 fcitx5 进程/自启（obsolete：stock 0.59 根允许 fcitx5 --disable waylandim 并存，不判红）
+  SKIP  [obsolete] C5 fcitx5-indicator / elden-ime-focusd（obsolete：旧路常驻件，stock 不判）
+  SKIP  [obsolete] C6 应用网格 Fcitx 5 入口（obsolete：旧路误入口，stock 不判）
+  OK    [stock] C7 osk-stevia 在跑（pid=2351）、持有 sm.puri.OSK0、本 boot 无 'Input method unavailable'
+  SKIP  [overlay] C8 每键震动 lfb 链（overlay：stock 官方四包不判本地 lfb/主题件）
+  SKIP  [overlay] C9 ELDEN_PINYIN_LIMIT（overlay：stock 官方四包无本地 helper，不判红）
+
+screen_teardown=OFF
+drm_dpms=Off
+bl_power=4
+screen_off=1
+screen_teardown=PASS
+结果: 单栈成立（FAIL=0 SKIP=6；SKIP = 本机 schema 没有该键的 N/A 判据）
+机器部分（旁证，非判据升级）：device/scripts/device-ctl unlock && device/scripts/device-ctl assert-window 'osk|OSK'
+  ★这只证 osk toplevel 在（wlrctl list 命中），不证键盘真弹出、也不证按键进入应用 —— 输入框不收键 / 候选窗不出，它照样 PASS
+人看部分（判据本体）：点任意输入框（Firefox 地址栏最省事）→ 键盘应弹出；打 nihao 应出候选。

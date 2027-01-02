@@ -1,0 +1,41 @@
+dev-lease: HA2EXB0E -> elden:ime-hoststack-helper (exclusive)
+2027-01-02T16:05:04Z lease=foreground held=1 serial=HA2EXB0E
+who| 本机平板（TB322FC/elden）
+who|   ssh 目标 : root@192.168.7.1（USB-NCM；不通先 sudo kernel/usb/scripts/ncm-host-up.sh）
+who|   状态     : 在线（Linux）  内核=7.4.0-rc6-debug-vk189-suspend-rustbinder-g0c176e8fd5eb  host=elden
+who|   active槽 : _b ✓ Linux 槽（dtbo_b 假件）—— fastboot boot 安全
+who| adb 侧（⚠ 这些都不是本机平板，禁止任何写操作）
+who|   无 adb 命令
+2027-01-02T16:05:05Z pre_rc=0
+pre| BOOT_SHA=1a729a1d87bc0d9b
+pre| DPMS=Off
+pre| BL_POWER=4
+2027-01-02T16:05:05Z helper_rc=0
+helper| -rwxr-xr-x 1 root root 72480 12月25日 02:32 /usr/local/bin/elden-rime-completer
+helper| SIZE=72480 MODE=755
+helper| SHA_PREFIX=21b8133f75d12bc44a27efb9d112a364
+helper| FILE_TYPE=ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked
+helper| INPUT=nihao
+helper| CAND|你好
+helper| CAND|妳好
+helper| CAND|逆号
+helper| CAND|拟好
+helper| CAND|你
+helper| DONE=nihao
+helper| INPUT=ni
+helper| CAND|你
+helper| CAND|拟
+helper| CAND|尼
+helper| CAND|泥
+helper| CAND|呢
+helper| DONE=ni
+helper| ENV_LIMIT=none
+2027-01-02T16:05:05Z post_rc=0
+post| BOOT_SHA=1a729a1d87bc0d9b
+post| DPMS=Off
+post| BL_POWER=4
+post_same_boot=1
+volatile_host_command_log_removed=1
+2027-01-02T16:05:05Z result=COMPLETE helper_rc=0
+run_rc=0
+{"ts":"2027-01-03T00:05:05+08:00","kind":"dev-lease","budget":1,"leased":0,"free":1,"leases":[],"queue":[]}

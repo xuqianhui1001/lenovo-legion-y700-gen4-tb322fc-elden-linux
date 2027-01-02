@@ -1,0 +1,69 @@
+dev-lease: HA2EXB0E -> elden:ime-hoststack-ro (exclusive)
+2027-01-02T16:04:24Z lease=foreground owner=unknown held=1 serial=HA2EXB0E
+DEVICE_LOCK_HELD=1
+ELDEN_SERIAL=HA2EXB0E
+SERIAL=HA2EXB0E
+who| 本机平板（TB322FC/elden）
+who|   ssh 目标 : root@192.168.7.1（USB-NCM；不通先 sudo kernel/usb/scripts/ncm-host-up.sh）
+who|   状态     : 在线（Linux）  内核=7.4.0-rc6-debug-vk189-suspend-rustbinder-g0c176e8fd5eb  host=elden
+who|   active槽 : _b ✓ Linux 槽（dtbo_b 假件）—— fastboot boot 安全
+who| adb 侧（⚠ 这些都不是本机平板，禁止任何写操作）
+who|   无 adb 命令
+who_gate=0
+2027-01-02T16:04:25Z pre_rc=0
+pre| [lock] acquired（1 pid=177096）
+pre| HOST=elden
+pre| UTS=7.4.0-rc6-debug-vk189-suspend-rustbinder-g0c176e8fd5eb
+pre| DT=lenovo,elden,qcom,sm8750
+pre| ROOT=/dev/sda17
+pre| SLOT=Active slot: _b
+pre| BOOT_SHA=1a729a1d87bc0d9b
+pre| DPMS=Off
+pre| BL_COUNT=1
+pre| BL_POWER=4
+pre_gate=OK
+2027-01-02T16:04:25Z hoststack_begin
+hoststack| == ime-single-stack（check）设备=root@192.168.7.1 用户=xuqianhui1001(1001) 状态=stock ==
+hoststack|   OK    [stock] C1 screen-keyboard-enabled=true（system-db 已锁）
+hoststack|   OK    [stock] C2 Completers default=pipe；Pipe command=/usr/local/bin/elden-rime-completer（存在且可执行）
+hoststack|   SKIP  [stock] C3 Completers.Rime user-data：本机 schema 无 Completers.Rime（0.59 无 Rime schema）⇒ N/A（不计 FAIL；词典由 pipe 后端承担）
+hoststack|   SKIP  [obsolete] C4 fcitx5 进程/自启（obsolete：stock 0.59 根允许 fcitx5 --disable waylandim 并存，不判红）
+hoststack|   SKIP  [obsolete] C5 fcitx5-indicator / elden-ime-focusd（obsolete：旧路常驻件，stock 不判）
+hoststack|   SKIP  [obsolete] C6 应用网格 Fcitx 5 入口（obsolete：旧路误入口，stock 不判）
+hoststack|   OK    [stock] C7 osk-stevia 在跑（pid=2351）、持有 sm.puri.OSK0、本 boot 无 'Input method unavailable'
+hoststack|   SKIP  [overlay] C8 每键震动 lfb 链（overlay：stock 官方四包不判本地 lfb/主题件）
+hoststack|   SKIP  [overlay] C9 ELDEN_PINYIN_LIMIT（overlay：stock 官方四包无本地 helper，不判红）
+hoststack| 
+hoststack| screen_teardown=OFF
+hoststack| drm_dpms=Off
+hoststack| bl_power=4
+hoststack| screen_off=1
+hoststack| screen_teardown=PASS
+hoststack| 结果: 单栈成立（FAIL=0 SKIP=6；SKIP = 本机 schema 没有该键的 N/A 判据）
+hoststack| 机器部分（旁证，非判据升级）：device/scripts/device-ctl unlock && device/scripts/device-ctl assert-window 'osk|OSK'
+hoststack|   ★这只证 osk toplevel 在（wlrctl list 命中），不证键盘真弹出、也不证按键进入应用 —— 输入框不收键 / 候选窗不出，它照样 PASS
+hoststack| 人看部分（判据本体）：点任意输入框（Firefox 地址栏最省事）→ 键盘应弹出；打 nihao 应出候选。
+hoststack_rc=0
+pipe_cmd=/usr/local/bin/elden-rime-completer（存在且可执行）
+helper_rc=0
+helper| [lock] acquired（1 pid=182010）
+helper| HELPER_PATH=MISSING
+helper| INPUT=nihao
+helper| CAND_LINES: 
+helper| INPUT=ni
+helper| CAND_LINES: 
+2027-01-02T16:04:30Z post_rc=0
+post| [lock] acquired（1 pid=182085）
+post| HOST=elden
+post| UTS=7.4.0-rc6-debug-vk189-suspend-rustbinder-g0c176e8fd5eb
+post| DT=lenovo,elden,qcom,sm8750
+post| ROOT=/dev/sda17
+post| SLOT=Active slot: _b
+post| BOOT_SHA=1a729a1d87bc0d9b
+post| DPMS=Off
+post| BL_COUNT=1
+post| BL_POWER=4
+post_same_boot=1
+post_gate=OK
+volatile_host_command_log_removed=1
+2027-01-02T16:04:30Z result=COMPLETE hoststack_rc=0 helper_rc=0
