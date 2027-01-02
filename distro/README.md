@@ -7,9 +7,9 @@
 
 **2027-01-02 · Mobian / droid-juicer !46 隔离实跑。** [隔离核对报告](reports/droid-juicer-46-isolated-check-20270102.md) 用源编 0.4.3 + `03966c9` 配置在 bwrap 临时根实跑：20 件 firmware 与源逐字节一致（19 件 `extract_path` + sensor 绝对目标）、`status.json` 20 files / 2 folders、无 WARN；folders 落点确认为 `sensors/config/`（139）与扁平 `sensors/registry/`（343），源码审计 F4 关闭。新增可复跑门 [scripts/check-droid-juicer-46-isolated.sh](scripts/check-droid-juicer-46-isolated.sh)（`PASS=9 FAIL=0`）。当时设备没有可运行的 droid-juicer，CI 不等于固件提取成功。
 
-**传感器根不一致（待修）**：droid-juicer/固件包写 `/usr/share/qcom/sm8750/LENOVO/TB322FC/sensors`，现役 `elden-sensorspd-start` 却用 `-R /var/lib/hrpcd-root/`；`stage.sh` 未建 `/var/lib/hrpcd-root`，且 `hexagonrpcd-patched` 不在 MANIFEST/sources/stage 安装面（详见[报告 §2](reports/droid-juicer-46-isolated-check-20270102.md)）。
+**2027-01-03 · 传感器链路打包/根对齐（主机侧）。** 把 `hexagonrpcd-patched` 纳入可重建源/打包面：新增 `packaging/elden-userland/build/hexagonrpcd-patched.sh`（上游 `3702396` + 5 枚 rework 补丁，实编 sha256 `4bc00e33…`/151144 B，与 2026-12-26 上机件逐字节一致）并登记 MANIFEST/sources/artifacts/sync；`rootfs/debian/stage.sh` 补 `/var/lib/hrpcd-root -> $QCOM_ROOT` 兼容链接、铺 `extra/` 与自编 ELF、显式 enable `elden-sensorspd`（`hexagonrpcd*` 保持 masked），A/G 段加对应门禁。`verify --offline` FAIL=0、`check-init` 全绿；详见[报告](reports/sensor-chain-packaging-20270103.md)。
 
-**下一步**：先把 `hexagonrpcd-patched` 纳入可重建源/打包、并给 `stage.sh` 补传感器根兼容链接/门禁（改启动内容时同步核 [initramfs](scripts/check-init.sh) 与[用户态装机清单](packaging/elden-userland/MANIFEST.tsv)）；有目标包/上机窗口后再核真实 super→`/dev/mapper/vendor_a` 映射与驱动取件，以及 !46 合入。
+**下一步**：在重建根/上机窗口核 `/var/lib/hrpcd-root` 链接下的冷启首 attach、overlay 落盘与三属性，以及真实 super→`/dev/mapper/vendor_a` 映射与 droid-juicer 取件；顺带清理 `services.tsv:47` 与 `hexagonrpcd*` alias/mask 语义，推进 !46 合入。
 
 ## 目录
 

@@ -118,6 +118,7 @@ ELF_PATHS=(
   usr/local/bin/elden-ime-focusd
   usr/local/bin/eldroid-sensord
   usr/local/bin/ffrumble
+  usr/local/bin/hexagonrpcd-patched
   usr/local/bin/waydroid-sensord
   usr/local/bin/waydroid-sensord-udp
   usr/local/sbin/reboot2

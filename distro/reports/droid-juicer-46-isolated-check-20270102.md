@@ -58,6 +58,8 @@ Denial 期曾手工部署 `/var/lib/hrpcd-root` 整树）。此外：
 `elden-sensorspd-start` 的 `-R` 根一致。改这些属发行版启动内容，需连同 `initramfs` 检查与
 `packaging/elden-userland/MANIFEST.tsv` 一起复核并上机验证。
 
+> **2027-01-03 后续**：上述打包/根对齐已在主机侧完成（`distro/reports/sensor-chain-packaging-20270103.md`）。
+
 ## 3. 下一步
 
 1. 等 `!46` 合入/提供 `droid-juicer` 目标包后，拿真包/设备走 §2 的根对齐，再核 `super` →

@@ -98,6 +98,36 @@ if [ "$MODE" != check ]; then
 		install -D -m "${mode:-644}" "$src" "$STAGE$dst" || bad "install 失败: $dst"
 	done < "$MANIFEST"
 
+	printf '  3b/6 仓库新增文件（extra/，单源不进 MANIFEST）\n'
+	_nx=0
+	while IFS= read -r _f; do
+		_rel=${_f#"$USERLAND/extra/"}
+		if [ -x "$_f" ]; then _m=755; else _m=644; fi
+		install -D -m "$_m" "$_f" "$STAGE/$_rel" || bad "extra 安装失败: $_rel"
+		_nx=$((_nx + 1))
+	done < <(find "$USERLAND/extra" -type f ! -name README.md | LC_ALL=C sort)
+	ok "仓库新增文件: $_nx 个 → /（含 elden-sensorspd drop-in/helper 与 tmpfiles）"
+
+	printf '  3c/6 自编 ELF 产物（build/artifacts.tsv；已构建则铺）\n'
+	ART_MAP=$USERLAND/build/artifacts.tsv
+	_ny=0; _ny_miss=""
+	if [ -f "$ART_MAP" ]; then
+		while IFS=$'\t' read -r _dst _recipe _art; do
+			case "$_dst" in ''|\#*) continue ;; esac
+			_artfile=""
+			if [ -n "${_art:-}" ] && [ "$_art" != "-" ] && [ -f "$DEVROOT/$_art" ]; then
+				_artfile="$DEVROOT/$_art"
+			fi
+			if [ -n "$_artfile" ]; then
+				install -D -m 755 "$_artfile" "$STAGE$_dst" || bad "ELF 安装失败: $_dst"
+				_ny=$((_ny + 1))
+			else
+				_ny_miss="$_ny_miss $_dst"
+			fi
+		done < "$ART_MAP"
+	fi
+	ok "自编 ELF: $_ny 个已铺（未构建/缺产物:${_ny_miss:- 无}）"
+
 	printf '  4/6 systemd 单元\n'
 	mkdir -p "$STAGE/usr/lib/systemd/system"
 	for u in "$UNITS"/*.service; do
@@ -287,6 +317,18 @@ if [ "$MODE" != check ]; then
 	ln -sfn /var/lib/elden-sensors-registry \
 		"$STAGE$QCOM_ROOT/mnt/vendor/persist/sensors/registry"
 	ok "hexagonrpcd 根映射：/vendor/etc/sensors/config + persist registry（可写）"
+	# 传感器 served-root 兼容链接（2027-01-02 报告 §2）：
+	# droid-juicer / elden-firmware 把树落在 `$QCOM_ROOT/sensors/{sns_reg.conf,config,registry}`，
+	# 而设备现役 `elden-sensorspd-start` 用 `-R /var/lib/hrpcd-root/`（布局 `<R>/sensors/...`，
+	# hexagonrpcd-patched 的 flat served root）。让 `/var/lib/hrpcd-root -> $QCOM_ROOT`，
+	# 两条路径看到同一棵真源树，不再靠 Denial 期手工复制；`-O /var/lib/hexagonrpc` 仍走可写 overlay。
+	mkdir -p "$STAGE/var/lib"
+	if [ -e "$STAGE/var/lib/hrpcd-root" ] && [ ! -L "$STAGE/var/lib/hrpcd-root" ]; then
+		bad "/var/lib/hrpcd-root 是实体目录（预期为指向 $QCOM_ROOT 的兼容链接）"
+	else
+		ln -sfn "$QCOM_ROOT" "$STAGE/var/lib/hrpcd-root"
+		ok "传感器根兼容链接: /var/lib/hrpcd-root -> $QCOM_ROOT"
+	fi
 
 	printf '  5/6 hexagonrpcd drop-in（SSC 传感器入口）\n'
 	# 为什么是 drop-in 而不是自建 unit / 自建包：
@@ -311,6 +353,17 @@ if [ "$MODE" != check ]; then
 	mkdir -p "$STAGE/etc/systemd/system"
 	ln -sfn /dev/null "$STAGE/etc/systemd/system/hexagonrpcd.service"
 	ok "已 mask: hexagonrpcd.service（attach ADSP 硬崩，PITFALLS #692/#694）"
+	# 传感器启用态（与设备生产基线一致）：发行版 `hexagonrpcd*` 保持 masked，
+	# 实际入口是我们自己的 `elden-sensorspd.service`（跑 hexagonrpcd-patched + `-R /var/lib/hrpcd-root/`）。
+	# 它由 MANIFEST 铺到 /etc/systemd/system/，这里显式挂 multi-user.target.wants（G 段有门禁）。
+	if [ -f "$STAGE/etc/systemd/system/elden-sensorspd.service" ]; then
+		mkdir -p "$STAGE/etc/systemd/system/multi-user.target.wants"
+		ln -sfn /etc/systemd/system/elden-sensorspd.service \
+			"$STAGE/etc/systemd/system/multi-user.target.wants/elden-sensorspd.service"
+		ok "已 enable: elden-sensorspd（hexagonrpcd-patched；hexagonrpcd* 保持 masked）"
+	else
+		bad "缺 elden-sensorspd.service（MANIFEST 未铺出？）"
+	fi
 	# upower：**电量显示的整条链**。驱动侧 `qcom-battmgr-bat` 一直有（sysfs capacity/status 正常），
 	# 但 phosh 顶栏的电量走 UPower over D-Bus ⇒ 包不在就完全没有电量 UI（2026-10-26 实测）。
 	# Debian 的 upower.service 是 D-Bus 激活型，postinst **不会** enable；这里显式挂进
@@ -414,6 +467,32 @@ for must in sns_reg.conf config registry; do
 	if [ -e "$STAGE$QCOM_ROOT/sensors/$must" ]; then ok "传感器 DSP: sensors/$must"
 	else bad "传感器 DSP 缺 sensors/$must（SSC 传感器链必死）"; fi
 done
+# 传感器 served-root 闭环（2027-01-02 报告 §2）：-R 路径 == 兼容链接 == firmware/droid-juicer 落点
+if [ -L "$STAGE/var/lib/hrpcd-root" ] && [ "$(readlink "$STAGE/var/lib/hrpcd-root")" = "$QCOM_ROOT" ]; then
+	ok "/var/lib/hrpcd-root -> $QCOM_ROOT（-R 兼容根在位）"
+else
+	bad "/var/lib/hrpcd-root 缺失或未指向 $QCOM_ROOT（elden-sensorspd-start -R 会找不到传感器树）"
+fi
+if grep -q -- '-R /var/lib/hrpcd-root/' "$STAGE/usr/local/sbin/elden-sensorspd-start" 2>/dev/null; then
+	ok "elden-sensorspd-start -R 与兼容链接一致"
+else
+	bad "elden-sensorspd-start 的 -R 不是 /var/lib/hrpcd-root/（与 stage 兼容链接分叉）"
+fi
+if [ -x "$STAGE/usr/local/bin/hexagonrpcd-patched" ]; then
+	ok "hexagonrpcd-patched 已铺（$(stat -c %s "$STAGE/usr/local/bin/hexagonrpcd-patched") B）"
+else
+	bad "缺 /usr/local/bin/hexagonrpcd-patched（先跑 packaging/elden-userland/build/hexagonrpcd-patched.sh）"
+fi
+if [ -f "$STAGE/etc/tmpfiles.d/hexagonrpc.conf" ] && grep -q '^d /var/lib/hexagonrpc ' "$STAGE/etc/tmpfiles.d/hexagonrpc.conf"; then
+	ok "tmpfiles: /var/lib/hexagonrpc 可写 overlay 预建配置在位"
+else
+	bad "缺 /etc/tmpfiles.d/hexagonrpc.conf（-O overlay 目录不会预建，写侧静默关闭）"
+fi
+if [ -x "$STAGE/usr/local/sbin/elden-sensorspd-ready" ]; then
+	ok "elden-sensorspd-ready helper 在位（ExecCondition /dev/fastrpc-adsp）"
+else
+	bad "缺 /usr/local/sbin/elden-sensorspd-ready（20-node-ready drop-in 的 ExecCondition 会失败）"
+fi
 
 sec "B. 模块树（vermagic / modules.dep）"
 if [ -d "$STAGE/lib/modules/$UTS" ]; then ok "模块树在: lib/modules/$UTS（$(find "$STAGE/lib/modules/$UTS" -name '*.ko' | wc -l) 个 .ko）"
@@ -568,6 +647,9 @@ while IFS='|' read -r _name _init _wantedby; do
 	[ -z "$_miss" ] && ok "已 enable: $_name（$_wantedby）" \
 		|| bad "未 enable: $_name（缺${_miss} 的 .wants 链接 ⇒ 首启会自己恢复/跳步）"
 done < <(awk -F'\t' 'NR>1 && $1 !~ /^#/ && $14==1 {print $1"|"$2"|"$13}' "$SVC_TSV")
+[ -L "$STAGE/etc/systemd/system/multi-user.target.wants/elden-sensorspd.service" ] \
+	&& ok "elden-sensorspd 已 enable（multi-user.target，patched hexagonrpcd）" \
+	|| bad "elden-sensorspd 未 enable（重建根的 SSC 传感器链不会启动）"
 [ -L "$STAGE/etc/systemd/system/lxc-net.service" ] \
 	&& ok "lxc-net 已 mask（否则每启一条失败单元）" \
 	|| bad "lxc-net 未 mask ⇒ Debian 上必失败（ip6tables legacy）"

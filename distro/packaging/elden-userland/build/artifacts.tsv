@@ -19,3 +19,4 @@
 /usr/local/bin/waydroid-sensord-udp	waydroid-sensord-udp.sh	out/sensord-host/waydroid-sensord-udp
 /usr/local/bin/elden-ime-focusd	elden-ime-focusd.sh	out/ime-host/elden-ime-focusd
 /usr/local/sbin/reboot2	reboot2.sh	out/reboot2/reboot2
+/usr/local/bin/hexagonrpcd-patched	hexagonrpcd-patched.sh	out/hexagonrpcd-patched/hexagonrpcd-patched.static
