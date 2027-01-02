@@ -1,0 +1,7 @@
+Tested on Lenovo Legion Y700 Gen4 (SM8750, dual Type-C receptacles
+sharing the DWC3 HS pair via TLMM GPIO 29): verified device and host
+enumeration on both connectors with GPIO 29 following the active port,
+bidirectional sequential port swaps after clean detach, and dual-partner
+overlap rejection (-EBUSY observed 7 time(s) via kretprobe)
+without disturbing the active session or performing live handover until
+the blocked peer detached and reattached independently.

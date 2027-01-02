@@ -787,6 +787,7 @@ def _evaluate_single(
             "rows": len(watch),
             "duration_s": round(watch[-1]["uptime"] - watch[0]["uptime"], 2) if len(watch) >= 2 else 0.0,
             "usb_enum_lines": len(dmesg["usb_enums"]),
+            "ebusy_returns": len(ebusy_events),
             "overall": overall,
             "required_passed": sum(1 for s in statuses if s == "PASS"),
             "required_total": len(required_keys),
@@ -861,6 +862,11 @@ def evaluate(
     verdict["sessions"] = sessions
     verdict["merged_checks"] = merged_checks
     verdict["ignored_supplements"] = ignored_supplements
+    verdict["total_ebusy_returns"] = sum(
+        int(s.get("ebusy_returns", 0))
+        for s in sessions
+        if s.get("trusted", s.get("role") == "primary")
+    )
     return verdict
 
 
@@ -927,6 +933,7 @@ def render_report(verdict: dict[str, Any]) -> str:
             f"- `dmesg` USB device enumeration lines: {ws['usb_enum_lines']}",
             f"- `kprobe.log`: {ks['total_events']} events in {ks['groups']} burst group(s) "
             f"({ks['mux_only_groups']} mux-only / non-reinit group(s))",
+            f"- Total `-EBUSY` (`-16`) returns across session(s): {verdict.get('total_ebusy_returns', 0)}",
         ]
     )
     if ks["counts"]:
@@ -971,7 +978,7 @@ def render_cover_snippet(verdict: dict[str, Any]) -> str:
             f"Unmet checks: {', '.join(reasons)}\n"
         )
     eb = verdict["checks"]["C5a_overlap_ebusy"].get("evidence", {})
-    eb_cnt = eb.get("ebusy_count", 1) if isinstance(eb, dict) else 1
+    eb_cnt = verdict.get("total_ebusy_returns") or (eb.get("ebusy_count", 1) if isinstance(eb, dict) else 1)
     return (
         "Tested on Lenovo Legion Y700 Gen4 (SM8750, dual Type-C receptacles\n"
         "sharing the DWC3 HS pair via TLMM GPIO 29): verified device and host\n"

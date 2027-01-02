@@ -1,0 +1,2 @@
+vblank_suppressed=1090
+total_lines=10231

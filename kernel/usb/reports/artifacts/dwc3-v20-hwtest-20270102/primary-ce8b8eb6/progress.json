@@ -1,0 +1,31 @@
+{
+  "uts": "7.4.0-dwc3v20-hwtest+",
+  "boot_id": "ce8b8eb6-e4e2-4773-acc2-8d7749907265",
+  "uptime": "116.96",
+  "iso": "2027-01-02T22:36:16+08:00",
+  "live": {
+    "gpio29": "out low",
+    "p0_data_role": "host [device]",
+    "p0_partner": 1,
+    "p1_data_role": "[host] device",
+    "p1_partner": 0,
+    "udc_state": "configured",
+    "udc_speed": "high-speed",
+    "usb_devices": "none"
+  },
+  "coverage": {
+    "c1_long": 1,
+    "c1_short": 0,
+    "c2_long": 0,
+    "c2_short": 1,
+    "swap_l2s": 1,
+    "swap_s2l": 1,
+    "overlap_seen": 1,
+    "ebusy_seen": 1,
+    "ebusy_count": 2,
+    "reattach_takeover_seen": 1,
+    "live_handover_seen": 0,
+    "panic_or_oops_seen": 0,
+    "vblank_suppressed": 515
+  }
+}

@@ -1,0 +1,13 @@
+=== dwc3 v20 WP3 live progress ===
+uts=7.4.0-dwc3v20-hwtest+  boot_id=c1326cc7-70ee-44aa-988b-57bffcddcd69  uptime=247.76  iso=2027-01-02T22:21:35+08:00
+live: gpio29=out low  p0=[host [device]]/partner=1  p1=[[host] device]/partner=0  udc=configured/high-speed  usb=none
+
+[x] C1-L      Long-edge (port0) device role (gpio29=out low, UDC configured)
+[x] C1-S      Short-edge (port1) device role (gpio29=out high, UDC configured)
+[x] C2-L      Long-edge (port0) host role (OTG peripheral enumerated)
+[x] C2-S      Short-edge (port1) host role (OTG peripheral enumerated)
+[x] SWAP-L2S  Sequential swap Long -> detached -> Short
+[x] SWAP-S2L  Sequential swap Short -> detached -> Long
+[x] OVERLAP   Dual-partner overlap seen (both port0 & port1 attached)
+[x] EBUSY     usb_hs_mux_set_role returned -EBUSY (-16) (count=5)
+[x] STABILITY Zero panic/Oops/BUG so far (vblank_suppressed=1090)
