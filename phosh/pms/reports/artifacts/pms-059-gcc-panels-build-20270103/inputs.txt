@@ -1,0 +1,9 @@
+source: phosh-mobile-settings 0.59.0-1 (Debian orig+debian tar.xz)
+orig sha256: 7cc9ab37efa218f392f3bc3b02ef621049eb69c6efeba2cb7f4e236c4ab79b89
+debian sha256: fa472565ceef0092702fdc78ce6a94d506b4d75db5b359a782197635b78be23e
+rules patch: bdddd1a76bb41165a06a8c412b69e5c9842712a7d2e7fb874ba76b2fd97eb626  /home/xuqianhui/y700-elden/phosh/pms/patches/pms-059-gcc-panels-20270102/0001-debian-rules-enable-gcc-panels.patch
+patched debian/rules sha256: 6ef579e871b05f107de60c67017d53910c5cfe419cea6c9dd8c652b3744730a8  /home/xuqianhui/y700-elden/device/out/pms-ime-20270102/build-prep/phosh-mobile-settings-0.59.0/debian/rules
+patched ms-window.ui sha256: 56d191accfa65e3dabe3c1af235a168cd7a7891c28a3de3da1b55592fbb8c289  /home/xuqianhui/y700-elden/device/out/pms-ime-20270102/build-prep/phosh-mobile-settings-0.59.0/src/ui/ms-window.ui
+build command: sudo -n /usr/local/sbin/elden-chroot-build device/out/pms-ime-20270102/build-prep/phosh-mobile-settings-0.59.0 --name pms-059-gcc-panels -- --native-file /build-pms-059-gcc-panels/src/_buildenv/native-pms.ini -Dintrospection=false -Dman=false -Dgcc-panels=true
+chroot: /opt/elden/arm64-sid (Debian forky/sid, qemu-aarch64 user emulation)
+deps: T138 extracted /build-pms-133/src/_deps-sid + /build-phosh-t120 uninstalled; subprojects vendored from T138 cache

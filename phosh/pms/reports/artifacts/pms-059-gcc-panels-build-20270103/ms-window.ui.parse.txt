@@ -1,0 +1,23 @@
+ui sha256 56d191accfa65e3dabe3c1af235a168cd7a7891c28a3de3da1b55592fbb8c289 bytes 27626
+pages 20
+welcome MsWelcomePanel -
+topbar MsTopbarPanel -
+overview MsOverviewPanel -
+feedback MsFeedbackPanel -
+compositor MsCompositorPanel -
+lockscreen MsLockscreenPanel -
+convergence MsConvergencePanel -
+osk MsOskPanel -
+alerts MsAlertsPanel -
+sensors MsSensorPanel -
+features MsFeaturesPanel -
+language MsLangPanel False
+sound MsPanel False
+updates MsUpdatesPanel -
+about MsAboutPanel -
+wifi MsPanel False
+network MsPanel False
+bluetooth MsPanel False
+wwan MsPanel False
+online-accounts MsPanel False
+has 1133781 marker: True

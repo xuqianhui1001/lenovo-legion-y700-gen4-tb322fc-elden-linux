@@ -1,0 +1,56 @@
+binary: /opt/elden/arm64-sid/build-pms-059-gcc-panels/build/src/phosh-mobile-settings
+size=4142584 mtime=2027-01-03 00:53:20.060181645 +0800
+/opt/elden/arm64-sid/build-pms-059-gcc-panels/build/src/phosh-mobile-settings: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, BuildID[sha1]=af55bc89c56d03e4e7100d47a14dc19ea769d403, for GNU/Linux 3.7.0, with debug_info, not stripped
+8f52839e958d4e5f6c2cdb38a035a49f17a6a6054e381af01dd0230ff1c8b85f  /opt/elden/arm64-sid/build-pms-059-gcc-panels/build/src/phosh-mobile-settings
+--- classes
+CcBluetoothPanel
+CcNetworkPanel
+CcOnlineAccountsPanel
+CcSoundPanel
+CcWifiPanel
+CcWwanPanel
+MsAboutPanel
+MsAlertsPanel
+MsCompositorPanel
+MsConvergencePanel
+MsFeaturesPanel
+MsFeedbackPanel
+MsLangPanel
+MsLockscreenPanel
+MsOskPanel
+MsOverviewPanel
+MsPluginPanel
+MsSensorPanel
+MsTopbarPanel
+MsUpdatesPanel
+MsWelcomePanel
+--- NEEDED
+libpms-1.0.so.0
+libaccountsservice.so.1
+libadwaita-1.so.0
+libgtk-4.so.1
+libpango-1.0.so.0
+libgio-2.0.so.0
+libgobject-2.0.so.0
+libglib-2.0.so.0
+libfeedback-0.0.so.0
+libgmobile.so.0
+libgmodule-2.0.so.0
+libgsound.so.0
+libwayland-client.so.0
+libm.so.6
+libpulse.so.0
+libpulse-mainloop-glib.so.0
+libnm.so.0
+libportal.so.1
+libportal-gtk4.so.1
+libpolkit-gobject-1.so.0
+libyaml-0.so.2
+libgoa-1.0.so.0
+libgoa-backend-1.0.so.2
+libnma-gtk4.so.0
+libmm-glib.so.0
+libgcr-4.so.4
+libgnome-bluetooth-ui-3.0.so.13
+libc.so.6
+ld-linux-aarch64.so.1

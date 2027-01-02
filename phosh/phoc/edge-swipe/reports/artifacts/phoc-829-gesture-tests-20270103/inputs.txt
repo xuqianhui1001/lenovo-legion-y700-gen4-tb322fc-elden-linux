@@ -1,0 +1,4 @@
+00be574c50e06febb797dc278ed3b9c8efbb3d52f2f644d1940c60eb6311efdb  build-host/tests/test-gesture-edge-swipe
+1fe8cd503c5f9b98ec315c9c4e8bcefb9beba51580daad12ed52aea96d353787  tests/test-gesture-edge-swipe.c
+34e706d83d88d66ae00d6b22b703c0a2a3da96db68cacff93a89f330a1c44267  /home/xuqianhui/y700-elden/phosh/phoc/edge-swipe/patches/phoc-edge-swipe-rework-20270102/0002-tests-Add-PhocGestureEdgeSwipe-tests.patch
+bf0c9f012aedd12d040722639a9944ec5931955dc3a2cd3ea6cadec23ed2847e  /home/xuqianhui/y700-elden/phosh/phoc/edge-swipe/patches/phoc-edge-swipe-rework-20270102/0001-gesture-Add-PhocGestureEdgeSwipe.patch

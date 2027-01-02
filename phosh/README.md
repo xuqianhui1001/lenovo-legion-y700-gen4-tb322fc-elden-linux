@@ -2,13 +2,13 @@
 
 ## 进度与下一步
 
-**2027-01-02 · 组件分别验收。**
+**2027-01-03 · 组件分别验收。**
 
 | 组件 | 已验证 | 下一步 |
 |---|---|---|
-| Phoc | [!838 已转正式，rebase 后 CI 通过](phoc/phoc-838/reports/issue438-reply-and-mr838-ready-20270102.md)，未合入。[#438 四档对照](phoc/rotation/reports/phoc-438-budget-ab-20270102.md)选 150 ms，本地版过渡测试 5/5；!829 手势层按六条意见重写并编译，尚未推送。 | !829 补手势专项测试；!838 核对 OSK 归因更正稿，补[双输出与真实 DP 撤插](phoc/phoc-838/reports/t136-mr838-multioutput-20261227.md)。待 !838 落地后再单提动画。 |
-| Stevia | [S3 插桩](stevia/reports/stevia-s3-trace-20270102.md)本地已用 Debian 同版源包跑 newim、mapped 各 1 窗。两窗均超时 3 秒，唯一等待项都是已销毁的 G2；分析器通过不等于修好。 | 对比只提交状态与不提交两种情况，再验[实体撤屏重插和输入恢复](stevia/reports/stevia-replug-20270101.md)。[!350](stevia/stevia-350/reports/stevia-350-release-pipeline-20261231.md)另核在役件、真实双拇指输入及[长按空档](stevia/reports/stevia-350-long-press-spacer-20261227.md)。 |
-| PMS | [0.59.0-1 现装包](pms/reports/pms-panel-prod-readonly-20270102.md)未启用 gcc-panels；本地启用和回退方案只过静态检查 4/4，尚未构建。 | 先在干净环境构建并核注册函数，再验 Wi-Fi 落页和蓝牙、声音、应用页，恢复原包。[!418](pms/pms-418/reports/pms-418-option-b-20261231.md)另等评审。 |
+| Phoc | [!838 已转正式，rebase 后 CI 通过](phoc/phoc-838/reports/issue438-reply-and-mr838-ready-20270102.md)，未合入。[#438 四档对照](phoc/rotation/reports/phoc-438-budget-ab-20270102.md)选 150 ms，本地版过渡测试 5/5；!829 手势层按六条意见重写并编译，[12 项手势专项测试全过](phoc/edge-swipe/reports/phoc-829-gesture-tests-20270103.md)，尚未推送。 | !829 可按 0001+0002 系列推送并补 MR 描述；!838 核对 OSK 归因更正稿，补[双输出与真实 DP 撤插](phoc/phoc-838/reports/t136-mr838-multioutput-20261227.md)。待 !838 落地后再单提动画。 |
+| Stevia | [S3 插桩](stevia/reports/stevia-s3-trace-20270102.md)[同版源包实跑](stevia/reports/stevia-s3-run-20270102.md)两窗均超时 3 秒，唯一等待项都是已销毁的 G2；[配对实验](stevia/reports/stevia-s3-pair-20270103.md)两窗由超时变为 `one-commit-paid`；[客户端 ack 后状态提交候选](stevia/reports/stevia-s3-clientfix-20270103.md)在完整 10 轮 S1 矩阵中 7/7 候选轮超时 0（原 3 条全消）、4/4 输入恢复、3/3 G2 窗 `one-commit-paid`。仅宿主离线候选，未上机。 | Phoc 销毁退账加固另立项（需按层跟踪）；再验[实体撤屏重插和输入恢复](stevia/reports/stevia-replug-20270101.md)。[!350](stevia/stevia-350/reports/stevia-350-release-pipeline-20261231.md)另核在役件、真实双拇指输入及[长按空档](stevia/reports/stevia-350-long-press-spacer-20261227.md)。 |
+| PMS | [0.59.0-1 现装包](pms/reports/pms-panel-prod-readonly-20270102.md)未启用 gcc-panels；[源包备料](pms/reports/pms-059-gcc-panels-prep-20270102.md)[arm64 sid 构建](pms/reports/pms-059-gcc-panels-build-20270103.md)1114/1114 PASS：六个 Cc 面板类在，注册函数由 8 B 空函数变为真实循环，语言页仍禁用；未上机、未安装。 | 真机窗口先核 NEEDED 动态库，再验 Wi-Fi 落页、蓝牙/声音页与恢复原包（应用页不属 0.59.0 源包）。[!418](pms/pms-418/reports/pms-418-option-b-20261231.md)另等评审。 |
 | Shell / GTK / Wayland | [!2018 夹具](shell/phosh-2018/reports/phosh-2018-fixture-f5-f6-device-20261227.md)不能代替实体操作。[GTK !10837](gtk/gtk-10837/reports/fork-ci-tuning-pipeline-1174630-20261228.md)目标任务通过，整条流水线仍因 macOS 取源 406 失败。 | 复测实体旋转与按钮点击；核 CI 取源和附件清理权限。按[跟踪清单](../upstream/versions/upstream-watch.tsv)等 GTK !10010 角色接口、Wayland !561 与 gtk4-layer-shell #134 反馈；确认发行包覆盖后再撤四项临时回移（gmobile ≥ 0.7.6、Phosh ≥ 0.60）。 |
 
 ## 目录（按上游组件分子目录，2026-12-25 拆分；2026-12-26 组件内按 MR/任务收拢）

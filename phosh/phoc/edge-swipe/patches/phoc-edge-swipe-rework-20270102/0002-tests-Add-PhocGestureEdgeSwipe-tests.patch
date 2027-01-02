@@ -1,0 +1,689 @@
+From 9163f2e21b08a95c1128383177c477825d861a52 Mon Sep 17 00:00:00 2001
+From: Qianhui Xu <xiaqinghuan@mail.ustc.edu.cn>
+Date: Sun, 3 Jan 2027 00:20:41 +0800
+Subject: [PATCH] tests: Add PhocGestureEdgeSwipe tests
+
+Cover the edge swipe gesture properties, acceptance on all four edges
+with per-edge thresholds and normalized progress, rejection outside the
+edge band, away from or along the edge, before reaching the threshold
+and on end, cancellation by cancel and a second touch, sequence
+filtering and custom property thresholds.
+
+The test only needs a server with an output. It uses the configured
+backend when the X11 backend is built and falls back to headless
+otherwise.
+
+Assisted-by: pi coding agent (LLM)
+Signed-off-by: Qianhui Xu <xiaqinghuan@mail.ustc.edu.cn>
+---
+ tests/meson.build               |   1 +
+ tests/test-gesture-edge-swipe.c | 645 ++++++++++++++++++++++++++++++++
+ 2 files changed, 646 insertions(+)
+ create mode 100644 tests/test-gesture-edge-swipe.c
+
+diff --git a/tests/meson.build b/tests/meson.build
+index 639ebcb..01ac5b8 100644
+--- a/tests/meson.build
++++ b/tests/meson.build
+@@ -36,6 +36,7 @@ test_link_args = ['-fPIC']
+ tests = [
+   'client',
+   'color-rect',
++  'gesture-edge-swipe',
+   'input-method-relay',
+   'keybindings',
+   'layer-shell',
+diff --git a/tests/test-gesture-edge-swipe.c b/tests/test-gesture-edge-swipe.c
+new file mode 100644
+index 0000000..33f227b
+--- /dev/null
++++ b/tests/test-gesture-edge-swipe.c
+@@ -0,0 +1,645 @@
++/*
++ * Copyright (C) 2026 The Phosh Developers
++ *
++ * SPDX-License-Identifier: GPL-3.0-or-later
++ */
++
++#include "gesture-edge-swipe.h"
++#include "input-device.h"
++#include "output.h"
++#include "server.h"
++#include "touch.h"
++
++#include <wlr/types/wlr_output_layout.h>
++#include <wlr/types/wlr_touch.h>
++
++#include <math.h>
++
++typedef struct {
++  PhocServer           *server;
++  PhocGestureEdgeSwipe *gesture;
++  struct wlr_touch     *touch;
++  PhocInputDevice      *input_device;
++  struct wlr_box        box;
++
++  struct {
++    guint    begin_count;
++    PhocGestureEdgeSwipeEdge begin_edge;
++    guint    update_count;
++    PhocGestureEdgeSwipeEdge update_edge;
++    double   update_progress;
++    guint    end_count;
++    PhocGestureEdgeSwipeEdge end_edge;
++    gboolean end_cancelled;
++    guint    state_change_count;
++    PhocEventSequenceState last_state;
++  } log;
++} EdgeSwipeFixture;
++
++static void
++on_edge_swipe_begin (PhocGestureEdgeSwipe    *self,
++                     PhocGestureEdgeSwipeEdge edge,
++                     gpointer                 data)
++{
++  EdgeSwipeFixture *fixture = data;
++
++  fixture->log.begin_count++;
++  fixture->log.begin_edge = edge;
++}
++
++static void
++on_edge_swipe_update (PhocGestureEdgeSwipe    *self,
++                      PhocGestureEdgeSwipeEdge edge,
++                      double                   progress,
++                      gpointer                 data)
++{
++  EdgeSwipeFixture *fixture = data;
++
++  fixture->log.update_count++;
++  fixture->log.update_edge = edge;
++  fixture->log.update_progress = progress;
++}
++
++static void
++on_edge_swipe_end (PhocGestureEdgeSwipe    *self,
++                   PhocGestureEdgeSwipeEdge edge,
++                   gboolean                 cancelled,
++                   gpointer                 data)
++{
++  EdgeSwipeFixture *fixture = data;
++
++  fixture->log.end_count++;
++  fixture->log.end_edge = edge;
++  fixture->log.end_cancelled = cancelled;
++}
++
++static void
++on_sequence_state_changed (PhocGesture           *gesture,
++                           PhocEventSequence     *sequence,
++                           PhocEventSequenceState state,
++                           gpointer               data)
++{
++  EdgeSwipeFixture *fixture = data;
++
++  fixture->log.state_change_count++;
++  fixture->log.last_state = state;
++}
++
++static void
++clear_log (EdgeSwipeFixture *fixture)
++{
++  memset (&fixture->log, 0, sizeof (fixture->log));
++}
++
++static void
++edge_swipe_fixture_setup (EdgeSwipeFixture *fixture, gconstpointer data)
++{
++  g_autofree char *config_str = NULL;
++  PhocConfig *config;
++  PhocDesktop *desktop;
++  struct wl_display *display;
++  PhocOutput *output;
++
++  config_str = g_strdup_printf (
++    "[core]\n"
++    "xwayland=false\n"
++    "\n"
++    "[output:*%%*%%*]\n"
++    "mode=1024x768\n"
++    "scale=1.0\n"
++    "rotate=normal\n");
++
++  config = phoc_config_new_from_data (config_str);
++  g_assert_nonnull (config);
++
++#if !WLR_HAS_X11_BACKEND
++  /* The test only needs an output; use headless if X11 backend isn't built */
++  g_setenv ("WLR_BACKENDS", "headless", TRUE);
++#endif
++
++  fixture->server = phoc_server_get_default ();
++  g_assert_true (PHOC_IS_SERVER (fixture->server));
++  g_assert_true (phoc_server_setup (fixture->server, config, NULL, NULL,
++                                    PHOC_SERVER_FLAG_NONE));
++  desktop = phoc_server_get_desktop (fixture->server);
++  display = phoc_server_get_wl_display (fixture->server);
++
++  /* The output can be added asynchronously depending on the backend */
++  for (guint i = 0; i < 100 && wl_list_empty (&desktop->outputs); i++)
++    wl_event_loop_dispatch (wl_display_get_event_loop (display), 10);
++  g_assert_false (wl_list_empty (&desktop->outputs));
++
++  output = wl_container_of (desktop->outputs.next, output, link);
++  wlr_output_layout_get_box (desktop->layout, output->wlr_output, &fixture->box);
++  g_assert_cmpint (fixture->box.width, ==, 1024);
++  g_assert_cmpint (fixture->box.height, ==, 768);
++
++  fixture->touch = g_new0 (struct wlr_touch, 1);
++  fixture->touch->base.type = WLR_INPUT_DEVICE_TOUCH;
++  wl_signal_init (&fixture->touch->base.events.destroy);
++  fixture->input_device = PHOC_INPUT_DEVICE (phoc_touch_new (&fixture->touch->base, NULL));
++
++  fixture->gesture = phoc_gesture_edge_swipe_new ();
++  g_signal_connect (fixture->gesture, "edge-swipe-begin",
++                    G_CALLBACK (on_edge_swipe_begin), fixture);
++  g_signal_connect (fixture->gesture, "edge-swipe-update",
++                    G_CALLBACK (on_edge_swipe_update), fixture);
++  g_signal_connect (fixture->gesture, "edge-swipe-end",
++                    G_CALLBACK (on_edge_swipe_end), fixture);
++  g_signal_connect (fixture->gesture, "sequence-state-changed",
++                    G_CALLBACK (on_sequence_state_changed), fixture);
++}
++
++static void
++edge_swipe_fixture_teardown (EdgeSwipeFixture *fixture, gconstpointer data)
++{
++  g_clear_object (&fixture->gesture);
++  wl_signal_emit_mutable (&fixture->touch->base.events.destroy, NULL);
++  g_clear_object (&fixture->input_device);
++  g_clear_pointer (&fixture->touch, g_free);
++  g_clear_object (&fixture->server);
++}
++
++static gboolean
++send_touch (EdgeSwipeFixture *fixture,
++            PhocEventType     type,
++            int32_t           touch_id,
++            double            lx,
++            double            ly)
++{
++  PhocEvent event = { 0 };
++  static guint32 time_msec = 1;
++
++  event.type = type;
++  event.touch_down.touch = fixture->touch;
++  event.touch_down.time_msec = time_msec++;
++  event.touch_down.touch_id = touch_id;
++
++  return phoc_gesture_handle_event (PHOC_GESTURE (fixture->gesture),
++                                    &event, lx, ly);
++}
++
++static double
++edge_extent (EdgeSwipeFixture *fixture, PhocGestureEdgeSwipeEdge edge)
++{
++  if (edge == PHOC_EDGE_SWIPE_EDGE_LEFT || edge == PHOC_EDGE_SWIPE_EDGE_RIGHT)
++    return fixture->box.width;
++
++  return fixture->box.height;
++}
++
++static double
++edge_threshold (EdgeSwipeFixture *fixture, PhocGestureEdgeSwipeEdge edge)
++{
++  return MAX (32.0, edge_extent (fixture, edge) * 0.25);
++}
++
++static void
++edge_start (EdgeSwipeFixture        *fixture,
++            PhocGestureEdgeSwipeEdge edge,
++            double                  *lx,
++            double                  *ly)
++{
++  *lx = fixture->box.x + fixture->box.width / 2.0;
++  *ly = fixture->box.y + fixture->box.height / 2.0;
++
++  switch (edge) {
++  case PHOC_EDGE_SWIPE_EDGE_LEFT:
++    *lx = fixture->box.x + 4;
++    break;
++  case PHOC_EDGE_SWIPE_EDGE_RIGHT:
++    *lx = fixture->box.x + fixture->box.width - 4;
++    break;
++  case PHOC_EDGE_SWIPE_EDGE_TOP:
++    *ly = fixture->box.y + 4;
++    break;
++  case PHOC_EDGE_SWIPE_EDGE_BOTTOM:
++    *ly = fixture->box.y + fixture->box.height - 4;
++    break;
++  default:
++    g_assert_not_reached ();
++  }
++}
++
++static void
++edge_move_inward (EdgeSwipeFixture        *fixture,
++                  PhocGestureEdgeSwipeEdge edge,
++                  double                   start_lx,
++                  double                   start_ly,
++                  double                   inward,
++                  double                   tangential,
++                  double                  *lx,
++                  double                  *ly)
++{
++  *lx = start_lx;
++  *ly = start_ly;
++
++  switch (edge) {
++  case PHOC_EDGE_SWIPE_EDGE_LEFT:
++    *lx += inward;
++    *ly += tangential;
++    break;
++  case PHOC_EDGE_SWIPE_EDGE_RIGHT:
++    *lx -= inward;
++    *ly += tangential;
++    break;
++  case PHOC_EDGE_SWIPE_EDGE_TOP:
++    *ly += inward;
++    *lx += tangential;
++    break;
++  case PHOC_EDGE_SWIPE_EDGE_BOTTOM:
++    *ly -= inward;
++    *lx += tangential;
++    break;
++  default:
++    g_assert_not_reached ();
++  }
++}
++
++static void
++test_edge_swipe_properties (EdgeSwipeFixture *fixture, gconstpointer data)
++{
++  guint edge_width = 0;
++  double min_threshold = 0.0;
++  double threshold_fraction = 0.0;
++
++  g_object_get (fixture->gesture,
++                "edge-width", &edge_width,
++                "min-threshold", &min_threshold,
++                "threshold-fraction", &threshold_fraction,
++                NULL);
++  g_assert_cmpuint (edge_width, ==, 16);
++  g_assert_cmpfloat_with_epsilon (min_threshold, 32.0, 0.001);
++  g_assert_cmpfloat_with_epsilon (threshold_fraction, 0.25, 0.001);
++
++  g_object_set (fixture->gesture,
++                "edge-width", 24,
++                "min-threshold", 48.0,
++                "threshold-fraction", 0.5,
++                NULL);
++  g_object_get (fixture->gesture,
++                "edge-width", &edge_width,
++                "min-threshold", &min_threshold,
++                "threshold-fraction", &threshold_fraction,
++                NULL);
++  g_assert_cmpuint (edge_width, ==, 24);
++  g_assert_cmpfloat_with_epsilon (min_threshold, 48.0, 0.001);
++  g_assert_cmpfloat_with_epsilon (threshold_fraction, 0.5, 0.001);
++}
++
++static void
++test_edge_swipe_accept_left (EdgeSwipeFixture *fixture, gconstpointer data)
++{
++  const int32_t id = 1;
++  const PhocEventSequence *seq = GINT_TO_POINTER (id);
++  double lx, ly, start_lx, start_ly;
++  double threshold;
++
++  threshold = edge_threshold (fixture, PHOC_EDGE_SWIPE_EDGE_LEFT);
++  g_assert_cmpfloat_with_epsilon (threshold, 256.0, 0.001);
++  edge_start (fixture, PHOC_EDGE_SWIPE_EDGE_LEFT, &start_lx, &start_ly);
++
++  /* A touch in the edge band becomes active but is not accepted yet */
++  g_assert_false (send_touch (fixture, PHOC_EVENT_TOUCH_BEGIN, id, start_lx, start_ly));
++  g_assert_true (phoc_gesture_is_active (PHOC_GESTURE (fixture->gesture)));
++  g_assert_cmpuint (fixture->log.begin_count, ==, 0);
++
++  edge_move_inward (fixture, PHOC_EDGE_SWIPE_EDGE_LEFT, start_lx, start_ly,
++                    threshold - 1, 0, &lx, &ly);
++  g_assert_false (send_touch (fixture, PHOC_EVENT_TOUCH_UPDATE, id, lx, ly));
++  g_assert_cmpuint (fixture->log.begin_count, ==, 0);
++
++  /* Reaching the threshold claims the sequence and emits begin */
++  edge_move_inward (fixture, PHOC_EDGE_SWIPE_EDGE_LEFT, start_lx, start_ly,
++                    threshold, 0, &lx, &ly);
++  g_assert_true (send_touch (fixture, PHOC_EVENT_TOUCH_UPDATE, id, lx, ly));
++  g_assert_cmpuint (fixture->log.begin_count, ==, 1);
++  g_assert_cmpint (fixture->log.begin_edge, ==, PHOC_EDGE_SWIPE_EDGE_LEFT);
++  g_assert_cmpint (phoc_gesture_get_sequence_state (PHOC_GESTURE (fixture->gesture),
++                                                    (PhocEventSequence *)seq),
++                   ==, PHOC_EVENT_SEQUENCE_CLAIMED);
++  g_assert_cmpint (fixture->log.last_state, ==, PHOC_EVENT_SEQUENCE_CLAIMED);
++
++  /* Further motion reports normalized progress */
++  edge_move_inward (fixture, PHOC_EDGE_SWIPE_EDGE_LEFT, start_lx, start_ly,
++                    fixture->box.width / 2.0, 0, &lx, &ly);
++  g_assert_true (send_touch (fixture, PHOC_EVENT_TOUCH_UPDATE, id, lx, ly));
++  g_assert_cmpuint (fixture->log.update_count, ==, 1);
++  g_assert_cmpint (fixture->log.update_edge, ==, PHOC_EDGE_SWIPE_EDGE_LEFT);
++  g_assert_cmpfloat_with_epsilon (fixture->log.update_progress, 0.5, 0.001);
++
++  /* Progress is clamped to the output extent */
++  edge_move_inward (fixture, PHOC_EDGE_SWIPE_EDGE_LEFT, start_lx, start_ly,
++                    fixture->box.width * 2.0, 0, &lx, &ly);
++  g_assert_true (send_touch (fixture, PHOC_EVENT_TOUCH_UPDATE, id, lx, ly));
++  g_assert_cmpuint (fixture->log.update_count, ==, 2);
++  g_assert_cmpfloat_with_epsilon (fixture->log.update_progress, 1.0, 0.001);
++
++  g_assert_true (send_touch (fixture, PHOC_EVENT_TOUCH_END, id, lx, ly));
++  g_assert_cmpuint (fixture->log.end_count, ==, 1);
++  g_assert_cmpint (fixture->log.end_edge, ==, PHOC_EDGE_SWIPE_EDGE_LEFT);
++  g_assert_false (fixture->log.end_cancelled);
++  g_assert_false (phoc_gesture_is_active (PHOC_GESTURE (fixture->gesture)));
++}
++
++static void
++test_edge_swipe_accept_all_edges (EdgeSwipeFixture *fixture, gconstpointer data)
++{
++  static const PhocGestureEdgeSwipeEdge edges[] = {
++    PHOC_EDGE_SWIPE_EDGE_LEFT,
++    PHOC_EDGE_SWIPE_EDGE_RIGHT,
++    PHOC_EDGE_SWIPE_EDGE_TOP,
++    PHOC_EDGE_SWIPE_EDGE_BOTTOM,
++  };
++
++  for (guint i = 0; i < G_N_ELEMENTS (edges); i++) {
++    PhocGestureEdgeSwipeEdge edge = edges[i];
++    double lx, ly, start_lx, start_ly;
++    double threshold = edge_threshold (fixture, edge);
++
++    clear_log (fixture);
++    edge_start (fixture, edge, &start_lx, &start_ly);
++    g_assert_false (send_touch (fixture, PHOC_EVENT_TOUCH_BEGIN, 3,
++                                start_lx, start_ly));
++
++    edge_move_inward (fixture, edge, start_lx, start_ly,
++                      threshold, 0, &lx, &ly);
++    g_assert_true (send_touch (fixture, PHOC_EVENT_TOUCH_UPDATE, 3, lx, ly));
++    g_assert_cmpuint (fixture->log.begin_count, ==, 1);
++    g_assert_cmpint (fixture->log.begin_edge, ==, edge);
++
++    g_assert_true (send_touch (fixture, PHOC_EVENT_TOUCH_END, 3, lx, ly));
++    g_assert_cmpuint (fixture->log.end_count, ==, 1);
++    g_assert_cmpint (fixture->log.end_edge, ==, edge);
++    g_assert_false (fixture->log.end_cancelled);
++  }
++}
++
++static void
++test_edge_swipe_reject_outside_band (EdgeSwipeFixture *fixture, gconstpointer data)
++{
++  double lx = fixture->box.x + fixture->box.width / 2.0;
++  double ly = fixture->box.y + fixture->box.height / 2.0;
++
++  g_assert_false (send_touch (fixture, PHOC_EVENT_TOUCH_BEGIN, 1, lx, ly));
++  g_assert_false (phoc_gesture_is_active (PHOC_GESTURE (fixture->gesture)));
++  g_assert_cmpuint (fixture->log.begin_count, ==, 0);
++
++  g_assert_false (send_touch (fixture, PHOC_EVENT_TOUCH_UPDATE, 1,
++                              lx - 256, ly));
++  g_assert_false (send_touch (fixture, PHOC_EVENT_TOUCH_END, 1, lx - 256, ly));
++  g_assert_cmpuint (fixture->log.begin_count, ==, 0);
++  g_assert_cmpuint (fixture->log.end_count, ==, 0);
++}
++
++static void
++test_edge_swipe_reject_away_from_edge (EdgeSwipeFixture *fixture, gconstpointer data)
++{
++  double lx, ly, start_lx, start_ly;
++  double threshold = edge_threshold (fixture, PHOC_EDGE_SWIPE_EDGE_LEFT);
++
++  edge_start (fixture, PHOC_EDGE_SWIPE_EDGE_LEFT, &start_lx, &start_ly);
++  g_assert_false (send_touch (fixture, PHOC_EVENT_TOUCH_BEGIN, 1,
++                              start_lx, start_ly));
++
++  edge_move_inward (fixture, PHOC_EDGE_SWIPE_EDGE_LEFT, start_lx, start_ly,
++                    -threshold, 0, &lx, &ly);
++  g_assert_false (send_touch (fixture, PHOC_EVENT_TOUCH_UPDATE, 1, lx, ly));
++  g_assert_cmpuint (fixture->log.begin_count, ==, 0);
++  g_assert_cmpint (fixture->log.last_state, ==, PHOC_EVENT_SEQUENCE_DENIED);
++  g_assert_false (phoc_gesture_is_active (PHOC_GESTURE (fixture->gesture)));
++
++  g_assert_false (send_touch (fixture, PHOC_EVENT_TOUCH_END, 1, lx, ly));
++  g_assert_cmpuint (fixture->log.begin_count, ==, 0);
++  g_assert_cmpuint (fixture->log.end_count, ==, 0);
++}
++
++static void
++test_edge_swipe_reject_along_edge (EdgeSwipeFixture *fixture, gconstpointer data)
++{
++  double lx, ly, start_lx, start_ly;
++  double threshold = edge_threshold (fixture, PHOC_EDGE_SWIPE_EDGE_LEFT);
++
++  edge_start (fixture, PHOC_EDGE_SWIPE_EDGE_LEFT, &start_lx, &start_ly);
++  g_assert_false (send_touch (fixture, PHOC_EVENT_TOUCH_BEGIN, 1,
++                              start_lx, start_ly));
++
++  edge_move_inward (fixture, PHOC_EDGE_SWIPE_EDGE_LEFT, start_lx, start_ly,
++                    0, threshold, &lx, &ly);
++  g_assert_false (send_touch (fixture, PHOC_EVENT_TOUCH_UPDATE, 1, lx, ly));
++  g_assert_cmpuint (fixture->log.begin_count, ==, 0);
++  g_assert_cmpint (fixture->log.last_state, ==, PHOC_EVENT_SEQUENCE_DENIED);
++  g_assert_false (phoc_gesture_is_active (PHOC_GESTURE (fixture->gesture)));
++}
++
++static void
++test_edge_swipe_diagonal_requires_inward (EdgeSwipeFixture *fixture, gconstpointer data)
++{
++  double lx, ly, start_lx, start_ly;
++  double threshold = edge_threshold (fixture, PHOC_EDGE_SWIPE_EDGE_LEFT);
++
++  edge_start (fixture, PHOC_EDGE_SWIPE_EDGE_LEFT, &start_lx, &start_ly);
++  g_assert_false (send_touch (fixture, PHOC_EVENT_TOUCH_BEGIN, 1,
++                              start_lx, start_ly));
++
++  /* Inward travel reaches the threshold but the swipe is mostly along the edge */
++  edge_move_inward (fixture, PHOC_EDGE_SWIPE_EDGE_LEFT, start_lx, start_ly,
++                    threshold, threshold + 32, &lx, &ly);
++  g_assert_false (send_touch (fixture, PHOC_EVENT_TOUCH_UPDATE, 1, lx, ly));
++  g_assert_cmpuint (fixture->log.begin_count, ==, 0);
++
++  /* Once the motion is mostly inward the gesture is accepted */
++  edge_move_inward (fixture, PHOC_EDGE_SWIPE_EDGE_LEFT, start_lx, start_ly,
++                    threshold, threshold - 32, &lx, &ly);
++  g_assert_true (send_touch (fixture, PHOC_EVENT_TOUCH_UPDATE, 1, lx, ly));
++  g_assert_cmpuint (fixture->log.begin_count, ==, 1);
++  g_assert_cmpint (fixture->log.begin_edge, ==, PHOC_EDGE_SWIPE_EDGE_LEFT);
++}
++
++static void
++test_edge_swipe_reject_end_before_threshold (EdgeSwipeFixture *fixture, gconstpointer data)
++{
++  double lx, ly, start_lx, start_ly;
++  double threshold = edge_threshold (fixture, PHOC_EDGE_SWIPE_EDGE_LEFT);
++
++  edge_start (fixture, PHOC_EDGE_SWIPE_EDGE_LEFT, &start_lx, &start_ly);
++  g_assert_false (send_touch (fixture, PHOC_EVENT_TOUCH_BEGIN, 1,
++                              start_lx, start_ly));
++
++  edge_move_inward (fixture, PHOC_EDGE_SWIPE_EDGE_LEFT, start_lx, start_ly,
++                    threshold - 1, 0, &lx, &ly);
++  g_assert_false (send_touch (fixture, PHOC_EVENT_TOUCH_UPDATE, 1, lx, ly));
++  g_assert_false (send_touch (fixture, PHOC_EVENT_TOUCH_END, 1, lx, ly));
++  g_assert_cmpuint (fixture->log.begin_count, ==, 0);
++  g_assert_cmpuint (fixture->log.update_count, ==, 0);
++  g_assert_cmpuint (fixture->log.end_count, ==, 0);
++  g_assert_cmpint (fixture->log.last_state, ==, PHOC_EVENT_SEQUENCE_DENIED);
++  g_assert_false (phoc_gesture_is_active (PHOC_GESTURE (fixture->gesture)));
++}
++
++static void
++test_edge_swipe_cancel_after_accept (EdgeSwipeFixture *fixture, gconstpointer data)
++{
++  double lx, ly, start_lx, start_ly;
++  double threshold = edge_threshold (fixture, PHOC_EDGE_SWIPE_EDGE_LEFT);
++
++  edge_start (fixture, PHOC_EDGE_SWIPE_EDGE_LEFT, &start_lx, &start_ly);
++  send_touch (fixture, PHOC_EVENT_TOUCH_BEGIN, 1, start_lx, start_ly);
++  edge_move_inward (fixture, PHOC_EDGE_SWIPE_EDGE_LEFT, start_lx, start_ly,
++                    threshold, 0, &lx, &ly);
++  g_assert_true (send_touch (fixture, PHOC_EVENT_TOUCH_UPDATE, 1, lx, ly));
++  g_assert_cmpuint (fixture->log.begin_count, ==, 1);
++
++  g_assert_true (send_touch (fixture, PHOC_EVENT_TOUCH_CANCEL, 1, lx, ly));
++  g_assert_cmpuint (fixture->log.end_count, ==, 1);
++  g_assert_cmpint (fixture->log.end_edge, ==, PHOC_EDGE_SWIPE_EDGE_LEFT);
++  g_assert_true (fixture->log.end_cancelled);
++  g_assert_false (phoc_gesture_is_active (PHOC_GESTURE (fixture->gesture)));
++}
++
++static void
++test_edge_swipe_second_touch_cancels (EdgeSwipeFixture *fixture, gconstpointer data)
++{
++  double lx, ly, start_lx, start_ly;
++  double threshold = edge_threshold (fixture, PHOC_EDGE_SWIPE_EDGE_LEFT);
++
++  edge_start (fixture, PHOC_EDGE_SWIPE_EDGE_LEFT, &start_lx, &start_ly);
++  send_touch (fixture, PHOC_EVENT_TOUCH_BEGIN, 1, start_lx, start_ly);
++  edge_move_inward (fixture, PHOC_EDGE_SWIPE_EDGE_LEFT, start_lx, start_ly,
++                    threshold, 0, &lx, &ly);
++  g_assert_true (send_touch (fixture, PHOC_EVENT_TOUCH_UPDATE, 1, lx, ly));
++  g_assert_cmpuint (fixture->log.begin_count, ==, 1);
++
++  /* A second finger cancels the accepted gesture */
++  g_assert_false (send_touch (fixture, PHOC_EVENT_TOUCH_BEGIN, 2,
++                              fixture->box.x + fixture->box.width / 2.0,
++                              fixture->box.y + fixture->box.height / 2.0));
++  g_assert_cmpuint (fixture->log.end_count, ==, 1);
++  g_assert_true (fixture->log.end_cancelled);
++  g_assert_false (phoc_gesture_is_active (PHOC_GESTURE (fixture->gesture)));
++
++  /* The original sequence is no longer tracked */
++  edge_move_inward (fixture, PHOC_EDGE_SWIPE_EDGE_LEFT, start_lx, start_ly,
++                    threshold * 2, 0, &lx, &ly);
++  g_assert_false (send_touch (fixture, PHOC_EVENT_TOUCH_UPDATE, 1, lx, ly));
++  g_assert_false (send_touch (fixture, PHOC_EVENT_TOUCH_END, 1, lx, ly));
++  g_assert_cmpuint (fixture->log.update_count, ==, 0);
++  g_assert_cmpuint (fixture->log.end_count, ==, 1);
++}
++
++static void
++test_edge_swipe_ignores_other_sequences (EdgeSwipeFixture *fixture, gconstpointer data)
++{
++  double lx, ly, start_lx, start_ly;
++  double threshold = edge_threshold (fixture, PHOC_EDGE_SWIPE_EDGE_LEFT);
++
++  edge_start (fixture, PHOC_EDGE_SWIPE_EDGE_LEFT, &start_lx, &start_ly);
++  g_assert_false (send_touch (fixture, PHOC_EVENT_TOUCH_BEGIN, 1,
++                              start_lx, start_ly));
++
++  /* Events from another touch sequence don't affect the tracked one */
++  g_assert_false (send_touch (fixture, PHOC_EVENT_TOUCH_UPDATE, 2,
++                              start_lx + threshold, start_ly));
++  g_assert_false (send_touch (fixture, PHOC_EVENT_TOUCH_END, 2,
++                              start_lx + threshold, start_ly));
++  g_assert_cmpuint (fixture->log.begin_count, ==, 0);
++  g_assert_true (phoc_gesture_is_active (PHOC_GESTURE (fixture->gesture)));
++
++  edge_move_inward (fixture, PHOC_EDGE_SWIPE_EDGE_LEFT, start_lx, start_ly,
++                    threshold, 0, &lx, &ly);
++  g_assert_true (send_touch (fixture, PHOC_EVENT_TOUCH_UPDATE, 1, lx, ly));
++  g_assert_cmpuint (fixture->log.begin_count, ==, 1);
++  g_assert_true (send_touch (fixture, PHOC_EVENT_TOUCH_END, 1, lx, ly));
++  g_assert_cmpuint (fixture->log.end_count, ==, 1);
++}
++
++static void
++test_edge_swipe_custom_properties (EdgeSwipeFixture *fixture, gconstpointer data)
++{
++  double lx, ly, start_lx, start_ly;
++  PhocGestureEdgeSwipeEdge edge = PHOC_EDGE_SWIPE_EDGE_LEFT;
++
++  /* A narrower edge band rejects a touch that would be in the default band */
++  g_object_set (fixture->gesture, "edge-width", 8, NULL);
++  g_assert_false (send_touch (fixture, PHOC_EVENT_TOUCH_BEGIN, 1,
++                              fixture->box.x + 9,
++                              fixture->box.y + fixture->box.height / 2.0));
++  g_assert_false (phoc_gesture_is_active (PHOC_GESTURE (fixture->gesture)));
++
++  /* The new edge width still accepts a touch on the boundary */
++  g_assert_false (send_touch (fixture, PHOC_EVENT_TOUCH_BEGIN, 1,
++                              fixture->box.x + 8,
++                              fixture->box.y + fixture->box.height / 2.0));
++  g_assert_true (phoc_gesture_is_active (PHOC_GESTURE (fixture->gesture)));
++  g_assert_false (send_touch (fixture, PHOC_EVENT_TOUCH_END, 1,
++                              fixture->box.x + 8,
++                              fixture->box.y + fixture->box.height / 2.0));
++
++  /* threshold = max(min-threshold, extent * threshold-fraction) */
++  g_object_set (fixture->gesture,
++                "min-threshold", 64.0,
++                "threshold-fraction", 0.01,
++                NULL);
++  clear_log (fixture);
++  edge_start (fixture, edge, &start_lx, &start_ly);
++  g_assert_false (send_touch (fixture, PHOC_EVENT_TOUCH_BEGIN, 1, start_lx, start_ly));
++  edge_move_inward (fixture, edge, start_lx, start_ly, 63, 0, &lx, &ly);
++  g_assert_false (send_touch (fixture, PHOC_EVENT_TOUCH_UPDATE, 1, lx, ly));
++  g_assert_cmpuint (fixture->log.begin_count, ==, 0);
++  edge_move_inward (fixture, edge, start_lx, start_ly, 64, 0, &lx, &ly);
++  g_assert_true (send_touch (fixture, PHOC_EVENT_TOUCH_UPDATE, 1, lx, ly));
++  g_assert_cmpuint (fixture->log.begin_count, ==, 1);
++  g_assert_true (send_touch (fixture, PHOC_EVENT_TOUCH_END, 1, lx, ly));
++
++  g_object_set (fixture->gesture,
++                "min-threshold", 10.0,
++                "threshold-fraction", 0.5,
++                NULL);
++  clear_log (fixture);
++  edge_start (fixture, edge, &start_lx, &start_ly);
++  g_assert_false (send_touch (fixture, PHOC_EVENT_TOUCH_BEGIN, 1, start_lx, start_ly));
++  edge_move_inward (fixture, edge, start_lx, start_ly, 511, 0, &lx, &ly);
++  g_assert_false (send_touch (fixture, PHOC_EVENT_TOUCH_UPDATE, 1, lx, ly));
++  g_assert_cmpuint (fixture->log.begin_count, ==, 0);
++  edge_move_inward (fixture, edge, start_lx, start_ly, 512, 0, &lx, &ly);
++  g_assert_true (send_touch (fixture, PHOC_EVENT_TOUCH_UPDATE, 1, lx, ly));
++  g_assert_cmpuint (fixture->log.begin_count, ==, 1);
++  g_assert_true (send_touch (fixture, PHOC_EVENT_TOUCH_END, 1, lx, ly));
++}
++
++#define EDGE_SWIPE_TEST_ADD(path, func) \
++  g_test_add (path, EdgeSwipeFixture, NULL, \
++              edge_swipe_fixture_setup, func, edge_swipe_fixture_teardown)
++
++int
++main (int argc, char *argv[])
++{
++  g_test_init (&argc, &argv, NULL);
++
++  EDGE_SWIPE_TEST_ADD ("/phoc/gesture-edge-swipe/properties",
++                       test_edge_swipe_properties);
++  EDGE_SWIPE_TEST_ADD ("/phoc/gesture-edge-swipe/accept-left",
++                       test_edge_swipe_accept_left);
++  EDGE_SWIPE_TEST_ADD ("/phoc/gesture-edge-swipe/accept-all-edges",
++                       test_edge_swipe_accept_all_edges);
++  EDGE_SWIPE_TEST_ADD ("/phoc/gesture-edge-swipe/reject-outside-band",
++                       test_edge_swipe_reject_outside_band);
++  EDGE_SWIPE_TEST_ADD ("/phoc/gesture-edge-swipe/reject-away-from-edge",
++                       test_edge_swipe_reject_away_from_edge);
++  EDGE_SWIPE_TEST_ADD ("/phoc/gesture-edge-swipe/reject-along-edge",
++                       test_edge_swipe_reject_along_edge);
++  EDGE_SWIPE_TEST_ADD ("/phoc/gesture-edge-swipe/diagonal-requires-inward",
++                       test_edge_swipe_diagonal_requires_inward);
++  EDGE_SWIPE_TEST_ADD ("/phoc/gesture-edge-swipe/reject-end-before-threshold",
++                       test_edge_swipe_reject_end_before_threshold);
++  EDGE_SWIPE_TEST_ADD ("/phoc/gesture-edge-swipe/cancel-after-accept",
++                       test_edge_swipe_cancel_after_accept);
++  EDGE_SWIPE_TEST_ADD ("/phoc/gesture-edge-swipe/second-touch-cancels",
++                       test_edge_swipe_second_touch_cancels);
++  EDGE_SWIPE_TEST_ADD ("/phoc/gesture-edge-swipe/ignores-other-sequences",
++                       test_edge_swipe_ignores_other_sequences);
++  EDGE_SWIPE_TEST_ADD ("/phoc/gesture-edge-swipe/custom-properties",
++                       test_edge_swipe_custom_properties);
++
++  return g_test_run ();
++}
+-- 
+2.53.0
+

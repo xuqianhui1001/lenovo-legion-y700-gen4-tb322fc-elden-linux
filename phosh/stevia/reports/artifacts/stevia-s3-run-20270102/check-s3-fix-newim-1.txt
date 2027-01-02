@@ -1,0 +1,230 @@
+#5 im C2/G1 im=47
+#7 new C2/G1/L1 role=52 surface=48 O1
+#8 wire C2/G1/L1
+#9 commit C2/G1/L1 O1 m=0 p=0->0 cur=0
+#10 add T1 C2/G1/L1 0->1 timer=0
+#11 arm T1 - 1->1 timer=14
+#12 send C2/G1/L1 O1 m=0 p=0->14 cur=0
+#14 ack C2/G1/L1 raw=14
+#15 wire C2/G1/L1
+#16 commit C2/G1/L1 O1 m=0 p=14->14 cur=14
+#17 match C2/G1/L1 O1 m=0 p=14->14 cur=14
+#18 notify T1 C2/G1/L1 1->0 timer=14
+#19 cancel T1 - 0->0 timer=14
+#20 clear C2/G1/L1 O1 m=0 p=0->0 cur=14
+#21 wire C2/G1/L1
+#22 commit C2/G1/L1 O1 m=0 p=0->0 cur=14
+#23 wire C2/G1/L1
+#24 map C2/G1/L1 O1 m=1 p=0->0 cur=14
+#25 add T2 C2/G1/L1 0->1 timer=0
+#26 arm T2 - 1->1 timer=15
+#27 send C2/G1/L1 O1 m=1 p=0->19 cur=14
+#28 commit C2/G1/L1 O1 m=1 p=19->19 cur=14
+#30 ack C2/G1/L1 raw=19
+#31 wire C2/G1/L1
+#32 commit C2/G1/L1 O1 m=1 p=19->19 cur=19
+#33 match C2/G1/L1 O1 m=1 p=19->19 cur=19
+#34 notify T2 C2/G1/L1 1->0 timer=15
+#35 cancel T2 - 0->0 timer=15
+#36 clear C2/G1/L1 O1 m=1 p=0->0 cur=19
+#37 wire C2/G1/L1
+#38 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#39 wire C2/G1/L1
+#40 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#41 wire C2/G1/L1
+#42 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#43 wire C2/G1/L1
+#44 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#45 wire C2/G1/L1
+#46 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#47 wire C2/G1/L1
+#48 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#49 wire C2/G1/L1
+#50 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#51 wire C2/G1/L1
+#52 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#53 wire C2/G1/L1
+#54 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#55 wire C2/G1/L1
+#56 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#57 wire C2/G1/L1
+#58 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#59 wire C2/G1/L1
+#60 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#61 wire C2/G1/L1
+#62 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#63 wire C2/G1/L1
+#64 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#65 wire C2/G1/L1
+#66 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#67 wire C2/G1/L1
+#68 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#69 wire C2/G1/L1
+#70 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#71 wire C2/G1/L1
+#72 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#73 wire C2/G1/L1
+#74 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#75 wire C2/G1/L1
+#76 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#77 wire C2/G1/L1
+#78 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#79 wire C2/G1/L1
+#80 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#81 wire C2/G1/L1
+#82 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#83 wire C2/G1/L1
+#84 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#85 wire C2/G1/L1
+#86 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#87 wire C2/G1/L1
+#88 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#89 wire C2/G1/L1
+#90 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#91 wire C2/G1/L1
+#92 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#93 wire C2/G1/L1
+#94 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#95 wire C2/G1/L1
+#96 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#97 wire C2/G1/L1
+#98 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#99 wire C2/G1/L1
+#100 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#101 wire C2/G1/L1
+#102 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#103 wire C2/G1/L1
+#104 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#105 wire C2/G1/L1
+#106 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#107 wire C2/G1/L1
+#108 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#109 wire C2/G1/L1
+#110 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#111 wire C2/G1/L1
+#112 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#113 wire C2/G1/L1
+#114 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#115 wire C2/G1/L1
+#116 commit C2/G1/L1 O1 m=1 p=0->0 cur=19
+#117 detach C2/G1/L1 O0 m=1 p=0->0 cur=19
+#118 unmap C2/G1/L1 O0 m=0 p=0->0 cur=19
+#119 destroy C2/G1/L1 O0 m=0 p=0->0 cur=19
+#120 im-end C2/G1 im=47
+#122 im C2/G2 im=55
+#124 new C2/G2/L2 role=62 surface=59 O2
+#125 wire C2/G2/L2
+#126 commit C2/G2/L2 O2 m=0 p=0->0 cur=0
+#127 add T3 C2/G2/L2 0->1 timer=0
+#128 arm T3 - 1->1 timer=16
+#129 send C2/G2/L2 O2 m=0 p=0->29 cur=0
+#131 ack C2/G2/L2 raw=29
+#132 destroy C2/G2/L2 O2 m=0 p=29->29 cur=0
+#133 im-end C2/G2 im=55
+#135 im C2/G3 im=53
+#137 new C2/G3/L3 role=62 surface=59 O2
+#138 wire C2/G3/L3
+#139 commit C2/G3/L3 O2 m=0 p=0->0 cur=0
+#140 add T3 C2/G3/L3 1->2 timer=16
+#141 send C2/G3/L3 O2 m=0 p=0->39 cur=0
+#142 ack C2/G3/L3 raw=39
+#144 wire C2/G3/L3
+#145 commit C2/G3/L3 O2 m=0 p=39->39 cur=39
+#146 match C2/G3/L3 O2 m=0 p=39->39 cur=39
+#147 notify T3 C2/G3/L3 2->1 timer=16
+#148 clear C2/G3/L3 O2 m=0 p=0->0 cur=39
+#149 wire C2/G3/L3
+#150 map C2/G3/L3 O2 m=1 p=0->0 cur=39
+#151 add T3 C2/G3/L3 1->2 timer=16
+#152 send C2/G3/L3 O2 m=1 p=0->42 cur=39
+#153 commit C2/G3/L3 O2 m=1 p=42->42 cur=39
+#154 ack C2/G3/L3 raw=42
+#155 wire C2/G3/L3
+#156 commit C2/G3/L3 O2 m=1 p=42->42 cur=42
+#157 match C2/G3/L3 O2 m=1 p=42->42 cur=42
+#158 notify T3 C2/G3/L3 2->1 timer=16
+#159 clear C2/G3/L3 O2 m=1 p=0->0 cur=42
+#161 wire C2/G3/L3
+#162 commit C2/G3/L3 O2 m=1 p=0->0 cur=42
+#163 wire C2/G3/L3
+#164 commit C2/G3/L3 O2 m=1 p=0->0 cur=42
+#165 wire C2/G3/L3
+#166 commit C2/G3/L3 O2 m=1 p=0->0 cur=42
+#167 wire C2/G3/L3
+#168 commit C2/G3/L3 O2 m=1 p=0->0 cur=42
+#169 wire C2/G3/L3
+#170 commit C2/G3/L3 O2 m=1 p=0->0 cur=42
+#171 wire C2/G3/L3
+#172 commit C2/G3/L3 O2 m=1 p=0->0 cur=42
+#173 wire C2/G3/L3
+#174 commit C2/G3/L3 O2 m=1 p=0->0 cur=42
+#175 wire C2/G3/L3
+#176 commit C2/G3/L3 O2 m=1 p=0->0 cur=42
+#177 wire C2/G3/L3
+#178 commit C2/G3/L3 O2 m=1 p=0->0 cur=42
+#179 wire C2/G3/L3
+#180 commit C2/G3/L3 O2 m=1 p=0->0 cur=42
+#181 wire C2/G3/L3
+#182 commit C2/G3/L3 O2 m=1 p=0->0 cur=42
+#183 wire C2/G3/L3
+#184 commit C2/G3/L3 O2 m=1 p=0->0 cur=42
+#185 wire C2/G3/L3
+#186 commit C2/G3/L3 O2 m=1 p=0->0 cur=42
+#187 wire C2/G3/L3
+#188 commit C2/G3/L3 O2 m=1 p=0->0 cur=42
+#189 wire C2/G3/L3
+#190 commit C2/G3/L3 O2 m=1 p=0->0 cur=42
+#191 wire C2/G3/L3
+#192 commit C2/G3/L3 O2 m=1 p=0->0 cur=42
+#193 wire C2/G3/L3
+#194 commit C2/G3/L3 O2 m=1 p=0->0 cur=42
+#195 wire C2/G3/L3
+#196 commit C2/G3/L3 O2 m=1 p=0->0 cur=42
+#197 wire C2/G3/L3
+#198 commit C2/G3/L3 O2 m=1 p=0->0 cur=42
+#199 wire C2/G3/L3
+#200 commit C2/G3/L3 O2 m=1 p=0->0 cur=42
+#201 wire C2/G3/L3
+#202 commit C2/G3/L3 O2 m=1 p=0->0 cur=42
+#203 wire C2/G3/L3
+#204 commit C2/G3/L3 O2 m=1 p=0->0 cur=42
+#205 wire C2/G3/L3
+#206 commit C2/G3/L3 O2 m=1 p=0->0 cur=42
+#207 wire C2/G3/L3
+#208 commit C2/G3/L3 O2 m=1 p=0->0 cur=42
+#209 wire C2/G3/L3
+#210 commit C2/G3/L3 O2 m=1 p=0->0 cur=42
+#211 wire C2/G3/L3
+#212 commit C2/G3/L3 O2 m=1 p=0->0 cur=42
+#213 wire C2/G3/L3
+#214 commit C2/G3/L3 O2 m=1 p=0->0 cur=42
+#215 wire C2/G3/L3
+#216 commit C2/G3/L3 O2 m=1 p=0->0 cur=42
+#217 wire C2/G3/L3
+#218 commit C2/G3/L3 O2 m=1 p=0->0 cur=42
+#219 wire C2/G3/L3
+#220 commit C2/G3/L3 O2 m=1 p=0->0 cur=42
+#221 wire C2/G3/L3
+#222 commit C2/G3/L3 O2 m=1 p=0->0 cur=42
+#223 timeout T3 C2/G2/L2:29:dead 1->1 timer=16
+#224 abort T3 - 1->0 timer=0
+#225 add T4 C2/G3/L3 0->1 timer=0
+#226 arm T4 - 1->1 timer=17
+#227 send C2/G3/L3 O2 m=1 p=0->44 cur=42
+#228 ack C2/G3/L3 raw=44
+#229 wire C2/G3/L3
+#230 commit C2/G3/L3 O2 m=1 p=44->44 cur=44
+#231 match C2/G3/L3 O2 m=1 p=44->44 cur=44
+#232 notify T4 C2/G3/L3 1->0 timer=17
+#233 cancel T4 - 0->0 timer=17
+#234 clear C2/G3/L3 O2 m=1 p=0->0 cur=44
+#236 wire C2/G3/L3
+#237 commit C2/G3/L3 O2 m=1 p=0->0 cur=44
+#239 wire C2/G3/L3
+#240 commit C2/G3/L3 O2 m=1 p=0->0 cur=44
+#242 wire C2/G3/L3
+#243 commit C2/G3/L3 O2 m=1 p=0->0 cur=44
+#244 unmap C2/G3/L3 O2 m=0 p=0->0 cur=44
+#245 destroy C2/G3/L3 O2 m=0 p=0->0 cur=44
+T3 timeout=1 owner=G2 G2=dead arm_us=3000229
+C2/G2/L2 adds=1 notifies=0 final=aborted last=29 raw=29 wires_after_ack=0 mapped_at_send=0 ever_mapped=0 destroy_output=2 timeouts=1 window=ack-no-commit

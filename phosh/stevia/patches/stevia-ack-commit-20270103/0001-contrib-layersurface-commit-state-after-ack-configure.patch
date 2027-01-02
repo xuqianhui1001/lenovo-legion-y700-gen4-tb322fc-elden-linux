@@ -1,0 +1,28 @@
+From: Stevia S3 offline experiment <local@example.invalid>
+Subject: [PATCH] contrib/layersurface: commit state after ack_configure
+
+The compositor applies an ack_configure on a subsequent wl_surface.commit.
+When a configure echoes the geometry already committed, GTK may not draw
+and therefore never sends a commit, leaving Phoc's layout transaction
+pending until its 3000 ms timeout. Emit a state-only commit right after
+acking the configure so the ack is applied even without a new buffer.
+
+This is a local candidate verified only in the offline S1 fixture; it has
+not been sent upstream or tested on a device.
+
+diff --git a/src/contrib/layersurface.c b/src/contrib/layersurface.c
+--- a/src/contrib/layersurface.c
++++ b/src/contrib/layersurface.c
+@@ -87,6 +87,12 @@ layer_surface_configure (void                         *data,
+   gtk_window_resize (GTK_WINDOW (self), width, height);
+   zwlr_layer_surface_v1_ack_configure (surface, serial);
+ 
++  /* The compositor only applies the ack on a following wl_surface.commit.
++   * When the configured size is unchanged GTK may not draw, so commit the
++   * state explicitly to avoid leaving the layout transaction pending. */
++  if (priv->wl_surface)
++    wl_surface_commit (priv->wl_surface);
++
+   if (priv->configured_height != height) {
+     priv->configured_height = height;
+     changed = TRUE;

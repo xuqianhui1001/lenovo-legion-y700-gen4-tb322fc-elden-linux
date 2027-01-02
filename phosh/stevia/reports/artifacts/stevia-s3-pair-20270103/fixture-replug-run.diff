@@ -1,0 +1,20 @@
+--- old/replug-run.py
++++ new/replug-run.py
+@@ -124,7 +124,7 @@
+         ini = '[output:WL-1]\nscale=2\n[output:WL-2]\nscale=1.25\nx=640\n'
+     Path('phoc.ini').write_text(ini)
+     phoc = [*qemu, bindir / 'phoc', '--no-xwayland', '-v']
+-    inner_phoc = [*qemu, Path('/home/xuqianhui/y700-elden/device/out/stevia-s3-20270102/work/../build/src/phoc'), '--no-xwayland', '-v']
++    inner_phoc = [*qemu, Path('/home/xuqianhui/y700-elden/device/out/stevia-s3-20270102/build/src/phoc'), '--no-xwayland', '-v']
+     runtime = Path(os.environ['XDG_RUNTIME_DIR'])
+     os.environ.update(GSETTINGS_BACKEND='keyfile', GIO_USE_VFS='local', NO_AT_BRIDGE='1',
+                       WLR_RENDERER='pixman',
+@@ -556,6 +556,8 @@
+             env = dict(PATH='/usr/bin:/bin', LANG='C.UTF-8', HOME=private, XDG_RUNTIME_DIR=private,
+                        DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + private + '/no-system',
+                        SYSROOT=os.environ.get('SYSROOT', '/opt/elden/arm64-sid'), STEVIA_PRIVATE_BUS='1')
++            if 'STEVIA_S3_ACK_SERIAL' in os.environ:
++                env['STEVIA_S3_ACK_SERIAL'] = os.environ['STEVIA_S3_ACK_SERIAL']
+             return sp.call(['dbus-run-session', '--', sys.executable, *sys.argv], env=env)
+     if os.environ.get('HOME') != os.environ['XDG_RUNTIME_DIR'] or 'WAYLAND_DISPLAY' in os.environ:
+         raise RuntimeError('refusing to run outside private session')

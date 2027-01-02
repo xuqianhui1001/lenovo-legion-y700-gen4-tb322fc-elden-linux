@@ -1,0 +1,93 @@
+
+/opt/elden/arm64-sid/build-pms-059-gcc-panels/build/src/phosh-mobile-settings：     文件格式 elf64-littleaarch64
+
+
+Disassembly of section .init:
+
+Disassembly of section .plt:
+
+Disassembly of section .text:
+
+000000000006da48 <ms_cc_panels_add_all>:
+   6da48:	a9bc7bfd 	stp	x29, x30, [sp, #-64]!
+   6da4c:	910003fd 	mov	x29, sp
+   6da50:	f9000fe0 	str	x0, [sp, #24]
+   6da54:	97ff1a9b 	bl	344c0 <gdk_display_get_default@plt>
+   6da58:	97ff2706 	bl	37670 <gtk_icon_theme_get_for_display@plt>
+   6da5c:	aa0003e2 	mov	x2, x0
+   6da60:	f0000460 	adrp	x0, fc000 <__func__.0+0x368>
+   6da64:	912ce001 	add	x1, x0, #0xb38
+   6da68:	aa0203e0 	mov	x0, x2
+   6da6c:	97ff2bf9 	bl	38a50 <gtk_icon_theme_add_resource_path@plt>
+   6da70:	f90013ff 	str	xzr, [sp, #32]
+   6da74:	14000040 	b	6db74 <ms_cc_panels_add_all+0x12c>
+   6da78:	f94013e1 	ldr	x1, [sp, #32]
+   6da7c:	aa0103e0 	mov	x0, x1
+   6da80:	d37ff800 	lsl	x0, x0, #1
+   6da84:	8b010000 	add	x0, x0, x1
+   6da88:	d37df000 	lsl	x0, x0, #3
+   6da8c:	d0000b01 	adrp	x1, 1cf000 <_lcb_dbus_cbd_property_info_cbs_supported+0x18>
+   6da90:	91250021 	add	x1, x1, #0x940
+   6da94:	8b010000 	add	x0, x0, x1
+   6da98:	f90017e0 	str	x0, [sp, #40]
+   6da9c:	f94017e0 	ldr	x0, [sp, #40]
+   6daa0:	f9400800 	ldr	x0, [x0, #16]
+   6daa4:	f100001f 	cmp	x0, #0x0
+   6daa8:	54000080 	b.eq	6dab8 <ms_cc_panels_add_all+0x70>  // b.none
+   6daac:	f94017e0 	ldr	x0, [sp, #40]
+   6dab0:	f9400800 	ldr	x0, [x0, #16]
+   6dab4:	d63f0000 	blr	x0
+   6dab8:	f94017e0 	ldr	x0, [sp, #40]
+   6dabc:	f9400400 	ldr	x0, [x0, #8]
+   6dac0:	d63f0000 	blr	x0
+   6dac4:	aa0003e6 	mov	x6, x0
+   6dac8:	d2800005 	mov	x5, #0x0                   	// #0
+   6dacc:	52800004 	mov	w4, #0x0                   	// #0
+   6dad0:	f0000460 	adrp	x0, fc000 <__func__.0+0x368>
+   6dad4:	912d6003 	add	x3, x0, #0xb58
+   6dad8:	f0000460 	adrp	x0, fc000 <__func__.0+0x368>
+   6dadc:	912d8002 	add	x2, x0, #0xb60
+   6dae0:	f0000460 	adrp	x0, fc000 <__func__.0+0x368>
+   6dae4:	912dc001 	add	x1, x0, #0xb70
+   6dae8:	aa0603e0 	mov	x0, x6
+   6daec:	97ff28d1 	bl	37e30 <g_object_new@plt>
+   6daf0:	f9001be0 	str	x0, [sp, #48]
+   6daf4:	f9401be0 	ldr	x0, [sp, #48]
+   6daf8:	97ffffaf 	bl	6d9b4 <cc_panel_find_header_bar>
+   6dafc:	f9001fe0 	str	x0, [sp, #56]
+   6db00:	f9401fe0 	ldr	x0, [sp, #56]
+   6db04:	f100001f 	cmp	x0, #0x0
+   6db08:	54000220 	b.eq	6db4c <ms_cc_panels_add_all+0x104>  // b.none
+   6db0c:	97ff1ff5 	bl	35ae0 <gtk_widget_get_type@plt>
+   6db10:	aa0003e1 	mov	x1, x0
+   6db14:	f9401fe0 	ldr	x0, [sp, #56]
+   6db18:	97ff13c2 	bl	32a20 <g_type_check_instance_cast@plt>
+   6db1c:	52800001 	mov	w1, #0x0                   	// #0
+   6db20:	97ff2490 	bl	36d60 <gtk_widget_set_visible@plt>
+   6db24:	f94017e0 	ldr	x0, [sp, #40]
+   6db28:	f9400000 	ldr	x0, [x0]
+   6db2c:	f9401be2 	ldr	x2, [sp, #48]
+   6db30:	aa0003e1 	mov	x1, x0
+   6db34:	f9400fe0 	ldr	x0, [sp, #24]
+   6db38:	97ffbe32 	bl	5d400 <ms_window_insert_cc_panel>
+   6db3c:	f94013e0 	ldr	x0, [sp, #32]
+   6db40:	91000400 	add	x0, x0, #0x1
+   6db44:	f90013e0 	str	x0, [sp, #32]
+   6db48:	1400000b 	b	6db74 <ms_cc_panels_add_all+0x12c>
+   6db4c:	f94017e0 	ldr	x0, [sp, #40]
+   6db50:	f9400000 	ldr	x0, [x0]
+   6db54:	aa0003e3 	mov	x3, x0
+   6db58:	f0000460 	adrp	x0, fc000 <__func__.0+0x368>
+   6db5c:	912de002 	add	x2, x0, #0xb78
+   6db60:	52800101 	mov	w1, #0x8                   	// #8
+   6db64:	f0000460 	adrp	x0, fc000 <__func__.0+0x368>
+   6db68:	912e8000 	add	x0, x0, #0xba0
+   6db6c:	97ff197d 	bl	34160 <g_log@plt>
+   6db70:	14000004 	b	6db80 <ms_cc_panels_add_all+0x138>
+   6db74:	f94013e0 	ldr	x0, [sp, #32]
+   6db78:	f100141f 	cmp	x0, #0x5
+   6db7c:	54fff7e9 	b.ls	6da78 <ms_cc_panels_add_all+0x30>  // b.plast
+   6db80:	a8c47bfd 	ldp	x29, x30, [sp], #64
+   6db84:	d65f03c0 	ret
+
+Disassembly of section .fini:

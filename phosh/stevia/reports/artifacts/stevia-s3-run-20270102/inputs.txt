@@ -1,0 +1,36 @@
+Stevia S3 host run inputs (2027-01-02)
+source URL: https://deb.debian.org/debian/pool/main/p/phoc/ ; version 0.59.0-1 (Debian unstable); upstream tag v0.59.0 commit caebbe49fc18ae34af73e8517ced4313000ab65c
+
+SHA256 (decimal.tar.xz and orig verified against signed .dsc Checksums-Sha256):
+0d6ad2dd6922963ce46301aa5388df5b6ad1744b2fbc904cbaab808af7ab099f  src/phoc_0.59.0-1.dsc
+cbaa103be9252b9a9fe0c8fa0afd0334aaca0e9e417ae304065ac1d95db02e07  src/phoc_0.59.0.orig.tar.xz
+ca6b2bba6f4c147b6ebdfdcb2a5fc9ffac31d28bb08dd8f555e6847d9576e6aa  src/phoc_0.59.0.orig.tar.xz.asc
+b76e9eea44966f925df54c2485b1edd6ee33e53d77fbaa99cb3182789405a246  src/phoc_0.59.0-1.debian.tar.xz
+201faff4400b1c7fa2dbe748d52475a3e776e240ac0aba2d636f9d24198dcb04  patches/stevia-s3-trace-20270102/phoc-v0.59.0.patch
+692e59d22b47b8d1ab3666a07ad585f9385e4b4a4db1fc86bdb1256186e617a0  build/src/phoc
+0f2b6bd8f46276631332b63a9c587f29c5004ef83365a0f98ba165651b6ec882  work/root/usr/bin/phoc (outer, distro)
+d00509fe9d16a139abf026ae1f63d5df40003d6caf82ba29381e1e451a9fae09  work/build-A/src/phosh-osk-stevia
+e23f6d3404a28ac32c3b55564e5856d30bfcf98b4e946526ddc64a40c859e382  work/A/src/pos-app.c
+
+toolchain:
+  meson --version: 1.10.1
+  ninja --version: 1.13.2
+  aarch64-linux-gnu-gcc --version | head -1: aarch64-linux-gnu-gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+  qemu-aarch64 --version | head -1: qemu-aarch64 version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.4)
+  python3 --version: Python 3.14.4
+  sysroot: /opt/elden/arm64-sid (wlroots-0.20 0.20.2, gmobile 0.7.5, glib 2.90.1, libinput 1.31.3, wayland-protocols 1.50)
+
+build command (private workdir, no sudo):
+  meson setup build src/instr --cross-file cross.ini --wrap-mode=nodownload --default-library=static -Dembed-wlroots=enabled -Dwlroots:default_library=static -Dwlroots:renderers=gles2 -Dxwayland=disabled -Dtests=false -Dman=false
+  ninja -C build -j16 src/phoc
+build options note: Debian package uses embedded static wlroots too; this cross build disables xwayland and vulkan renderer (gles2 only) due sysroot/dev availability. Fixture uses --no-xwayland and WLR_RENDERER=pixman.
+
+binary checks:
+  file: /home/xuqianhui/y700-elden/device/out/stevia-s3-20270102/build/src/phoc: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, BuildID[sha1]=abcd4081f640179dbf4f16f05dd7b531cf9ef0e6, for GNU/Linux 3.7.0, with debug_info, not stripped
+  nm: 0000000000059c00 T phoc_s3_request;000000000005aaa8 T phoc_s3_trace;
+  S3TRACE literal count: 1
+  outer parent.log S3TRACE counts: newim=0 mapped=0
+
+fixture adaptation: only generated private replug-run.py changed to use built phoc for inner server; outer kept work/root/usr/bin/phoc (0f2b6bd8...c882). Diff in inner-phoc-fixture.patch. Stevia A built from cache A with stevia-input-surface-20270101/input-surface.patch; pos-app.c sha256 e23f6d3404a28ac32c3b55564e5856d30bfcf98b4e946526ddc64a40c859e382.
+
+run env: private dbus-run-session from run.py; timeout -k 8 90; tags fix-newim-1, fix-mapped-1; rc both 0.

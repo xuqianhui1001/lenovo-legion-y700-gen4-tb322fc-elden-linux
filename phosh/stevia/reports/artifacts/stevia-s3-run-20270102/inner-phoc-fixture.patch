@@ -1,0 +1,19 @@
+--- replug-run.py.generated	2027-01-02 22:26:18.779129092 +0800
++++ replug-run.py	2027-01-02 22:26:18.791144662 +0800
+@@ -124,6 +124,7 @@
+         ini = '[output:WL-1]\nscale=2\n[output:WL-2]\nscale=1.25\nx=640\n'
+     Path('phoc.ini').write_text(ini)
+     phoc = [*qemu, bindir / 'phoc', '--no-xwayland', '-v']
++    inner_phoc = [*qemu, Path('/home/xuqianhui/y700-elden/device/out/stevia-s3-20270102/work/../build/src/phoc'), '--no-xwayland', '-v']
+     runtime = Path(os.environ['XDG_RUNTIME_DIR'])
+     os.environ.update(GSETTINGS_BACKEND='keyfile', GIO_USE_VFS='local', NO_AT_BRIDGE='1',
+                       WLR_RENDERER='pixman',
+@@ -146,7 +147,7 @@
+                                                  WAYLAND_DEBUG='server', **back))
+             wait_for((runtime / 'outer').is_socket, parent)
+             back = dict(WLR_BACKENDS='wayland', WAYLAND_DISPLAY='outer', WLR_WL_OUTPUTS='2' if multi else '1')
+-        server = stack.enter_context(daemon('phoc', [*phoc, '-C', 'phoc.ini', '--socket', 'inner'],
++        server = stack.enter_context(daemon('phoc', [*inner_phoc, '-C', 'phoc.ini', '--socket', 'inner'],
+                                             WAYLAND_DEBUG='server', **back))
+         wait_for((runtime / 'inner').is_socket, server)
+         os.environ['WAYLAND_DISPLAY'] = 'inner'

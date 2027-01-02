@@ -1,0 +1,6 @@
+5c6064b55919e30e7a0fb7b11136ca02ee5dd0e48bee4915d07c0d6a407363b7  phosh/stevia/patches/stevia-s3-pair-20270103/0001-contrib-layersurface-add-private-S3-pair-state-only-commit-diagnostic.patch
+e46d5a3b7d9c2b9d9930e989708f15947766eb49994f0dd7ad778139867001c3  phosh/stevia/scripts/stevia-353/check-s3-pair.py
+692e59d22b47b8d1ab3666a07ad585f9385e4b4a4db1fc86bdb1256186e617a0  device/out/stevia-s3-20270102/build/src/phoc
+d00509fe9d16a139abf026ae1f63d5df40003d6caf82ba29381e1e451a9fae09  device/out/stevia-s3-20270102/work/build-A/src/phosh-osk-stevia
+90a3e047784625bcf5c818726d22f4b17c590f8c3b5e3a5eb700a4817f47114f  device/out/stevia-s3-pair-20270102/work/build-A/src/phosh-osk-stevia
+37b95055060177609e698590e99263ab51029145c0374074028889de461ea0a2  device/out/stevia-s3-pair-20270102/work/A/src/contrib/layersurface.c

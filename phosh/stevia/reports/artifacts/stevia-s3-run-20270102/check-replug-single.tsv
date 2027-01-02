@@ -1,0 +1,3 @@
+sample	hit	run	osk	order	IM	enter	removed	remove_gap_ms	sent	received	text_v3	timeout	anim_warn	ack_commits	server_U_before_stop	server_U_all	flags
+fix-newim-1	1	0	0	+NGRACWDNGR-D+NGRATD	47,55,53	WL-1,-,WL-2	WL-1	-	1	1	1	1	2	29:0	0	1	timeout
+fix-mapped-1	1	0	0	+NGRACWDNGRACWDT	47,55	WL-1,WL-2	WL-1,WL-2	506.625	0	0	0	1	1	32:0	0	0	timeout

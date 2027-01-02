@@ -1,0 +1,27 @@
+## toolchain
+aarch64-linux-gnu-gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+1.10.1
+1.13.2
+qemu-aarch64 version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.4)
+
+## binaries
+c645448e5fa34a037bc9c709c6b78d92902698080eb8de4cfd3f30870662b25e  /home/xuqianhui/y700-elden/device/out/stevia-s3-clientfix-20270103/work/build-A/src/phosh-osk-stevia
+d8f90bab07a32daacf0a3cc1afe6a06ecb77419033143e244cab1f0e352eca76  /home/xuqianhui/y700-elden/device/out/stevia-s3-clientfix-20270103/work/build-base/src/phosh-osk-stevia
+692e59d22b47b8d1ab3666a07ad585f9385e4b4a4db1fc86bdb1256186e617a0  /home/xuqianhui/y700-elden/device/out/stevia-s3-clientfix-20270103/work/bin/phoc-s3trace
+0f2b6bd8f46276631332b63a9c587f29c5004ef83365a0f98ba165651b6ec882  /home/xuqianhui/y700-elden/device/out/stevia-s3-clientfix-20270103/work/root/usr/bin/phoc
+
+## source
+02fb23d4dec87262327375bd868f62913b00eaa26f1d2004907c381ca2cbf78a  /home/xuqianhui/y700-elden/device/out/stevia-s3-clientfix-20270103/work/A/src/contrib/layersurface.c
+7941b544c6de061d0aa9d3a06728e62217d08c4812c9274c2984a19f88b297d9  /home/xuqianhui/y700-elden/device/out/stevia-s3-clientfix-20270103/work/base/src/contrib/layersurface.c
+e23f6d3404a28ac32c3b55564e5856d30bfcf98b4e946526ddc64a40c859e382  /home/xuqianhui/y700-elden/device/out/stevia-s3-clientfix-20270103/work/A/src/pos-app.c
+e4719e0b4163bf25ccf4ec3e6d55f18ac70f59e0535421c50c64cc24e59baa46  /home/xuqianhui/y700-elden/device/out/stevia-s3-clientfix-20270103/work/base/src/pos-app.c
+
+## fixture scripts
+ffa08335f8099253c3541f210f473514f2d35415b577190555c855a03242d0b4  /home/xuqianhui/y700-elden/device/out/stevia-s3-clientfix-20270103/work/replug-run.py
+9c0e6b7261675c383de53c07bcc250eb934ebed48742a8175d608e943d4d2e96  /home/xuqianhui/y700-elden/device/out/stevia-s3-clientfix-20270103/work/replug-hold.py
+ecfbb87c7b880822e96050310ba540c242de960627414873ef1b126a87dcceb8  /home/xuqianhui/y700-elden/device/out/stevia-s3-clientfix-20270103/work/replug.py
+4088497c1b5bc4702d25119b5c87fbed1d7c4dd7af04ffa361a3840538ac0c63  /home/xuqianhui/y700-elden/phosh/stevia/scripts/stevia-353/check-replug.py
+486726c84070aabd36c4d030a4a522ebedbc084bafc2fd7d507a00b93bd6b3c8  /home/xuqianhui/y700-elden/phosh/stevia/scripts/stevia-353/check-s3.py
+
+## prior baseline runs (for comparison)
+39cf4f003662eaac0b8dadb0751ed6a6a1a7bf8a0c24a07d3ed01b105b5de6eb  /home/xuqianhui/y700-elden/phosh/stevia/reports/artifacts/stevia-replug-20270101/runs.tsv

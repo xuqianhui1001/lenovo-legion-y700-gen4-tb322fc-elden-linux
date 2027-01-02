@@ -1,0 +1,28 @@
+Debian phoc 0.59.0-1 source package check (private copy, 2027-01-02)
+.dsc SHA256: 0d6ad2dd6922963ce46301aa5388df5b6ad1744b2fbc904cbaab808af7ab099f
+orig .tar.xz SHA256 matches dsc: cbaa103be9252b9a9fe0c8fa0afd0334aaca0e9e417ae304065ac1d95db02e07
+debian.tar.xz SHA256 matches dsc: b76e9eea44966f925df54c2485b1edd6ee33e53d77fbaa99cb3182789405a246
+analysis: dpkg-source -x --no-check applied debian/patches/series = Apply-upstream-patches.patch
+Apply-upstream-patches.patch SHA256: aacf8049ba7f000bdc28aefa20b1875a82252a893a13964c50175ebcd59ece73
+  touches only subprojects/wlroots-0.20.x/{include/wlr/types/wlr_text_input_v3.h,types/wlr_layer_shell_v1.c,types/wlr_text_input_v3.c}; no src/ changes
+
+Target file SHA256 comparison: Debian 0.59.0-1 expanded vs upstream v0.59.0 git archive:
+  SAME src/layer-surface.c b18806978549bec966286af7a51ad899cdb4c3b165b59d40d5de2d6bfbc93fb2 b18806978549bec966286af7a51ad899cdb4c3b165b59d40d5de2d6bfbc93fb2
+  SAME src/layer-surface.h ab8e41e0d97306d36e6e3f51b35446cf582193c88f85b0f5a88c251caa2be2a4 ab8e41e0d97306d36e6e3f51b35446cf582193c88f85b0f5a88c251caa2be2a4
+  SAME src/layout-transaction.c 7c0014698b5cea2ad44b95d4a1cfbc9acb8783054dc7cb0bda669df3b33b1955 7c0014698b5cea2ad44b95d4a1cfbc9acb8783054dc7cb0bda669df3b33b1955
+  SAME src/layout-transaction.h c8e1c709523e3d254cc608f01fd87507903e9fe39d1e935d79e94b161d4eb7c5 c8e1c709523e3d254cc608f01fd87507903e9fe39d1e935d79e94b161d4eb7c5
+  SAME src/server.c 862fec9d7982fb80b3175842fd10b063205d68f31967dd9b2bde5bd1e2131e28 862fec9d7982fb80b3175842fd10b063205d68f31967dd9b2bde5bd1e2131e28
+  ABSENT in both, added by instrumentation: src/s3-trace.h
+full tree diff (excluding debian, subprojects): only .pc directory from dpkg-source; no source file differences
+
+patch phoc-v0.59.0.patch applied to fresh copy of Debian 0.59.0-1 source under isolated GIT_CEILING_DIRECTORIES:
+  git apply --no-index --check --whitespace=error-all: rc=0
+  forward apply: rc=0; reverse check: rc=0; reverse apply: rc=0; diff vs before after reverse: 0 lines
+  forward re-apply after patched: rc=1 (rejected)
+  patched six target file SHA256:
+    9b485067215b279fe909d707ccbb37efbb11bec7ccac15ca1113d1479e0ea69b  src/layer-surface.c
+    489bc1d4c7fba2e08806f3c64efcd64d40e5215a3d73dfaad9d2791ad73b14dd  src/layer-surface.h
+    a96e79511d09e997726e82ecc4fcaa3f6cf3f29834b63cd402f795b55a5d2994  src/layout-transaction.c
+    2851b7bc4738b683d15eee2b868b1446767403a04e7b96b0ddb4017dd1d80b91  src/layout-transaction.h
+    963a1ed50afbe6ccee66d1d7cab3eb7e71cd88a61a5fe3f44d215cdc672a18f7  src/s3-trace.h
+    f8308bc625159cef39d0befc468bdef35952ac7abe797aaeef5b5efd1c937fba  src/server.c

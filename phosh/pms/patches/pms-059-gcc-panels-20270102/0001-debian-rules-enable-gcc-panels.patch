@@ -1,0 +1,30 @@
+From: elden-y700 offline prep <offline-prep@localhost>
+Subject: debian/rules: enable gcc-panels for phosh-mobile-settings 0.59.0-1
+
+Debian 0.59.0-1 does not pass -Dgcc-panels, so Meson falls back to the
+upstream default false and all six GNOME Control Center-backed panels stay
+disabled (ms_cc_panels_add_all is an empty function).
+
+Enable gcc-panels by default for this source package while keeping the
+upstream-style build profile escape hatch.  gcc-po is intentionally not
+enabled here: it requires python3-polib and rewrites po/ at configure time,
+while the panels only need gcc-panels=true (verified by T138).
+
+The Debian patch Disable-language-panel.patch (Debian #1133781) must remain
+applied; gcc-panels does not touch language panel wiring.
+
+--- a/debian/rules
++++ b/debian/rules
+@@ -13,6 +13,12 @@ ifeq ($(filter nodoc,$(DEB_BUILD_PROFILES)),)
+ else
+   MESON_OPTS+=-Dman=false
+ endif
++
++ifeq ($(filter pkg.phosh-mobile-settings.no-gcc-panels,$(DEB_BUILD_PROFILES)),)
++  MESON_OPTS+=-Dgcc-panels=true
++else
++  MESON_OPTS+=-Dgcc-panels=false
++endif
+ 
+ %:
+ 	dh $@ --builddirectory=_build

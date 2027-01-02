@@ -1,0 +1,106 @@
+10/99 json-glib:path                                            OK              0.04s
+11/99 json-glib:reader                                          OK              0.03s
+12/99 json-glib:serialize-simple                                OK              0.03s
+13/99 json-glib:serialize-complex                               OK              0.03s
+14/99 json-glib:serialize-full                                  OK              0.03s
+15/99 seatd:linked_list                                         OK              0.03s
+16/99 seatd:connection                                          OK              0.03s
+17/99 seatd:poller                                              OK              0.02s
+18/99 libliftoff:check_ndebug                                   OK              0.02s
+19/99 libliftoff:alloc@basic                                    OK              0.05s
+20/99 libliftoff:alloc@no-props-fail                            OK              0.05s
+21/99 libliftoff:alloc@zero-fb-id-fail                          OK              0.05s
+22/99 libliftoff:alloc@composition-no-props                     OK              0.05s
+23/99 libliftoff:alloc@empty                                    OK              0.04s
+24/99 libliftoff:alloc@simple-1x                                OK              0.04s
+25/99 libliftoff:alloc@simple-1x-fail                           OK              0.04s
+26/99 libliftoff:alloc@simple-3x                                OK              0.04s
+27/99 libliftoff:alloc@zpos-2x-fail                             OK              0.04s
+28/99 libliftoff:alloc@zpos-3x                                  OK              0.04s
+29/99 libliftoff:alloc@zpos-3x-intersect-fail                   OK              0.05s
+30/99 libliftoff:alloc@zpos-3x-intersect-partial                OK              0.05s
+31/99 libliftoff:alloc@zpos-3x-disjoint-partial                 OK              0.05s
+32/99 libliftoff:alloc@zpos-3x-disjoint                         OK              0.05s
+33/99 libliftoff:alloc@zpos-4x-intersect-partial                OK              0.05s
+34/99 libliftoff:alloc@zpos-4x-disjoint                         OK              0.04s
+35/99 libliftoff:alloc@zpos-4x-disjoint-alt                     OK              0.04s
+36/99 libliftoff:alloc@zpos-4x-domino-fail                      OK              0.04s
+37/99 libliftoff:alloc@zpos-4x-domino-partial                   OK              0.04s
+38/99 libliftoff:alloc@composition-3x                           OK              0.04s
+39/99 libliftoff:alloc@composition-3x-fail                      OK              0.04s
+40/99 libliftoff:alloc@composition-3x-partial                   OK              0.04s
+41/99 libliftoff:alloc@composition-3x-force                     OK              0.04s
+42/99 libliftoff:alloc@zpos-2x-reverse                          OK              0.03s
+43/99 libliftoff:alloc@zpos-3x-zero-fb-id                       OK              0.03s
+44/99 libliftoff:alloc@zpos-3x-zero-alpha                       OK              0.03s
+45/99 libliftoff:dynamic@same                                   OK              0.03s
+46/99 libliftoff:dynamic@change-fb                              OK              0.03s
+47/99 libliftoff:dynamic@change-fb-modifier                     OK              0.05s
+48/99 libliftoff:dynamic@unset-fb                               OK              0.05s
+49/99 libliftoff:dynamic@set-fb                                 OK              0.05s
+50/99 libliftoff:dynamic@add-layer                              OK              0.05s
+51/99 libliftoff:dynamic@remove-layer                           OK              0.05s
+52/99 libliftoff:dynamic@change-composition-layer               OK              0.05s
+53/99 libliftoff:dynamic@change-alpha                           OK              0.05s
+54/99 libliftoff:dynamic@set-alpha-from-opaque                  OK              0.04s
+55/99 libliftoff:dynamic@set-alpha-from-transparent             OK              0.04s
+56/99 libliftoff:dynamic@change-position-same-intersection      OK              0.04s
+57/99 libliftoff:dynamic@change-position-different-intersection OK              0.06s
+58/99 libliftoff:dynamic@unset-alpha-to-opaque                  OK              0.05s
+59/99 libliftoff:dynamic@unset-alpha-to-transparent             OK              0.05s
+60/99 libliftoff:dynamic@change-in-fence-fd                     OK              0.05s
+61/99 libliftoff:dynamic@change-fb-damage-clips                 OK              0.05s
+62/99 libliftoff:prop@default-alpha                             OK              0.05s
+63/99 libliftoff:prop@default-rotation                          OK              0.05s
+64/99 libliftoff:prop@ignore-alpha                              OK              0.04s
+65/99 libliftoff:prop@immutable-zpos                            OK              0.04s
+66/99 libliftoff:prop@unmatched                                 OK              0.04s
+67/99 libliftoff:prop@unset                                     OK              0.04s
+68/99 libliftoff:prop@in-formats                                OK              0.04s
+69/99 libliftoff:prop@fb-damage-clips                           OK              0.04s
+70/99 libliftoff:prop@range                                     OK              0.04s
+71/99 libliftoff:prop@signed-range                              OK              0.04s
+72/99 libliftoff:prop@enum                                      OK              0.03s
+73/99 libliftoff:prop@bitmask                                   OK              0.03s
+74/99 phoc:Validate schema file                                 OK              0.03s
+75/99 phoc:Validate desktop file                                OK              0.02s
+76/99 libliftoff:candidate@basic                                OK              0.06s
+77/99 phoc:keybindings                                          OK              0.05s
+78/99 phoc:outputs-states                                       OK              0.04s
+79/99 phoc:property-easer                                       OK              0.04s
+80/99 phoc:settings                                             OK              0.03s
+81/99 phoc:timed-animation                                      OK              0.03s
+82/99 phoc:utils                                                OK              0.03s
+83/99 phoc:check-indent                                         OK              0.02s
+84/99 libliftoff:priority@basic                                 OK              0.10s
+85/99 phoc:toplevel-identifier                                  FAIL            0.05s   killed by signal 6 SIGABRT
+86/99 phoc:toplevel-pidfd                                       FAIL            0.05s   killed by signal 6 SIGABRT
+87/99 phoc:workspace-manager                                    FAIL            0.05s   killed by signal 6 SIGABRT
+88/99 phoc:xdg-decoration                                       FAIL            0.05s   killed by signal 6 SIGABRT
+89/99 phoc:xx-cutouts                                           FAIL            0.04s   killed by signal 6 SIGABRT
+90/99 phoc:xdg-shell                                            FAIL            0.05s   killed by signal 6 SIGABRT
+91/99 phoc:gesture-edge-swipe                                   OK              0.13s
+92/99 phoc:phosh-private                                        FAIL            0.15s   killed by signal 6 SIGABRT
+93/99 phoc:color-rect                                           FAIL            0.18s   killed by signal 6 SIGABRT
+94/99 phoc:input-method-relay                                   FAIL            0.17s   killed by signal 6 SIGABRT
+95/99 phoc:server                                               FAIL            0.15s   killed by signal 6 SIGABRT
+96/99 phoc:run                                                  FAIL            0.15s   killed by signal 6 SIGABRT
+97/99 phoc:layer-shell                                          FAIL            0.17s   killed by signal 6 SIGABRT
+98/99 phoc:layer-shell-effects                                  FAIL            0.17s   killed by signal 6 SIGABRT
+99/99 phoc:client                                               FAIL            0.19s   killed by signal 6 SIGABRT
+85/99 phoc:toplevel-identifier                                  FAIL            0.05s   killed by signal 6 SIGABRT
+86/99 phoc:toplevel-pidfd                                       FAIL            0.05s   killed by signal 6 SIGABRT
+87/99 phoc:workspace-manager                                    FAIL            0.05s   killed by signal 6 SIGABRT
+88/99 phoc:xdg-decoration                                       FAIL            0.05s   killed by signal 6 SIGABRT
+89/99 phoc:xx-cutouts                                           FAIL            0.04s   killed by signal 6 SIGABRT
+90/99 phoc:xdg-shell                                            FAIL            0.05s   killed by signal 6 SIGABRT
+92/99 phoc:phosh-private                                        FAIL            0.15s   killed by signal 6 SIGABRT
+93/99 phoc:color-rect                                           FAIL            0.18s   killed by signal 6 SIGABRT
+94/99 phoc:input-method-relay                                   FAIL            0.17s   killed by signal 6 SIGABRT
+95/99 phoc:server                                               FAIL            0.15s   killed by signal 6 SIGABRT
+96/99 phoc:run                                                  FAIL            0.15s   killed by signal 6 SIGABRT
+97/99 phoc:layer-shell                                          FAIL            0.17s   killed by signal 6 SIGABRT
+98/99 phoc:layer-shell-effects                                  FAIL            0.17s   killed by signal 6 SIGABRT
+99/99 phoc:client                                               FAIL            0.19s   killed by signal 6 SIGABRT
+Ok:                85  
+Fail:              14  

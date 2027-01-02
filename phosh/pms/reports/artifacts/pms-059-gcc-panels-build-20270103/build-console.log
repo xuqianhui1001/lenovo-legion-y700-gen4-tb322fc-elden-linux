@@ -1,0 +1,54 @@
+=== 1/4 同步源树 /home/xuqianhui/y700-elden/device/out/pms-ime-20270102/build-prep/phosh-mobile-settings-0.59.0 → chroot:/build-pms-059-gcc-panels/src
+=== 2/4 交给 uid 1000 构建（chroot:/build-pms-059-gcc-panels/build）
+    GObject introspection      : NO
+
+libgxdp 48.alpha
+
+    Tests: false
+
+phosh-mobile-settings 0.59.0
+
+    Examples        : NO
+    Introspection   : NO
+    Man pages       : NO
+    Tweaks directory: 
+    Use GCC panels  : YES
+    Use GCC po      : NO
+
+  Subprojects (for host machine)
+    blueprint       : YES (from g-c-c)
+    g-c-c           : YES
+    gvc             : YES
+    gvdb            : YES (from libcellbroadcast)
+    libcellbroadcast: YES
+    libgxdp         : YES (from g-c-c)
+
+  User defined options
+    Native files    : /build-pms-059-gcc-panels/src/_buildenv/native-pms.ini
+    gcc-panels      : true
+    introspection   : false
+    man             : false
+
+Found ninja-1.13.2 at /usr/bin/ninja
+=== 4/4 ninja
+[1095/1114] Building translation po/uz/LC_MESSAGES/phosh-mobile-settings-uz.mo
+[1096/1114] Building translation po/zh_CN/LC_MESSAGES/phosh-mobile-settings-zh_CN.mo
+[1097/1114] Building translation po/uk/LC_MESSAGES/phosh-mobile-settings-uk.mo
+[1098/1114] Merging translations for subprojects/g-c-c/panels/wellbeing/gnome-wellbeing-panel.desktop
+[1099/1114] Linking target tests/test-tweaks-mappings
+[1100/1114] Merging translations for subprojects/g-c-c/panels/wwan/gnome-wwan-panel.desktop
+[1101/1114] Linking target tests/test-tweaks-utils
+[1102/1114] Linking target tests/test-tweaks-parser
+[1103/1114] Linking target subprojects/g-c-c/shell/gnome-control-center
+[1104/1114] Merging translations for subprojects/g-c-c/panels/background/gnome-background-panel.desktop
+[1105/1114] Linking target tests/test-tweaks-preferences-page
+[1106/1114] Merging translations for subprojects/g-c-c/panels/search/gnome-search-panel.desktop
+[1107/1114] Merging translations for subprojects/g-c-c/panels/sound/gnome-sound-panel.desktop
+[1108/1114] Merging translations for subprojects/g-c-c/panels/universal-access/gnome-universal-access-panel.desktop
+[1109/1114] Merging translations for subprojects/g-c-c/panels/system/secure-shell/org.gnome.controlcenter.remote-login-helper.policy
+[1110/1114] Merging translations for subprojects/g-c-c/panels/network/gnome-network-panel.desktop
+[1111/1114] Merging translations for subprojects/g-c-c/panels/system/users/gnome-users-panel.desktop
+[1112/1114] Merging translations for subprojects/g-c-c/panels/bluetooth/gnome-bluetooth-panel.desktop
+[1113/1114] Merging translations for subprojects/g-c-c/panels/wacom/gnome-wacom-panel.desktop
+[1114/1114] Merging translations for subprojects/g-c-c/shell/org.gnome.Settings.desktop
+RESULT: PASS

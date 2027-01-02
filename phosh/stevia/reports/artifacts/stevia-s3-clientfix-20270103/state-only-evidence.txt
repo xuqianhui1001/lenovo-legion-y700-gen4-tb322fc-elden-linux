@@ -1,0 +1,15 @@
+fix-newim-1: role=62 serial=29 surface=53 attaches_between_prev_and_ack_commit=0
+  configure: [16:32:00.195602] {Default Queue} zwlr_layer_surface_v1#62.configure(29, 1523, 200)
+  ack:       [16:32:00.195629] {Default Queue}  -> zwlr_layer_surface_v1#62.ack_configure(29)
+  commit:    [16:32:00.195640] {Default Queue}  -> wl_surface#53.commit()
+  prev commit: [16:32:00.174260] {Default Queue}  -> wl_surface#53.commit()
+fix-newim-2: role=62 serial=29 surface=60 attaches_between_prev_and_ack_commit=0
+  configure: [16:33:36.354788] {Default Queue} zwlr_layer_surface_v1#62.configure(29, 1523, 200)
+  ack:       [16:33:36.354814] {Default Queue}  -> zwlr_layer_surface_v1#62.ack_configure(29)
+  commit:    [16:33:36.354825] {Default Queue}  -> wl_surface#60.commit()
+  prev commit: [16:33:36.332460] {Default Queue}  -> wl_surface#60.commit()
+fix-mapped-1: role=62 serial=32 surface=53 attaches_between_prev_and_ack_commit=0
+  configure: [16:32:18.907807] {Default Queue} zwlr_layer_surface_v1#62.configure(32, 1523, 242)
+  ack:       [16:32:18.907825] {Default Queue}  -> zwlr_layer_surface_v1#62.ack_configure(32)
+  commit:    [16:32:18.907837] {Default Queue}  -> wl_surface#53.commit()
+  prev commit: [16:32:18.899033] {Default Queue}  -> wl_surface#53.commit()

@@ -1,0 +1,20 @@
+--- a/src/contrib/layersurface.c
++++ b/src/contrib/layersurface.c
+@@ -87,6 +87,17 @@
+   gtk_window_resize (GTK_WINDOW (self), width, height);
+   zwlr_layer_surface_v1_ack_configure (surface, serial);
+ 
++  {
++    /* S3 pairing diagnostic (private build only): one state-only commit
++     * immediately after the ack of the configure serial named by the env. */
++    const char *s3_pair = g_getenv ("STEVIA_S3_ACK_SERIAL");
++    if (s3_pair && priv->wl_surface &&
++        g_ascii_strtoull (s3_pair, NULL, 10) == serial) {
++      g_printerr ("S3PAIR state-commit serial=%u namespace=%s\n", serial, priv->namespace);
++      wl_surface_commit (priv->wl_surface);
++    }
++  }
++
+   if (priv->configured_height != height) {
+     priv->configured_height = height;
+     changed = TRUE;

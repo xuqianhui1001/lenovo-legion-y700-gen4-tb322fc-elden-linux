@@ -1,0 +1,10 @@
+pair-ok serial=32 surface=58 state-only=1 timeout=0
+ack line=1232: [16:06:49.891893] {Default Queue}  -> zwlr_layer_surface_v1#62.ack_configure(32)
+marker line=1233: S3PAIR state-commit serial=32 namespace=osk
+commit line=1234: [16:06:49.892071] {Default Queue}  -> wl_surface#58.commit()
+previous commit line=1226: [16:06:49.883344] {Default Queue}  -> wl_surface#58.commit()
+attach count between previous and injected commit=0
+close/destroy line=1240: [16:06:49.900621] {Default Queue} zwlr_layer_surface_v1#62.closed()
+#151 destroy C2/G2/L2 O0 m=0 p=0->0 cur=32
+#152 im-end C2/G2 im=61
+C2/G2/L2 adds=2 notifies=2 final=notified last=32 raw=32 wires_after_ack=1 mapped_at_send=1 ever_mapped=1 destroy_output=0 timeouts=0 window=one-commit-paid

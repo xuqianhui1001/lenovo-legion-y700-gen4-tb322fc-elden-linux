@@ -1,0 +1,609 @@
+From a67994f152ca1937e719dbe8acb251e5c94e4464 Mon Sep 17 00:00:00 2001
+From: Qianhui Xu <xiaqinghuan@mail.ustc.edu.cn>
+Date: Sat, 2 Jan 2027 22:31:21 +0800
+Subject: [PATCH] gesture: Add PhocGestureEdgeSwipe
+
+Add a PhocGestureEdgeSwipe that reports single-finger swipes starting
+in a band along any screen edge. It accepts a swipe once the touch
+moved far enough inward and claims the sequence, rejects it when it
+moves away or along the edge without inward progress or ends before
+reaching the threshold. Edge width and thresholds are GObject
+properties. The gesture only emits edge-swipe-begin/update/end and
+does not act on views or touch sequences; a consumer and a Wayland
+back intent still need protocol work (#437).
+
+See: https://gitlab.gnome.org/World/Phosh/phoc/-/issues/125
+
+Signed-off-by: Qianhui Xu <xiaqinghuan@mail.ustc.edu.cn>
+Assisted-by: pi coding agent (LLM)
+---
+ src/gesture-edge-swipe.c | 505 +++++++++++++++++++++++++++++++++++++++
+ src/gesture-edge-swipe.h |  50 ++++
+ src/meson.build          |   2 +
+ 3 files changed, 557 insertions(+)
+ create mode 100644 src/gesture-edge-swipe.c
+ create mode 100644 src/gesture-edge-swipe.h
+
+diff --git a/src/gesture-edge-swipe.c b/src/gesture-edge-swipe.c
+new file mode 100644
+index 0000000..3a0e951
+--- /dev/null
++++ b/src/gesture-edge-swipe.c
+@@ -0,0 +1,505 @@
++/*
++ * Copyright (C) 2026 The Phosh Developers
++ *
++ * SPDX-License-Identifier: GPL-3.0-or-later
++ */
++
++#define G_LOG_DOMAIN "phoc-gesture-edge-swipe"
++
++#include "phoc-config.h"
++
++#include <math.h>
++
++#include "desktop.h"
++#include "gesture-edge-swipe.h"
++#include "output.h"
++#include "server.h"
++
++enum {
++  PROP_0,
++  PROP_EDGE_WIDTH,
++  PROP_MIN_THRESHOLD,
++  PROP_THRESHOLD_FRACTION,
++  PROP_LAST_PROP,
++};
++static GParamSpec *props[PROP_LAST_PROP];
++
++enum {
++  EDGE_SWIPE_BEGIN,
++  EDGE_SWIPE_UPDATE,
++  EDGE_SWIPE_END,
++  N_SIGNALS
++};
++static guint signals[N_SIGNALS];
++
++/**
++ * PhocGestureEdgeSwipe:
++ *
++ * `PhocGestureEdgeSwipe` is a `PhocGestureSingle` that recognizes a
++ * single finger swipe starting inside a band along any screen edge.
++ *
++ * It tracks where the touch started and the output extent
++ * perpendicular to that edge. A swipe is accepted once the touch moved
++ * inward by at least `max(min-threshold, extent * threshold-fraction)`
++ * layout pixels and moved further inward than along the edge. The
++ * sequence is then claimed and [signal@Phoc.GestureEdgeSwipe::edge-swipe-begin]
++ * is emitted. A swipe is rejected (the sequence is denied) if it moves
++ * back out of the edge or along the edge without inward progress, or
++ * if the touch ends before reaching the threshold.
++ *
++ * Further motion after acceptance emits
++ * [signal@Phoc.GestureEdgeSwipe::edge-swipe-update] with the normalized
++ * progress, lifting or cancelling the touch emits
++ * [signal@Phoc.GestureEdgeSwipe::edge-swipe-end]. The gesture only
++ * reports this state and never acts on the event or the affected view.
++ */
++typedef struct _PhocGestureEdgeSwipePrivate {
++  /* Width of the edge band in layout (logical) pixels */
++  guint  edge_width;
++  /* Minimum inward travel (in layout pixels) to accept a swipe */
++  double min_threshold;
++  /* Fraction of the output extent (inward direction) to accept a swipe */
++  double threshold_fraction;
++
++  /* Layout position of the TOUCH_BEGIN */
++  double start_lx;
++  double start_ly;
++  /* Output extent perpendicular to the edge the touch started at */
++  double extent;
++  PhocGestureEdgeSwipeEdge edge;
++
++  /* The touch sequence we're tracking (a touch id) */
++  PhocEventSequence       *current_sequence;
++
++  guint accepted : 1;
++} PhocGestureEdgeSwipePrivate;
++
++G_DEFINE_TYPE_WITH_PRIVATE (PhocGestureEdgeSwipe, phoc_gesture_edge_swipe, PHOC_TYPE_GESTURE_SINGLE)
++
++GType
++phoc_gesture_edge_swipe_edge_get_type (void)
++{
++  static GType type = 0;
++
++  if (!type) {
++    static const GEnumValue values[] = {
++      { PHOC_EDGE_SWIPE_EDGE_LEFT, "PHOC_EDGE_SWIPE_EDGE_LEFT", "left" },
++      { PHOC_EDGE_SWIPE_EDGE_RIGHT, "PHOC_EDGE_SWIPE_EDGE_RIGHT", "right" },
++      { PHOC_EDGE_SWIPE_EDGE_TOP, "PHOC_EDGE_SWIPE_EDGE_TOP", "top" },
++      { PHOC_EDGE_SWIPE_EDGE_BOTTOM, "PHOC_EDGE_SWIPE_EDGE_BOTTOM", "bottom" },
++      { 0, NULL, NULL }
++    };
++    type = g_enum_register_static ("PhocGestureEdgeSwipeEdge", values);
++  }
++
++  return type;
++}
++
++
++static void
++phoc_gesture_edge_swipe_set_property (GObject      *object,
++                                      guint         property_id,
++                                      const GValue *value,
++                                      GParamSpec   *pspec)
++{
++  PhocGestureEdgeSwipePrivate *priv;
++
++  priv = phoc_gesture_edge_swipe_get_instance_private (PHOC_GESTURE_EDGE_SWIPE (object));
++
++  switch (property_id) {
++  case PROP_EDGE_WIDTH:
++    priv->edge_width = g_value_get_uint (value);
++    break;
++  case PROP_MIN_THRESHOLD:
++    priv->min_threshold = g_value_get_double (value);
++    break;
++  case PROP_THRESHOLD_FRACTION:
++    priv->threshold_fraction = g_value_get_double (value);
++    break;
++  default:
++    G_OBJECT_WARN_INVALID_PROPERTY_ID (object, property_id, pspec);
++  }
++}
++
++
++static void
++phoc_gesture_edge_swipe_get_property (GObject    *object,
++                                      guint       property_id,
++                                      GValue     *value,
++                                      GParamSpec *pspec)
++{
++  PhocGestureEdgeSwipePrivate *priv;
++
++  priv = phoc_gesture_edge_swipe_get_instance_private (PHOC_GESTURE_EDGE_SWIPE (object));
++
++  switch (property_id) {
++  case PROP_EDGE_WIDTH:
++    g_value_set_uint (value, priv->edge_width);
++    break;
++  case PROP_MIN_THRESHOLD:
++    g_value_set_double (value, priv->min_threshold);
++    break;
++  case PROP_THRESHOLD_FRACTION:
++    g_value_set_double (value, priv->threshold_fraction);
++    break;
++  default:
++    G_OBJECT_WARN_INVALID_PROPERTY_ID (object, property_id, pspec);
++  }
++}
++
++
++static gboolean
++phoc_gesture_edge_swipe_filter_event (PhocGesture     *gesture,
++                                      const PhocEvent *event)
++{
++  switch (event->type) {
++  case PHOC_EVENT_TOUCH_BEGIN:
++  case PHOC_EVENT_TOUCH_UPDATE:
++  case PHOC_EVENT_TOUCH_END:
++  case PHOC_EVENT_TOUCH_CANCEL:
++    return FALSE;
++  default:
++    /* Touchpad gestures, mouse buttons and motion are not for us */
++    return TRUE;
++  }
++}
++
++
++static gboolean
++phoc_gesture_edge_swipe_get_edge (PhocGestureEdgeSwipe     *self,
++                                  double                    lx,
++                                  double                    ly,
++                                  PhocGestureEdgeSwipeEdge *edge,
++                                  double                   *extent)
++{
++  PhocGestureEdgeSwipePrivate *priv;
++  PhocDesktop *desktop;
++  PhocOutput *output;
++  struct wlr_box box = { 0 };
++  double distances[4];
++  double min;
++  guint nearest;
++
++  priv = phoc_gesture_edge_swipe_get_instance_private (self);
++
++  desktop = phoc_server_get_desktop (phoc_server_get_default ());
++  output = phoc_desktop_layout_get_output (desktop, lx, ly);
++  if (!output)
++    return FALSE;
++
++  wlr_output_layout_get_box (desktop->layout, output->wlr_output, &box);
++
++  distances[PHOC_EDGE_SWIPE_EDGE_LEFT] = lx - box.x;
++  distances[PHOC_EDGE_SWIPE_EDGE_RIGHT] = box.x + box.width - lx;
++  distances[PHOC_EDGE_SWIPE_EDGE_TOP] = ly - box.y;
++  distances[PHOC_EDGE_SWIPE_EDGE_BOTTOM] = box.y + box.height - ly;
++
++  min = distances[PHOC_EDGE_SWIPE_EDGE_LEFT];
++  nearest = PHOC_EDGE_SWIPE_EDGE_LEFT;
++  for (guint i = PHOC_EDGE_SWIPE_EDGE_LEFT + 1; i <= PHOC_EDGE_SWIPE_EDGE_BOTTOM; i++) {
++    if (distances[i] < min) {
++      min = distances[i];
++      nearest = i;
++    }
++  }
++
++  if (min > priv->edge_width)
++    return FALSE;
++
++  *edge = (PhocGestureEdgeSwipeEdge) nearest;
++  if (nearest == PHOC_EDGE_SWIPE_EDGE_LEFT || nearest == PHOC_EDGE_SWIPE_EDGE_RIGHT)
++    *extent = box.width;
++  else
++    *extent = box.height;
++
++  return TRUE;
++}
++
++
++static void
++phoc_gesture_edge_swipe_get_motion (PhocGestureEdgeSwipe *self,
++                                    double                lx,
++                                    double                ly,
++                                    double               *inward,
++                                    double               *tangential)
++{
++  PhocGestureEdgeSwipePrivate *priv;
++
++  priv = phoc_gesture_edge_swipe_get_instance_private (self);
++
++  switch (priv->edge) {
++  case PHOC_EDGE_SWIPE_EDGE_LEFT:
++    *inward = lx - priv->start_lx;
++    *tangential = ly - priv->start_ly;
++    break;
++  case PHOC_EDGE_SWIPE_EDGE_RIGHT:
++    *inward = priv->start_lx - lx;
++    *tangential = ly - priv->start_ly;
++    break;
++  case PHOC_EDGE_SWIPE_EDGE_TOP:
++    *inward = ly - priv->start_ly;
++    *tangential = lx - priv->start_lx;
++    break;
++  case PHOC_EDGE_SWIPE_EDGE_BOTTOM:
++    *inward = priv->start_ly - ly;
++    *tangential = lx - priv->start_lx;
++    break;
++  default:
++    g_assert_not_reached ();
++  }
++}
++
++
++static gdouble
++phoc_gesture_edge_swipe_get_progress (PhocGestureEdgeSwipe *self, double inward)
++{
++  PhocGestureEdgeSwipePrivate *priv;
++
++  priv = phoc_gesture_edge_swipe_get_instance_private (self);
++
++  if (priv->extent <= 0)
++    return 0.0;
++
++  return CLAMP (inward / priv->extent, 0.0, 1.0);
++}
++
++
++static gboolean
++phoc_gesture_edge_swipe_handle_event (PhocGesture     *gesture,
++                                      const PhocEvent *event,
++                                      double           lx,
++                                      double           ly)
++{
++  PhocGestureEdgeSwipe *self = PHOC_GESTURE_EDGE_SWIPE (gesture);
++  PhocGestureEdgeSwipePrivate *priv;
++  PhocGestureClass *parent_class;
++  PhocEventSequence *sequence = NULL;
++  gboolean retval;
++
++  priv = phoc_gesture_edge_swipe_get_instance_private (self);
++  parent_class = PHOC_GESTURE_CLASS (phoc_gesture_edge_swipe_parent_class);
++
++  switch (event->type) {
++  case PHOC_EVENT_TOUCH_BEGIN:
++    sequence = GINT_TO_POINTER (event->touch_down.touch_id);
++    break;
++  case PHOC_EVENT_TOUCH_UPDATE:
++    sequence = GINT_TO_POINTER (event->touch_motion.touch_id);
++    break;
++  case PHOC_EVENT_TOUCH_END:
++    sequence = GINT_TO_POINTER (event->touch_up.touch_id);
++    break;
++  case PHOC_EVENT_TOUCH_CANCEL:
++    sequence = GINT_TO_POINTER (event->touch_cancel.touch_id);
++    break;
++  default:
++    return FALSE;
++  }
++
++  if (event->type == PHOC_EVENT_TOUCH_BEGIN) {
++    PhocGestureEdgeSwipeEdge edge;
++    double extent;
++
++    /* Only track a single touch sequence; a second finger cancels the
++     * gesture so we don't fire while e.g. pinching */
++    if (phoc_gesture_is_active (gesture)) {
++      if (priv->accepted) {
++        g_signal_emit (self, signals[EDGE_SWIPE_END], 0, priv->edge, TRUE);
++        priv->accepted = FALSE;
++      }
++      phoc_gesture_reset (gesture);
++      priv->current_sequence = NULL;
++      return FALSE;
++    }
++
++    if (!phoc_gesture_edge_swipe_get_edge (self, lx, ly, &edge, &extent))
++      /* Touch did not start in the edge band, reject it */
++      return FALSE;
++
++    priv->start_lx = lx;
++    priv->start_ly = ly;
++    priv->edge = edge;
++    priv->extent = extent;
++    priv->accepted = FALSE;
++    priv->current_sequence = sequence;
++    return parent_class->handle_event (gesture, event, lx, ly);
++  } else if (sequence != priv->current_sequence) {
++    /* Not our sequence */
++    return FALSE;
++  }
++
++  if (event->type == PHOC_EVENT_TOUCH_UPDATE) {
++    double inward, tangential, threshold;
++
++    retval = parent_class->handle_event (gesture, event, lx, ly);
++
++    phoc_gesture_edge_swipe_get_motion (self, lx, ly, &inward, &tangential);
++    threshold = MAX (priv->min_threshold, priv->extent * priv->threshold_fraction);
++
++    if (priv->accepted) {
++      g_signal_emit (self, signals[EDGE_SWIPE_UPDATE], 0, priv->edge,
++                     phoc_gesture_edge_swipe_get_progress (self, inward));
++      return TRUE;
++    }
++
++    /* Thumb movements are often arched: only require the gesture to be
++     * more inward than along the edge, not perfectly perpendicular */
++    if (inward >= threshold && inward > fabs (tangential)) {
++      priv->accepted = TRUE;
++      phoc_gesture_set_sequence_state (gesture, sequence, PHOC_EVENT_SEQUENCE_CLAIMED);
++      g_signal_emit (self, signals[EDGE_SWIPE_BEGIN], 0, priv->edge);
++      return TRUE;
++    }
++
++    /* Reject swipes that move away from the edge or travel along it
++     * without making inward progress */
++    if (inward <= -threshold || (inward <= 0 && fabs (tangential) >= threshold)) {
++      phoc_gesture_set_sequence_state (gesture, sequence, PHOC_EVENT_SEQUENCE_DENIED);
++      phoc_gesture_reset (gesture);
++      priv->current_sequence = NULL;
++      return FALSE;
++    }
++
++    return retval;
++  }
++
++  if (event->type == PHOC_EVENT_TOUCH_END) {
++    gboolean accepted = priv->accepted;
++
++    if (!accepted)
++      phoc_gesture_set_sequence_state (gesture, sequence, PHOC_EVENT_SEQUENCE_DENIED);
++    retval = parent_class->handle_event (gesture, event, lx, ly);
++    if (accepted) {
++      g_signal_emit (self, signals[EDGE_SWIPE_END], 0, priv->edge, FALSE);
++      priv->accepted = FALSE;
++    }
++    priv->current_sequence = NULL;
++    return accepted ? TRUE : retval;
++  }
++
++  /* PHOC_EVENT_TOUCH_CANCEL */
++  {
++    gboolean accepted = priv->accepted;
++
++    retval = parent_class->handle_event (gesture, event, lx, ly);
++    if (accepted) {
++      g_signal_emit (self, signals[EDGE_SWIPE_END], 0, priv->edge, TRUE);
++      priv->accepted = FALSE;
++    }
++    priv->current_sequence = NULL;
++    return accepted ? TRUE : retval;
++  }
++}
++
++
++static void
++phoc_gesture_edge_swipe_class_init (PhocGestureEdgeSwipeClass *klass)
++{
++  GObjectClass *object_class = G_OBJECT_CLASS (klass);
++  PhocGestureClass *gesture_class = PHOC_GESTURE_CLASS (klass);
++
++  object_class->set_property = phoc_gesture_edge_swipe_set_property;
++  object_class->get_property = phoc_gesture_edge_swipe_get_property;
++
++  gesture_class->filter_event = phoc_gesture_edge_swipe_filter_event;
++  gesture_class->handle_event = phoc_gesture_edge_swipe_handle_event;
++
++  /**
++   * PhocGestureEdgeSwipe:edge-width:
++   *
++   * The width of the edge band (in layout pixels) in which a touch
++   * down starts an edge swipe.
++   */
++  props[PROP_EDGE_WIDTH] =
++    g_param_spec_uint ("edge-width", "", "",
++                       0, G_MAXUINT, 16,
++                       G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
++
++  /**
++   * PhocGestureEdgeSwipe:min-threshold:
++   *
++   * The minimum inward travel (in layout pixels) a touch has to make
++   * before the edge swipe is accepted.
++   */
++  props[PROP_MIN_THRESHOLD] =
++    g_param_spec_double ("min-threshold", "", "",
++                         0.0, G_MAXDOUBLE, 32.0,
++                         G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
++
++  /**
++   * PhocGestureEdgeSwipe:threshold-fraction:
++   *
++   * The fraction of the output extent perpendicular to the edge a
++   * touch has to travel inward before the edge swipe is accepted.
++   */
++  props[PROP_THRESHOLD_FRACTION] =
++    g_param_spec_double ("threshold-fraction", "", "",
++                         0.0, 1.0, 0.25,
++                         G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
++
++  g_object_class_install_properties (object_class, PROP_LAST_PROP, props);
++
++  /**
++   * PhocGestureEdgeSwipe::edge-swipe-begin:
++   * @self: The gesture
++   * @edge: The screen edge the swipe started at
++   *
++   * Emitted when a swipe starting in the edge band is accepted.
++   */
++  signals[EDGE_SWIPE_BEGIN] =
++    g_signal_new ("edge-swipe-begin",
++                  G_TYPE_FROM_CLASS (klass),
++                  G_SIGNAL_RUN_LAST,
++                  0, NULL, NULL, NULL,
++                  G_TYPE_NONE, 1, PHOC_TYPE_GESTURE_EDGE_SWIPE_EDGE);
++
++  /**
++   * PhocGestureEdgeSwipe::edge-swipe-update:
++   * @self: The gesture
++   * @edge: The screen edge the swipe started at
++   * @progress: The inward progress normalized to the output extent
++   *
++   * Emitted while an accepted edge swipe moves further inward.
++   */
++  signals[EDGE_SWIPE_UPDATE] =
++    g_signal_new ("edge-swipe-update",
++                  G_TYPE_FROM_CLASS (klass),
++                  G_SIGNAL_RUN_LAST,
++                  0, NULL, NULL, NULL,
++                  G_TYPE_NONE, 2, PHOC_TYPE_GESTURE_EDGE_SWIPE_EDGE, G_TYPE_DOUBLE);
++
++  /**
++   * PhocGestureEdgeSwipe::edge-swipe-end:
++   * @self: The gesture
++   * @edge: The screen edge the swipe started at
++   * @cancelled: Whether the touch was cancelled instead of lifted
++   *
++   * Emitted when an accepted edge swipe ends.
++   */
++  signals[EDGE_SWIPE_END] =
++    g_signal_new ("edge-swipe-end",
++                  G_TYPE_FROM_CLASS (klass),
++                  G_SIGNAL_RUN_LAST,
++                  0, NULL, NULL, NULL,
++                  G_TYPE_NONE, 2, PHOC_TYPE_GESTURE_EDGE_SWIPE_EDGE, G_TYPE_BOOLEAN);
++}
++
++
++static void
++phoc_gesture_edge_swipe_init (PhocGestureEdgeSwipe *self)
++{
++  PhocGestureEdgeSwipePrivate *priv;
++
++  priv = phoc_gesture_edge_swipe_get_instance_private (self);
++
++  priv->edge_width = 16;
++  priv->min_threshold = 32.0;
++  priv->threshold_fraction = 0.25;
++}
++
++
++PhocGestureEdgeSwipe *
++phoc_gesture_edge_swipe_new (void)
++{
++  return g_object_new (PHOC_TYPE_GESTURE_EDGE_SWIPE, NULL);
++}
+diff --git a/src/gesture-edge-swipe.h b/src/gesture-edge-swipe.h
+new file mode 100644
+index 0000000..42094e2
+--- /dev/null
++++ b/src/gesture-edge-swipe.h
+@@ -0,0 +1,50 @@
++/*
++ * Copyright (C) 2026 The Phosh Developers
++ *
++ * SPDX-License-Identifier: GPL-3.0-or-later
++ */
++
++#pragma once
++
++#include "gesture-single.h"
++
++G_BEGIN_DECLS
++
++#define PHOC_TYPE_GESTURE_EDGE_SWIPE (phoc_gesture_edge_swipe_get_type ())
++
++G_DECLARE_DERIVABLE_TYPE (PhocGestureEdgeSwipe,
++                          phoc_gesture_edge_swipe,
++                          PHOC, GESTURE_EDGE_SWIPE,
++                          PhocGestureSingle)
++
++/**
++ * PhocGestureEdgeSwipeClass:
++ * @parent_class: The parent class
++ */
++struct _PhocGestureEdgeSwipeClass
++{
++  PhocGestureSingleClass parent_class;
++};
++
++/**
++ * PhocGestureEdgeSwipeEdge:
++ * @PHOC_EDGE_SWIPE_EDGE_LEFT: The touch started at the left screen edge
++ * @PHOC_EDGE_SWIPE_EDGE_RIGHT: The touch started at the right screen edge
++ * @PHOC_EDGE_SWIPE_EDGE_TOP: The touch started at the top screen edge
++ * @PHOC_EDGE_SWIPE_EDGE_BOTTOM: The touch started at the bottom screen edge
++ *
++ * The screen edge a swipe started at.
++ */
++typedef enum {
++  PHOC_EDGE_SWIPE_EDGE_LEFT,
++  PHOC_EDGE_SWIPE_EDGE_RIGHT,
++  PHOC_EDGE_SWIPE_EDGE_TOP,
++  PHOC_EDGE_SWIPE_EDGE_BOTTOM,
++} PhocGestureEdgeSwipeEdge;
++
++#define PHOC_TYPE_GESTURE_EDGE_SWIPE_EDGE (phoc_gesture_edge_swipe_edge_get_type ())
++GType phoc_gesture_edge_swipe_edge_get_type (void);
++
++PhocGestureEdgeSwipe *phoc_gesture_edge_swipe_new (void);
++
++G_END_DECLS
+diff --git a/src/meson.build b/src/meson.build
+index a6d624f..715af84 100644
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -49,6 +49,8 @@ sources = files(
+   'focus-frame.h',
+   'gesture-drag.c',
+   'gesture-drag.h',
++  'gesture-edge-swipe.c',
++  'gesture-edge-swipe.h',
+   'gesture-single.c',
+   'gesture-single.h',
+   'gesture-swipe.c',
+-- 
+2.53.0
+
