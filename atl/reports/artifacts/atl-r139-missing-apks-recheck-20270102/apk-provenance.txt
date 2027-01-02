@@ -1,0 +1,15 @@
+# 两枚语料 APK 取证重取（2027-01-02T16:37–16:39Z，经本机既有 HTTP 代理）
+# 来源均为上游公开 release 资产，文件名/版本与 r139 apk-sdk-table.tsv 所列语料件一致。
+# 本地副本：atl/external/apks/（gitignore；仅工作副本，可随时按下列 URL 重取）
+#
+# spic-v1.4.0.apk
+#   url=https://github.com/herzhenr/spic-android/releases/download/v1.4.0/spic-v1.4.0.apk
+#   bytes=11219447 (与 atl-r139-close-20261228.md §0 记录的 11,219,447 B 一致)
+#   sha256=a9b0036ed4b78b486fcd957fc7038d441cd6e896961ffb6b1bccfd7f03b3e471
+#   package=com.henrikherzig.playintegritychecker versionCode=7 versionName=1.4.0 minSdk=26 targetSdk=33 (与 r139 apk-sdk-table.tsv 26/33 一致)
+#
+# Moonlight.V+.12.14.18.apk
+#   url=https://github.com/qiin2333/moonlight-vplus/releases/download/v12.14.18/Moonlight.V%2B.12.14.18.apk
+#   bytes=28785351
+#   sha256=7535f4377ec475e6689af5c359064949938cb15fa190ad0714c88ec71c48ecf8
+#   package=com.limelight.qiin versionCode=121418001 versionName=12.14.18 minSdk=22 targetSdk=35 (与 r139 apk-sdk-table.tsv 22/35 一致)

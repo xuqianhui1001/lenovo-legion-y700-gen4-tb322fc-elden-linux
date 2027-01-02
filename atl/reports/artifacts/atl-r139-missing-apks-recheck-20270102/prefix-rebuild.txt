@@ -1,0 +1,45 @@
+== r139 guarded 常驻链重建与自检（宿主 x86_64） ==
+base-tree: 由本地 r127+0001 副本复制后套 0002-webview-async-jsdialog.patch（r139 原 nits 基线目录已被外部清理）
+base-prefix: /tmp/atlwork/prefix-fixed（nits 前缀已被外部清理；与基线前缀 diff 仅 3 产物不同）
+art shim: 私有 art 目录，bin/{dalvikvm,dex2oat,dx} 与 framework/dx.jar 取自本地前缀，lib/lib64 指向前缀内 art 库
+command: ATL_ART_OUT=<shim> bash atl/api-impl/scripts/atl-local-gap-audit.sh --build-prefix --base-tree <base> --base-prefix /tmp/atlwork/prefix-fixed --out <out>
+meson/ninja: [144/144] Linking target android-translation-layer, EXIT=0
+apply patches 6: atl-alertdialog-dismiss-20261222(-p1), atl-gap-r69-20261209(-p4), atl-r71-20261209(-p1), atl-r74-20261210-0001(-p1), atl-r74-20261210-0002(-p1), atl-clipboard-read-20261215(-p1)
+gate-after-build:
+  id	class	required	tree	dex	native	prefix	repo	status	note
+  atl-input-accessors-r17-0001	delivery	yes	1	-	3	-	-	present	MR !368 来源；r17/r96 树已带
+  atl-input-accessors-r17-0002	delivery	yes	1	-	3	-	-	present	MR !368 来源；r17/r96 树已带
+  atl-alertdialog-dismiss-20261222	delivery	yes	1	1	-	-	-	present	MR !383；nits 线未含，r138 常驻并回
+  atl-gap-r69-20261209	delivery	yes	1	1	-	-	-	present	r98 首次全量重编丢失；r138 并回
+  atl-r25-input-trace	diagnostic	no	0	-	-	-	-	absent	仅取证诊断日志，非交付件
+  atl-r71-20261209	delivery	yes	1	1	-	-	-	present	r98 丢失；r138 并回（含 ATL_LIFECYCLE_PROBE 只读探针）
+  atl-r71-diagnostic	diagnostic	no	0	-	-	-	-	absent	仅 PiliNara 探针前缀；不进交付
+  atl-r74-20261210-0001	delivery	yes	1	-	-	-	-	present	r98 丢失；r138 并回（dex 侧另以 dexdump 复核：inset (IIII)Landroid/view/WindowInsets;）
+  atl-r74-20261210-0002	delivery	yes	2	1	-	-	-	present	r98 丢失；r138 并回；r139 guarded 形态（minSdk>=14 才抬资源 SDK + 修 --sdk-int 分支）
+  atl-upstream-queueinput-offset-size	delivery	yes	1	-	-	-	-	present	MR !373；r96 树已带（随 004f7175 进 r110 树）
+  atl-upstream-compose-stubs	upstream-draft	no	1	1	-	-	-	present	MR !374 备料（= r69 + r74/0001 合并体，非独立新件）
+  atl-upstream-fragment-activity-created	upstream-draft	no	1	-	-	-	-	present	MR !376 备料（= r71 去探针版）
+  atl-upstream-vk-null-handles	upstream-draft	no	0	-	-	-	-	absent	MR !369；仅上游草稿，未进本地前缀链
+  atl-clipboard-read-20261215	delivery	yes	7	1	3	-	-	present	r109 建；r110 从 atl-r96 树重编时丢失；r138 并回
+  atl-openxr-null-guards-draft	upstream-draft	no	1	-	-	-	-	present	MR !375 备料（与 failfast 同源，可含 ret!=XR_SUCCESS 守卫）
+  atl-runtime-r22-pthread	delivery	no	-	-	0	-	-	absent	bionic_translation 独立仓；只在一次性前缀 ~/.local/atl-20261205-r22，未进 nits/累积前缀
+  atl-runtime-r86-cfg	prefix-install	yes	-	-	-	5	3	present	nits 前缀已带（随前缀副本继承）
+  atl-webview-js-r110	delivery	yes	2	1	-	-	-	present	r110 已带；nits 链已含
+  atl-webview-bridge-r116	delivery	yes	1	1	-	-	-	present	r116 已带；nits 链已含
+  atl-webchrome-client-r121	delivery	yes	1	1	-	-	-	present	r121 已带；nits 链已含
+  atl-webview-state-r127	delivery	yes	1	1	-	-	-	present	r127 已带；nits 链已含
+  atl-webview-dialogs-0001	delivery	yes	2	1	-	-	-	present	r136（0001）已带；nits 链已含
+  atl-webview-dialogs-0002	delivery	yes	1	1	-	-	-	present	r136（0002）已带；nits 链已含
+  atl-webview-client-r135	delivery	no	0	0	-	-	-	absent	平行分支（r127+0001）；与 dialogs 0002 在 WebView.java 尾部冲突；未并回（见报告）
+  atl-opensles-shim-r24	script	no	-	-	-	1	2	present	P0 step5 已装上游 libOpenSLES；shim 脚本保留（已被取代）
+  atl-openxr-failfast-r87	delivery	yes	1	-	1	-	-	present	r87 已带；经 r96 树进 r110 树
+  atl-openxr-forge-r96	delivery	yes	2	-	1	-	-	present	fork-local 探针（非上游）；经 r96 树进 r110 树
+  summary	rows=27	required=18	missing_required=0	absent_total=5	missing_ids=none
+  [atl-local-gap-audit.sh] gate PASS：rows=27 required=18 missing_required=0
+classes.dex sha256: 11a74200945206e45f7ba06535e4902e06763e061ff69f77dd6a81cbf9854fff (与 r139 报告所记 r139 jar classes.dex sha 11a74200… 一致)
+rebuilt prefix artifacts sha256:
+  # 2027-01-02T16:46:05Z 构建产物 sha256
+  7403033d7c99d3454a7f827bf3521ddf2eaa21123771bed2080d892e3b0a0e7f  $REPO/device/out/atl-coverage-r139-recheck/out/prefix-cumulative/lib/x86_64-linux-gnu/java/dex/android_translation_layer/api-impl.jar
+  8d624728c371e76aa9e6017db6bd5abf99177b7518d4522249c3870953914c3c  $REPO/device/out/atl-coverage-r139-recheck/out/prefix-cumulative/lib/x86_64-linux-gnu/java/dex/android_translation_layer/natives/libtranslation_layer_main.so
+  281c0f368f2a83ee135e0479312f4a659e1f5b28ed227f4f5c9679b4df167da7  $REPO/device/out/atl-coverage-r139-recheck/out/prefix-cumulative/bin/android-translation-layer
+note: r139 原 prefix-cumulative 目录（jar a6523f18…）已被外部清理，无法做原生 .so/可执行件的字节对照；jar sha 差异仅来自打包/时间戳（classes.dex 逐字相同），本窗以重建前缀 gate PASS + 两枚实测完成补数。

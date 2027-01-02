@@ -51,9 +51,10 @@ claim to support.
   - guarded default: `sdk_int=14 resources_sdk_int=29`;
   - `--sdk-int 20`: `sdk_int=20 resources_sdk_int=20` (before: `20/9`);
   - `--sdk-int 9`: `sdk_int=9 resources_sdk_int=9`.
-- 16-APK corpus matrix: 14/16 re-run on the guarded prefix (2 APKs unavailable at re-run time, noted below);
-  strict `attribution=ran_ok && signal=0`: 11/14 measured (12/16 expected incl. `spic-v1.4.0` unchanged from the
-  unguarded baseline; `Moonlight.V+.12.14.18` stays `signal=1` for its pre-existing arm64-only library).
+- 16-APK corpus matrix on the guarded prefix: 16/16 re-run (the two APKs temporarily missing during the first r139
+  run were re-fetched from their public release assets and re-run); strict `attribution=ran_ok && signal=0`:
+  **12/16** (`Moonlight.V+.12.14.18` stays `signal=1` so strict=0 for its pre-existing arm64-only library;
+  `oculus_vr_gl2*` fail on the missing OpenXR runtime and `sample_unity_app` on Vulkan WSI, all pre-existing).
 
 ### Risks / open questions
 

@@ -5,6 +5,8 @@
 
 ## 进度与下一步
 
+**2027-01-02 · r139 两枚缺失 APK 复取补跑，strict 12/16 证实。** [补跑报告](reports/atl-r139-missing-apks-recheck-20270102.md)：经代理重取公开 release 的 spic（11,219,447 B）与 Moonlight V+ 12.14.18，重建 guarded 常驻链（ninja 144/144、gate PASS `required=18 missing=0`、`classes.dex` 同 r139 `11a74200…`）后 headless 补跑：spic `5-window/ran_ok` strict=1；Moonlight `5-window/ran_ok` signal=1 strict=0（既有 arm64-only `libmoonlight-core.so` 缺失，GLES1 HACK 行未计 gl）。16 枚 strict **12/16**、`attribution=ran_ok` 13/16；非 `ran_ok` 仍 3 枚（unity + oculus×2）。host-only、未上机/未外发；大构建目录已清，只剩小件证据与 `atl/external/apks/` 工作副本。
+
 **2027-01-02 · !383 候选 arm64 单窗通过。** [arm64 候选](reports/atl-383-dedup-arm64-20270102.md)：私有无头单窗用配对 jar `6a5ddd81…` + 仅加 `0002` 的 arm64 native `40eba90f…`，OK/Cancel 各 `performClick` 1、同实例 `onDismiss` 各 1；同实例重显后直接 `dismiss` 再通知 1 且 1.5 s 后不可见；无按钮 `hide` 0/1。28 行回执过 `check.py` 普通/优化 0，停后重采一致、尾段 0、fatal 0；3 快照一致、私有目录已清、租约释放。GTK4 销毁后重显与 hide-on-close 机理见 [离线实证](reports/atl-383-dedup-offline-20270102.md)。仅合成内调、宿主交叉工具链与在役库非字节同版；未更新 MR/未部署，待父审。[设备三臂](reports/atl-dialog-dismiss-device-20270102.md)保留为先前反例。
 
 - [其他七份 MR](reports/atl-copy-review-20261230.md)：!368/369 等评审；!373 补 arm64 解码，!374/375/376 逐项验行为。!374 拆分与署名、!379 是否补实测描述待本人决定。
@@ -27,8 +29,9 @@
     16 枚复跑 14/16 实测 + 2 枚 APK 输入缺失未证实，multitouch 回 ran_ok，strict 11/14 实测）：
     `atl/reports/atl-sdk-guard-r139-20261228.md`（证据 `atl/reports/artifacts/atl-sdk-guard-r139-20261228/`；
     `--sdk-int` 探针 `atl/api-impl/scripts/atl-sdk-int-probe.sh` + `atl/api-impl/probes/atl-sdk-int/`，
-    上游备料 `atl/api-impl/drafts/atl-upstream-20261228-r139-sdk-guard/`；收尾（两枚缺失 APK 不可取回、
-    未证实结论保持、#131 只读现查 opened/0 评论）见 `atl/reports/atl-r139-close-20261228.md`）
+    上游备料 `atl/api-impl/drafts/atl-upstream-20261228-r139-sdk-guard/`；收尾（当时两枚缺失 APK 不可取回）见
+    `atl/reports/atl-r139-close-20261228.md`；2027-01-02 经代理重取补跑证实 strict 12/16 见
+    `atl/reports/atl-r139-missing-apks-recheck-20270102.md`；#131 仍 opened/0 评论）
 - `runtime/`：**运行时/沙箱/自编链/资源 SDK（跨功能面工具链）**
   - `patches/{atl-20261205-r22,atl-gap-r86-20261212}`、`drafts/atl-resources-sdk-issue-20261220/`
   - `scripts/{atl-run.sh,atl-sandbox.sh,atl-sandbox-matrix.sh,atl-sandbox-tmpdir.sh,atl-p0-build.sh,atl-wrap-repro.sh,atl-pthread-probe.sh,atl-desktop.sh}`
@@ -52,7 +55,7 @@
 - 各功能面下 `patches/`：ATL 上游补丁系列；`drafts/`：上游草稿；`scripts/`：功能探针/复现/构建脚本；`reports/`：报告与证据。
 - 主线台账：`upstream/versions/upstream-watch.tsv`（ATL 8 条 in-flight MR）；轮次报告与 artifacts 在 `atl/reports/`。
 - 不收：droidloom/Waydroid 运行时、设备镜像、含 `elden` 名的设备 profile（留 y700）
-- `external/`（gitignore，仅本地）：ATL 大件工作区收归——`atl-arm64/`（arm64 交叉 rootfs/工具链，7.2G）、`atl-review-dialogs-20261221/`（对话框复核前缀/探针/证据，1.8G）、`projects/armlinux-atl/`（外部 clone + `out` 软链）；`~/atl-arm64`、`~/atl-review-dialogs-20261221`、`~/projects` 留同名软链指向此处（文档内绝对路径继续可用，2026-12-22 迁入）
+- `external/`（gitignore，仅本地）：ATL 大件工作区收归——`atl-arm64/`（arm64 交叉 rootfs/工具链，7.2G）、`atl-review-dialogs-20261221/`（对话框复核前缀/探针/证据，1.8G）、`projects/armlinux-atl/`（外部 clone + `out` 软链）、`apks/`（r139 两枚语料 APK 工作副本，39M）；`~/atl-arm64`、`~/atl-review-dialogs-20261221`、`~/projects` 留同名软链指向此处（文档内绝对路径继续可用，2026-12-22 迁入）
 
 ## 上游
 Android Translation Layer 上游 GitLab（MR/issue 台账见 `reports/atl-*` 与 `upstream/versions/upstream-watch.tsv`）。

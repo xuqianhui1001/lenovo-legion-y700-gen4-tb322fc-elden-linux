@@ -1,0 +1,15 @@
+[atl-sandbox.sh] 跑 Moonlight.V+.12.14.18.apk（sandbox=bwrap profile=lob-remake timeout=120s 宿主 DISPLAY=:0 已剥离）→ $REPO/device/out/atl-coverage-r139-recheck/runs/Moonlight.V+.12.14.18
+[atl-sandbox.sh] OpenSLES shim：关（对照档）
+[atl-sandbox.sh] 内层 rc=134（REFUSE ⇒ 2）
+apk=Moonlight.V+.12.14.18.apk
+stage=5-window
+attribution=ran_ok
+counters=java=0 native=0 gl=0 vulkan=0 webview=0 service=6 lifecycle=3 signal=1
+atl_rc=134 inner_rc=134 window_hit=1
+window_hits=|Moonlight V+|558093
+sandbox=bwrap(ro: /usr /etc $REPO/device/out/atl-coverage-r139-recheck/out/prefix-cumulative $REPO/device/out/atl-coverage-r139-recheck/art; rw: $REPO/device/out/atl-coverage-r139-recheck/runs/Moonlight.V+.12.14.18/appdata $REPO/device/out/atl-coverage-r139-recheck/runs/Moonlight.V+.12.14.18/art-cache $REPO/device/out/atl-coverage-r139-recheck/runs/Moonlight.V+.12.14.18/home $REPO/device/out/atl-coverage-r139-recheck/runs/Moonlight.V+.12.14.18/tmp)
+opensles=off
+net_isolate=0
+atl_args=none
+profile=lob-remake host_display_stripped=yes (WAYLAND_DISPLAY 断言为空, DISPLAY!=:0) GDK_BACKEND=x11
+raw=$REPO/device/out/atl-coverage-r139-recheck/runs/Moonlight.V+.12.14.18/raw

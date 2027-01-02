@@ -17,9 +17,11 @@
 
 - `--sdk-int` 探针 `--check`：**4/4 PASS**（guarded default 14/29、`--sdk-int 20` 20/20、`--sdk-int 9` 9/9；
   r138 基线 `--sdk-int 20` = 20/9 旧撕裂）→ `atl/reports/artifacts/atl-sdk-guard-r139-20261228/sdk-int-check.log`
-- 16 枚语料：14/16 实测（multitouch 回 `5-window/ran_ok`；flower/demo/gd 不回归；spic/Moonlight 两枚 APK 输入在
-  复跑期间从盘上消失 ⇒ `missing`/未证实）→ `atl/reports/atl-sdk-guard-r139-20261228.md` §3，
-  `atl/reports/artifacts/atl-sdk-guard-r139-20261228/matrix-full-16of16.tsv`
+- 16 枚语料：r139 首跑 14/16 实测（multitouch 回 `5-window/ran_ok`；flower/demo/gd 不回归；spic/Moonlight 两枚
+  当时输入缺失）→ `atl/reports/atl-sdk-guard-r139-20261228.md` §3；2027-01-02 经代理重取两枚公开 release APK
+  补跑（guarded 链重建 gate PASS、`classes.dex` 同 `11a74200…`）：spic strict=1、Moonlight strict=0（`signal=1`）
+  ⇒ 16 枚 **strict 12/16** 证实（`attribution=ran_ok` 13/16）→ `atl/reports/atl-r139-missing-apks-recheck-20270102.md`，
+  `atl/reports/artifacts/atl-r139-missing-apks-recheck-20270102/matrix-two-rows.tsv`
 
 ## 证据指针
 

@@ -1,0 +1,3 @@
+apk	stage	attribution	window_hit	atl_rc	counters	strict_ran_ok	quality
+spic-v1.4.0.apk	5-window	ran_ok	1	124	java=0 native=0 gl=0 vulkan=0 webview=0 service=0 lifecycle=3 signal=0	1	ran_ok
+Moonlight.V+.12.14.18.apk	5-window	ran_ok	1	134	java=0 native=0 gl=0 vulkan=0 webview=0 service=6 lifecycle=3 signal=1	0	ran_ok

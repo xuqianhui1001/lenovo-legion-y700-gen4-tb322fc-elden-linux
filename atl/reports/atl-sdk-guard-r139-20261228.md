@@ -185,3 +185,7 @@ Moonlight.V+.12.14.18.apk	missing	missing	0	0		0	non-ran_ok:missing
 - 运行产物（gitignored）：`device/out/atl-coverage-r139-20261228/{src,prefix-cumulative,runs,pc,matrix.tsv,runlog.txt,audit-after-build.tsv,gate-r139.log,selftest-audit.log,patch-chain-dryrun.log,prefix-artifacts.sha256,prefix-vs-base.diff}`；
   `device/out/atl-sdkint-probe-20261228/{atl-sdk-int-probe.apk,check.log,check-default,check-sdk20,check-sdk9,baseline-sdk20}`。
 - `atl/README.md`：`api-impl/` 小节指针已更新（r139 完成）。
+
+## 8. 后续（2027-01-02）
+
+两枚缺失 APK 已可在网络恢复后从公开 release 重取补跑（重建 guarded 常驻链 `classes.dex` 同 `11a74200…`、gate PASS）：`spic-v1.4.0` strict=1、`Moonlight.V+.12.14.18` strict=0（`signal=1` 既有库缺失）⇒ 16 枚 strict **12/16** 证实、`attribution=ran_ok` 13/16。详见 [atl-r139-missing-apks-recheck-20270102.md](atl-r139-missing-apks-recheck-20270102.md)；本节不改 §3 原始 14/16 与 §6 当时未证实记录。

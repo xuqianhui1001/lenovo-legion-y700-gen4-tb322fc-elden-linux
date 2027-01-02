@@ -54,7 +54,9 @@ v14+ 资源集，抬到 targetSdk 不引入新的主题变体风险；同时 pre
 ### 3.2 16 枚语料全量复跑（r139 前缀）
 
 见 `atl/reports/atl-sdk-guard-r139-20261228.md` §3（16 行 matrix 与逐枚归因）；strict 口径
-`attribution=ran_ok 且 signal=0`。
+`attribution=ran_ok 且 signal=0`。2027-01-02 经代理重取当时缺失的 `spic-v1.4.0` / `Moonlight.V+.12.14.18`
+并补跑：spic strict=1、Moonlight strict=0 ⇒ 16 枚 **strict 12/16** 证实（`attribution=ran_ok` 13/16）→
+`atl/reports/atl-r139-missing-apks-recheck-20270102.md`。
 
 ## 4. 已知边界 / 未证实
 
@@ -63,12 +65,15 @@ v14+ 资源集，抬到 targetSdk 不引入新的主题变体风险；同时 pre
 - 上游 #131（本变更方向的来源 issue）**未获维护者回复（0 评论）⇒ 方向未证实**；若维护者选择
   「跟 SDK_INT」或「平台常量」，应撤回 0002 而非采用本形态。
 - **未上机**：全部读数来自宿主 x86-64 + vscreen headless `lob-remake`；真机（Android 4.4 / 5+）行为未证实。
+- **前缀同版边界**：r139 原前缀目录已被外部清理；2027-01-02 补跑用重建前缀（gate PASS 18/18、`classes.dex` 同 r139
+  `11a74200…`），native `.so`/可执行件为同源重编，非逐字节对照。
 
 ## 5. 证据指针
 
 - 取舍 triage（机制 + 方案枚举）：`atl/reports/atl-r74-0002-triage-20261228.md`
 - r138 审计/基线 matrix：`atl/reports/atl-gap-audit-r138-20261228.md` §4
 - r139 落地报告：`atl/reports/atl-sdk-guard-r139-20261228.md`
+- r139 两枚缺失 APK 重取补跑：`atl/reports/atl-r139-missing-apks-recheck-20270102.md`
 - 原型 A/B 判据：`atl/reports/artifacts/atl-r74-0002-triage-20261228/verdicts-ab-prototype.txt`
 - 上游 #131 草案/发送记录：`atl/runtime/drafts/atl-resources-sdk-issue-20261220/{DRAFT.md,SENT.md}`
 - 综合补丁：`upstream-master-sdk-guard.patch`（本目录）；guard-only 增量：`delta-vs-r138-unguarded.patch`

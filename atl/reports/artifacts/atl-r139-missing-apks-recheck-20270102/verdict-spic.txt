@@ -1,0 +1,12 @@
+apk=spic-v1.4.0.apk
+stage=5-window
+attribution=ran_ok
+counters=java=0 native=0 gl=0 vulkan=0 webview=0 service=0 lifecycle=3 signal=0
+atl_rc=124 inner_rc=124 window_hit=1
+window_hits=|Simple Play Integrity Checker|523178;|com.henrikherzig.playintegritychecker|523178
+sandbox=bwrap(ro: /usr /etc $REPO/device/out/atl-coverage-r139-recheck/out/prefix-cumulative $REPO/device/out/atl-coverage-r139-recheck/art; rw: $REPO/device/out/atl-coverage-r139-recheck/runs/spic-v1.4.0/appdata $REPO/device/out/atl-coverage-r139-recheck/runs/spic-v1.4.0/art-cache $REPO/device/out/atl-coverage-r139-recheck/runs/spic-v1.4.0/home $REPO/device/out/atl-coverage-r139-recheck/runs/spic-v1.4.0/tmp)
+opensles=off
+net_isolate=0
+atl_args=none
+profile=lob-remake host_display_stripped=yes (WAYLAND_DISPLAY 断言为空, DISPLAY!=:0) GDK_BACKEND=x11
+raw=$REPO/device/out/atl-coverage-r139-recheck/runs/spic-v1.4.0/raw
