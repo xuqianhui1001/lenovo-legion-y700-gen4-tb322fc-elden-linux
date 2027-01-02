@@ -33,6 +33,11 @@
 
 > 回滚：`reset --hard ea9fe3d5` + `push --force-with-lease`，或关闭 `!46`；仓内 = `git checkout -- patches-userland/droid-juicer-elden-20261203/`。
 
+## 2027-01-02 隔离根实跑（补 F4 / 20 件落点）
+
+- 用源编 droid-juicer 0.4.3（base `a160267`）+ 本目录配置在 bwrap 临时根实跑：20/20 firmware 与源逐字节一致（19 件 `extract_path` + 1 件 `/usr/share/qcom/sm8750/LENOVO/TB322FC/sensors/sns_reg.conf`），`status.json` 20 files / 2 folders，无 WARN；folders `sensors/config/` 139 json、扁平 `sensors/registry/` 343 文件，F4 层级语义确认。可复跑：`distro/scripts/check-droid-juicer-46-isolated.sh`；记录见 `distro/reports/droid-juicer-46-isolated-check-20270102.md`。
+- 边界：mount 由 LD_PRELOAD 桩；真实 `super`→dm 映射、驱动取件、真机首启仍未验（传感器根与 `hexagonrpcd-patched` 打包欠账见报告 §2）。
+
 ## 仍未验（诚实限定）
 
 - 整表 20 件的出处：本机只能复核 2 件（live `/lib/firmware` 的 vpu 与 ath12k 目录），其余依赖原厂清单与 `!46` 的分区判断。

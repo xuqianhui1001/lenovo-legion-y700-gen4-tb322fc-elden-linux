@@ -5,9 +5,11 @@
 
 ## 进度与下一步
 
-**2027-01-02 · Mobian。** [droid-juicer !46](mobian/droid-juicer-elden-20261203/README.md) 已在原 MR 修正 GPU 固件目的目录，`03966c9f` 的 [CI 通过，仍待合入](../upstream/versions/upstream-watch.tsv)。当时设备没有可运行的 droid-juicer，不能把 CI 当成固件提取成功。
+**2027-01-02 · Mobian / droid-juicer !46 隔离实跑。** [隔离核对报告](reports/droid-juicer-46-isolated-check-20270102.md) 用源编 0.4.3 + `03966c9` 配置在 bwrap 临时根实跑：20 件 firmware 与源逐字节一致（19 件 `extract_path` + sensor 绝对目标）、`status.json` 20 files / 2 folders、无 WARN；folders 落点确认为 `sensors/config/`（139）与扁平 `sensors/registry/`（343），源码审计 F4 关闭。新增可复跑门 [scripts/check-droid-juicer-46-isolated.sh](scripts/check-droid-juicer-46-isolated.sh)（`PASS=9 FAIL=0`）。当时设备没有可运行的 droid-juicer，CI 不等于固件提取成功。
 
-**下一步**：先用隔离根按[源码审计](../device/reports/droid-juicer-46-source-audit-20261226.md)逐项核 20 件固件、两处目录的复制层级和传感器实际服务根；有目标包后再核动态分区映射和驱动取件。改启动内容时同步核 [initramfs](scripts/check-init.sh) 与[用户态装机清单](packaging/elden-userland/MANIFEST.tsv)，不要只改装机副本。
+**传感器根不一致（待修）**：droid-juicer/固件包写 `/usr/share/qcom/sm8750/LENOVO/TB322FC/sensors`，现役 `elden-sensorspd-start` 却用 `-R /var/lib/hrpcd-root/`；`stage.sh` 未建 `/var/lib/hrpcd-root`，且 `hexagonrpcd-patched` 不在 MANIFEST/sources/stage 安装面（详见[报告 §2](reports/droid-juicer-46-isolated-check-20270102.md)）。
+
+**下一步**：先把 `hexagonrpcd-patched` 纳入可重建源/打包、并给 `stage.sh` 补传感器根兼容链接/门禁（改启动内容时同步核 [initramfs](scripts/check-init.sh) 与[用户态装机清单](packaging/elden-userland/MANIFEST.tsv)）；有目标包/上机窗口后再核真实 super→`/dev/mapper/vendor_a` 映射与驱动取件，以及 !46 合入。
 
 ## 目录
 
