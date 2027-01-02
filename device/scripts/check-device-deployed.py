@@ -99,6 +99,20 @@ def parse_probe(text):
     return sec
 
 
+LOCK_WRAPPER_ENV = '_CHECK_DEVICE_DEPLOYED_LOCK_WRAPPER'
+
+
+def ensure_device_gate(host, user):
+    """经 device-lock.sh 运行：隔离门与共享设备锁先于任何 ssh/落盘生效。"""
+    if os.environ.get(LOCK_WRAPPER_ENV) == '1':
+        return
+    lock_sh = os.path.join(SELFDIR, 'device-lock.sh')
+    env = dict(os.environ)
+    env['TAB'] = '%s@%s' % (user, host)
+    env[LOCK_WRAPPER_ENV] = '1'
+    os.execvpe(lock_sh, [lock_sh, sys.executable, os.path.abspath(__file__)] + sys.argv[1:], env)
+
+
 def run_ssh(host, port, user):
     """返回 (sections 或 None, 失败原因)。"""
     cmd = ['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=8']
@@ -358,6 +372,7 @@ def main(argv):
             return 1
         result = make_report(evaluate(sections, rows, expect), a.host, a.ssh_port, 'fixture')
     else:
+        ensure_device_gate(a.host, a.user)
         rows = load_registry(REGISTRY)
         if not rows:
             print('[FAIL] 读不到 kernel/build/versions/vk-registry.tsv（缺 {REGISTRY}）'.format(REGISTRY=REGISTRY), file=sys.stderr)

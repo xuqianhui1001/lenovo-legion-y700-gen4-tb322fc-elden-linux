@@ -12,9 +12,11 @@
 #
 # usage: device/scripts/gui-stress.sh [seconds]     默认 600；主机侧请再套一层 timeout
 set -uo pipefail
-cd "$(dirname "$0")/../.."
+ROOT=$(cd "$(dirname "$0")/../.." && pwd); cd "$ROOT"
 SECS=${1:-600}
 TAB=${TAB:-root@192.168.7.1}
+. "$ROOT/device/scripts/lib-device-lock.sh"
+device_quarantine_check || exit 1
 OUT=device/logs/gui-stress-$(date +%Y%m%d-%H%M%S); mkdir -p "$OUT"
 S() { timeout "${2:-60}" device/scripts/device-lock.sh ssh -o StrictHostKeyChecking=no "$TAB" "$1"; }
 

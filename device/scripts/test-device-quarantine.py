@@ -4,6 +4,8 @@
 No adb/fastboot/ssh/device access: every such client is replaced by a stub that
 only records the call. All state lives in private temporary directories.
 """
+import fcntl
+import json
 import os
 from pathlib import Path
 import shutil
@@ -220,7 +222,12 @@ class Quarantine(unittest.TestCase):
             ([ 'bash', SCRIPTS / 'bl-unlock.sh', dummy_img ], 1, 'bl-unlock.sh'),
             ([ 'bash', SCRIPTS / 'arm-console-run.sh', dummy_img, 'quarantine-test', '0' ], 1,
              'arm-console-run.sh', {'FB_BIN': str(self.stub / 'fastboot')}),
+            ([ sys.executable, SCRIPTS / 'check-device-deployed.py', '--host', '192.0.2.7',
+               '--no-write' ], 1, 'check-device-deployed.py'),
+            ([ 'bash', SCRIPTS / 'gui-stress.sh', '1' ], 1, 'gui-stress.sh'),
         ]
+        gui_logs = ROOT / 'device/logs'
+        gui_before = {p.name for p in gui_logs.glob('gui-stress-*')} if gui_logs.is_dir() else set()
         for item in fixtures:
             argv, want, label = item[:3]
             extra = dict(item[3]) if len(item) > 3 else {}
@@ -235,6 +242,32 @@ class Quarantine(unittest.TestCase):
                       (self.tmp / 'fixture-out' / 'summary.txt').read_text())
         self.assertIn('status=BLOCKED',
                       (self.tmp / 'fixture-held-out' / 'summary.txt').read_text())
+        gui_after = {p.name for p in gui_logs.glob('gui-stress-*')} if gui_logs.is_dir() else set()
+        self.assertEqual(gui_after, gui_before, 'gui-stress created logs before quarantine gate')
+
+    def test_check_device_deployed_takes_device_lock(self):
+        argv = [sys.executable, SCRIPTS / 'check-device-deployed.py',
+                '--host', '192.0.2.7', '--no-write']
+        # 先独占共享设备锁：入口必须等待/失败，且在拿锁前不启动任何 ssh。
+        fd = os.open(self.lock, os.O_RDWR | os.O_CREAT, 0o600)
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        try:
+            r = self.cmd(argv, env=self.env(LOCK_WAIT='0'))
+            self.assertEqual(r.returncode, 1, (r.stdout, r.stderr))
+            self.assertIn('device busy', r.stderr)
+            self.no_calls()
+        finally:
+            fcntl.flock(fd, fcntl.LOCK_UN)
+            os.close(fd)
+        # 释放后走正常路径：桩 ssh 失败 ⇒ SKIP rc=0，且只对指定目标发起一次调用。
+        r = self.cmd(argv, env=self.env(LOCK_WAIT='0'))
+        self.assertEqual(r.returncode, 0, (r.stdout, r.stderr))
+        self.assertIn('SKIP', r.stdout)
+        calls = [ln for ln in self.calls.read_text().splitlines()
+                 if ln.startswith(str(self.stub))]
+        self.assertEqual(len(calls), 1, calls)
+        self.assertIn('ssh -o BatchMode=yes', calls[0])
+        self.assertIn('root@192.0.2.7', calls[0])
 
     def test_offline_modes_still_run_under_quarantine(self):
         self.assertEqual(self.cmd([QUAR, 'set', '--reason', 'q']).returncode, 0)
@@ -248,6 +281,30 @@ class Quarantine(unittest.TestCase):
             (['bash', SCRIPTS / 'zero-to-desktop-check.sh', '--dry-run'], 'zero-to-desktop dry-run'),
             (['bash', SCRIPTS / 'device-regression.sh', '--dry-run'], 'device-regression dry-run'),
         ]
+        deploy_fixture = self.tmp / 'deploy-fixture.json'
+        deploy_fixture.write_text(json.dumps({
+            'expect_vk': 'vk1',
+            'registry': [['vk1', '7.0.0-test']],
+            'sections': {
+                'UNAME': ['7.0.0-test'],
+                'MODDIR': ['yes'],
+                'MODCOUNT': ['1'],
+                'VERMAGIC': ['7.0.0-test'],
+                'WPCTL': ['Sinks:', '  Speaker', 'Sources:', '  Microphone'],
+                'FASTRPC': ['present'],
+                'QRTR': ['1'],
+                'VIDEO_DEV': ['2'],
+                'VIDEO_SYS': ['2'],
+                'SMR': ['0'],
+                'DRM': ['card0-DSI-1:connected'],
+                'WIFI': ['    inet 192.0.2.7/24'],
+                'UPTIME': ['100'],
+                'BT': ['hci0', 'Powered: yes'],
+            },
+        }))
+        cases.append(([sys.executable, SCRIPTS / 'check-device-deployed.py',
+                       '--input', deploy_fixture, '--json', '--no-write'],
+                      'check-device-deployed input'))
         for argv, label in cases:
             with self.subTest(mode=label):
                 if self.calls.exists():

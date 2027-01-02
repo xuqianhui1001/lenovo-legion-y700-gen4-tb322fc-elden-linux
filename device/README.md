@@ -17,6 +17,8 @@
 
 **2027-01-02 · dev-lease 接入隔离记录。** 外部 host-budget 的 [dev-lease](../../agent-utility/local-scripts/host-budget/lib/dev_lease.py) 新增可选 `quarantine` 绝对路径配置，并在本机 y700 配置指向默认隔离记录；`run`/`take`（含 `recover`）在取板锁、排队、碰桥锁前与发布租约前均按存在性 fail closed，等待者在获准前复查且不执行命令。[离线回归](../../agent-utility/local-scripts/host-budget/test/test_dev_lease.py) 19/19（普通与优化）、android 确认 12/12、smoke/b2 均过。见[集成报告](reports/dev-lease-quarantine-20270102.md)。仍未在真实状态目录设记录或做真机跨入口实测；状态查询仍可能显示 `free`，以 `run` 拒绝为准。
 
+**2027-01-03 · 隔离门再补两处入口。** [check-device-deployed.py](scripts/check-device-deployed.py) 真跑改经 `device-lock.sh` 并按实际目标设 `TAB`，共享锁与隔离记录先于 SSH/落盘生效（`--input` 离线复算保持可用）；[gui-stress.sh](scripts/gui-stress.sh) 在日志目录与预告睡眠前过隔离门。见[隔离门再补两处](reports/device-quarantine-deployed-gui-20270103.md)。[隔离回归](scripts/test-device-quarantine.py) 普通/优化各 8/8（17 个调用场景），fixture 32/32、device-regression 49/49、fb-boot 4/4。仅宿主离线；无真实状态目录操作，真机跨入口实测未做。
+
 **下一步：生产只读首窗 0/1。** 按[首窗清单](reports/hw-scheduler-decision-20270102.md#首个实机小窗的上线清单非执行指令)仍需板侧原子独占领取、续持与到期冻结，故障后全局隔离的真机跨入口实测，以及同包 J1–4 QEMU 与独立恢复路径；满足前不接真机首窗。同一启动内记录身份、熄屏 Off/4、远端残留、进程退出与释放；回执不明不重放。此项只验调度器，不阻塞其他真机任务。
 
 ## 目录
