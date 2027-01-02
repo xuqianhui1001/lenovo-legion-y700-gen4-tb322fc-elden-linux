@@ -7,7 +7,9 @@
 
 ## 进度与下一步
 
-**2027-01-02 · 引导链。** [补丁台账](versions/patches-uefi-status.tsv)本地补登 7 个目录，覆盖 119/119；[全链烟测](../device/scripts/qemu-full-chain-smoke.sh)缺镜像时提示显式指定，不再依赖旧 vk188；改动后复验默认全链 4/4、菜单 QMP Q-1..Q-6 全绿（L2 主机轨，见[家务报告](reports/uefi-housekeeping-20270102.md)）。[脚本自检](grub-esp/scripts/selftest-uefi-scripts.sh) 35/35。
+**2027-01-03 · 引导链。** [`uefi-flashed-trial.sh`](mu-silicium/scripts/uefi-flashed-trial.sh) 现盘硬化：目标槽 `--slot a|b`（缺省由 `--part` 后缀推断，矛盾/无槽先拒绝）、`set_active`/`mark-successful`/getvar 读回不再写死 a、`dtbo_a` 清零需显式 `--yes-wipe-dtbo-a`、新增零设备 `--dry-run`；[离线自检](grub-esp/scripts/selftest-uefi-scripts.sh) 57/57（见[硬化报告](reports/uefi-flashed-trial-hardening-20270103.md)）。
+
+**2027-01-02 · 引导链。** [补丁台账](versions/patches-uefi-status.tsv)本地补登 7 个目录，覆盖 119/119；[全链烟测](../device/scripts/qemu-full-chain-smoke.sh)缺镜像时提示显式指定，不再依赖旧 vk188；改动后复验默认全链 4/4、菜单 QMP Q-1..Q-6 全绿（L2 主机轨，见[家务报告](reports/uefi-housekeeping-20270102.md)）。
 
 - **菜单**：[GRUB 夹具](reports/uefi-grub-menu-fixture-20261231.md)已有 QEMU 正反对照。下一步用真实按键和屏幕核选项、超时与实际去向；缺实物夹具。`recovery_b` 和 BCB 持久部署另需确认、备份、回滚和读回。
 - **保留区**：[p71 实机已复现 initrd 覆盖 ramoops](reports/pstore-mu-uefi-initrd-overlap-repro-20261231.md)，不能代签菜单或内核修订。[Mu 问题草稿](drafts/pstore-mu-uefi-initrd-overlap-20261231/ISSUE-DRAFT.md)已补 2027-01-02 查重/通道/频率证据与预检（FAIL=0 WARN=5，receipt 4h 有效期内）；仍未外发，待用户核对并按发送时点重跑门禁。
@@ -30,6 +32,7 @@
 
 - **GRUB 菜单夹具机检验收（2026-12-31，QEMU/QMP 阳性+阴性臂 PASS，真机 HIL 未执行）** → `reports/uefi-grub-menu-fixture-20261231.md`
 - **Mu UEFI 把 initrd 分配进 DTB `ramoops` 保留区真机复现（2026-12-31，p71 + ESP/GRUB）** → `reports/pstore-mu-uefi-initrd-overlap-repro-20261231.md`
+- **`uefi-flashed-trial.sh` 槽位/DTBO 写门硬化（2027-01-03，离线自检 57/0，未上机）** → `reports/uefi-flashed-trial-hardening-20270103.md`
 - **UEFI 双系统引导可行性与部署路线（最新）** → `reports/uefi-dual-boot-survey-20261225.md`（结论、当前盘面基线、分步 P0–P4、回滚与读回判据）
 - **p69/pc1 定版件与补丁栈现状** → `mu-silicium/patches/README.md`（p69 = `38202e12…`，67 194 880 B；pc1 = `40d43397…`）
 - **ESP/GRUB/双系统菜单 Android 侧摘要** → `Android/reference/uefi-bslot/README.md`（只留摘要指针，原件在本目录）
@@ -38,6 +41,7 @@
 - `grub-esp/scripts/esp-install-grub.sh` / `esp-put-loader.sh` / `esp-apply.sh` 已于 **2026-12-27 适配现盘**：默认 ESP = `/dev/disk/by-partlabel/vendor_boot_b`（LUN4）、拒绝 `/dev/sda18`/`pstoreblk`/`--part eldenesp`、`esp-install-grub.sh`/`esp-put-loader.sh` 加 `--dry-run` 离线干跑；离线自检 `uefi/grub-esp/scripts/selftest-uefi-scripts.sh`。旧文档里仍写 `/dev/sda18`/`eldenesp` 的示例不可照抄。
 - `grub-esp/scripts/grubfat-build-uefi-bootimg.sh` 产出 **Android boot header v3**，本机 ABL「接受但不跳」（PITFALLS #387/#497）；写 `recovery_b` 用 p69/pc2 的 67 MB **header v2 / base 0 / text_offset=0 / flags=0xa** 件。
 - `slot-gpt-bcb/scripts/uefi-a-slot-prepare.sh` 会把 `dtbo_a` 写 32 MiB 全 0（有备份但不可逆于原生 Android a 槽启动）；2026-12-27 起无 `--yes-wipe-dtbo-a` 直接拒绝，对现盘先 `--check`。
+- `mu-silicium/scripts/uefi-flashed-trial.sh` 已于 **2027-01-03 适配现盘**：`--slot a|b`/从 `--part` 推断、`--dry-run` 零设备预演、`set_active`/`mark-successful` 按目标槽、`dtbo_a` 清零需显式 `--yes-wipe-dtbo-a`；现盘 b 槽试飞用 `--part recovery_b --slot b` 或 `--part boot_b`，真跑仍需现行设备窗口与写前备份。
 - 写分区/GPT/槽/BCB 前先备份并读回；`fastboot --set-active` 单发 + 读回、禁连调/中断。
 
 ## 跨目录资产/证据指针

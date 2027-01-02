@@ -156,5 +156,54 @@ check_rc "a-slot-prepare 缺 SER 拒绝（不触设备）" 2 "$rc"
 printf '%s\n' "$out" > "$TMP/out8"
 check_has "a-slot-prepare 提示显式 SER" "SER=" "$TMP/out8"
 
+
+# ---------- 8. uefi-flashed-trial.sh 目标槽解析 / dtbo_a 写门 / dry-run（零设备） ----------
+TRIAL=$ROOT/uefi/mu-silicium/scripts/uefi-flashed-trial.sh
+printf 'fake-image\n' > "$TMP/trial.img"
+for t in ssh fastboot; do
+	printf '#!/bin/sh\necho "%s CALLED" >> "$STUB_LOG"; exit 99\n' "$t" > "$TMP/bin/$t"
+	chmod +x "$TMP/bin/$t"
+done
+rm -f "$TMP/stub.log"
+out=$(STUB_LOG=$TMP/stub.log PATH="$TMP/bin:$PATH" "$TRIAL" --dry-run --image "$TMP/trial.img" --label selftest --outdir "$TMP/no-art-a" 2>&1); rc=$?
+check_rc "flashed-trial dry-run boot_a（推断 slot=a）" 0 "$rc"
+printf '%s\n' "$out" > "$TMP/out8a"
+check_has "flashed-trial dry-run 报 slot=a" "part=boot_a slot=a" "$TMP/out8a"
+check_has "flashed-trial dry-run set_active a" "set_active a" "$TMP/out8a"
+check_has "flashed-trial dry-run a_slot_prep=check-only" "a_slot_prep=check-only" "$TMP/out8a"
+out=$(STUB_LOG=$TMP/stub.log PATH="$TMP/bin:$PATH" "$TRIAL" --dry-run --part recovery_b --image "$TMP/trial.img" --label selftest --outdir "$TMP/no-art-b" 2>&1); rc=$?
+check_rc "flashed-trial dry-run recovery_b（推断 slot=b）" 0 "$rc"
+printf '%s\n' "$out" > "$TMP/out8b"
+check_has "flashed-trial dry-run recovery_b slot=b" "part=recovery_b slot=b" "$TMP/out8b"
+check_has "flashed-trial dry-run set_active b" "set_active b" "$TMP/out8b"
+check_has "flashed-trial dry-run 不跑 a_slot_prep" "a_slot_prep=not-needed" "$TMP/out8b"
+check_no "flashed-trial dry-run 不打 set_active a" "set_active a" "$TMP/out8b"
+out=$(STUB_LOG=$TMP/stub.log PATH="$TMP/bin:$PATH" "$TRIAL" --dry-run --part boot_a --yes-wipe-dtbo-a --image "$TMP/trial.img" --label selftest --outdir "$TMP/no-art-c" 2>&1); rc=$?
+check_rc "flashed-trial dry-run --yes-wipe-dtbo-a" 0 "$rc"
+printf '%s\n' "$out" > "$TMP/out8c"
+check_has "flashed-trial dry-run 报 a_slot_prep=enabled" "a_slot_prep=enabled" "$TMP/out8c"
+out=$(STUB_LOG=$TMP/stub.log PATH="$TMP/bin:$PATH" "$TRIAL" --dry-run --part recovery_b --slot a --image "$TMP/trial.img" --label selftest --outdir "$TMP/no-art-d" 2>&1); rc=$?
+check_rc "flashed-trial 拒绝 slot/part 矛盾（rc=2，设备前）" 2 "$rc"
+printf '%s\n' "$out" > "$TMP/out8d"
+check_has "flashed-trial 矛盾拒绝原因" "与 --slot a 不符" "$TMP/out8d"
+out=$(STUB_LOG=$TMP/stub.log PATH="$TMP/bin:$PATH" "$TRIAL" --dry-run --part misc --image "$TMP/trial.img" --label selftest --outdir "$TMP/no-art-e" 2>&1); rc=$?
+check_rc "flashed-trial 拒绝无后缀分区未给 --slot（rc=2）" 2 "$rc"
+printf '%s\n' "$out" > "$TMP/out8e"
+check_has "flashed-trial 无槽拒绝原因" "需显式 --slot a|b" "$TMP/out8e"
+out=$(STUB_LOG=$TMP/stub.log PATH="$TMP/bin:$PATH" "$TRIAL" --dry-run --part misc --slot b --image "$TMP/trial.img" --label selftest --outdir "$TMP/no-art-f" 2>&1); rc=$?
+check_rc "flashed-trial 无后缀分区显式 --slot b 允许" 0 "$rc"
+printf '%s\n' "$out" > "$TMP/out8f"
+check_has "flashed-trial --slot b 计划 set_active b" "set_active b" "$TMP/out8f"
+if [ -s "$TMP/stub.log" ]; then bad "flashed-trial dry-run/拒绝门调用了 ssh/fastboot"; cat "$TMP/stub.log" >&2; else ok "flashed-trial dry-run/拒绝门零 ssh/fastboot 调用"; fi
+if [ -e "$TMP/no-art-a" ] || [ -e "$TMP/no-art-b" ] || [ -e "$TMP/no-art-c" ] || [ -e "$TMP/no-art-d" ] || [ -e "$TMP/no-art-e" ] || [ -e "$TMP/no-art-f" ]; then
+	bad "flashed-trial dry-run/拒绝门创建了产物目录"
+else
+	ok "flashed-trial dry-run/拒绝门未创建产物目录"
+fi
+# 静态断言：不再写死 set_active a / mark-successful a / slot-unbootable:a
+check_no "flashed-trial 无写死 set_active a 调用" "fbx set_active a" "$TRIAL"
+check_no "flashed-trial 无写死 mark-successful a 调用" "mark-successful a'" "$TRIAL"
+check_no "flashed-trial 无写死 slot-unbootable:a 读回" "slot-unbootable:a" "$TRIAL"
+
 echo "==== selftest: pass=$pass fail=$fail ===="
 [ "$fail" -eq 0 ]

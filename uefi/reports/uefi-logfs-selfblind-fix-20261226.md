@@ -244,6 +244,8 @@ dd if=pre-logfs.bin bs=1 skip=$((0x7FC000)) count=$((0x4000)) status=none | sha2
 「`--slot b|a`（默认从 `qbootctl -a`/槽属性读）+ `--part` 任意 + a-slot-prep 只在 `--slot a` 且 `--part` 属 a 槽时跑 +
 回滚文案按 `--part` 生成」—— 属**另一个改动**（涉及写盘脚本，需要独立验证与用户批准），本报告只登记，**未动一行**。
 
+> **2027-01-03 已硬化（本报告不动，另见 [uefi-flashed-trial-hardening-20270103.md](uefi-flashed-trial-hardening-20270103.md)）**：`--slot a|b`/从 `--part` 推断、`--dry-run`、`set_active`/`mark-successful` 按目标槽、`dtbo_a` 清零需显式 `--yes-wipe-dtbo-a`、回滚文案按 `--part`。
+
 另：`uefi/mu-silicium/scripts/esp-install-grub.sh` / `esp-apply.sh` / `esp-put-loader.sh` 的
 `/dev/sda18`、`eldenesp`、`LUN=0` 默认值同样过期（survey §3.2 已记），本轮**未改**。
 

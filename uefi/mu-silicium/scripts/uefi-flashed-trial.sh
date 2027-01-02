@@ -1,23 +1,29 @@
 #!/bin/bash
-# uefi-flashed-trial.sh — flashed 形态（写 boot_a）一发的**免屏计时判据**取证（G1-29 线）
+# uefi-flashed-trial.sh — flashed 形态（写分区 + 切槽）一发的**免屏计时判据**取证（G1-29 线）
 #
 # 为什么有它（2026-11-10）：
 #   `p67` 之后 flashed 形态只剩两条判据通道 —— 屏（要人盯）与 BdsDxe 信标（BdsDxe 之前没有）。
 #   `p69`（R70）在 PrePi 的 `[P00]`/`[P08]`/`[P10]` 各停 25 s ⇒「从 `fastboot reboot` 到 SSH
 #   可用」的总耗时变成**分级判据**（0 / +25 / +50 / +75 s），不需要人、不需要串口。
 #
-# 做什么（唯一写盘 = boot_a；结束时**不自动回滚**，由调用者决定，避免脚本自己猜）：
-#   前置态（uname/cmdline/分区 sha/槽位属性/logfs 快照）→ Linux→fastboot → flash boot_a
-#   → set_active a → **t0: fastboot reboot** → 轮询 SSH（一有响应就返回）→ t1
+# 做什么（唯一写盘 = --part；结束时**不自动回滚**，由调用者决定，避免脚本自己猜）：
+#   前置态（uname/cmdline/分区 sha/槽位属性/logfs 快照）→ Linux→fastboot → flash <part>
+#   → set_active <slot> → **t0: fastboot reboot** → 轮询 SSH（一有响应就返回）→ t1
 #   → 后置态 + logfs 快照 + 槽位属性 → 落 trial record（含 T_total 与各判据）
 #
 # 用法：
 #   uefi/mu-silicium/scripts/uefi-flashed-trial.sh --image device/out/r21-sbstop-p69/uefi-preamble69-r1.img --label p69-r70-timing
 #   uefi/mu-silicium/scripts/uefi-flashed-trial.sh --image ... --label ... --expect-kernel 'vk184-0000'   # 落地内核断言（可选）
 #   uefi/mu-silicium/scripts/uefi-flashed-trial.sh --image ... --label ... --no-reboot   # 只刷不重启（备料核对用）
-#   uefi/mu-silicium/scripts/uefi-flashed-trial.sh --image ... --label ... --skip-a-slot-prep  # 跳过 a 槽 dtbo 前置（默认自动做，幂等）
-#   uefi/mu-silicium/scripts/uefi-flashed-trial.sh --part vbmeta_a --image device/out/vbmeta-a-flags3/….img --label vbmeta-a-flags3
-#                                                            # 2026-11-10 新增：不只 boot_a，任意 a 槽分区（默认 boot_a）
+#   uefi/mu-silicium/scripts/uefi-flashed-trial.sh --part recovery_b --slot b --image ... --label ...  # 现盘 b 槽件
+#   uefi/mu-silicium/scripts/uefi-flashed-trial.sh --part boot_a ... --yes-wipe-dtbo-a  # 显式允许清 dtbo_a（会停 Android a 槽）
+#   uefi/mu-silicium/scripts/uefi-flashed-trial.sh --part boot_a ... --skip-a-slot-prep # 跳过 a 槽 dtbo 前置（自行承担风险）
+#   uefi/mu-silicium/scripts/uefi-flashed-trial.sh --dry-run --part recovery_b --image <件> --label <标签>  # 纯主机计划，零设备动作
+#
+# 槽位规则（2027-01-03 现盘硬化）：
+#   · `--slot a|b` 可显式给；缺省由 `--part` 的 `_a`/`_b` 后缀推断；两者矛盾或无后缀且未给 --slot ⇒ 在任何设备访问前 rc=2 拒绝；
+#   · `set_active` / `mark-successful` / getvar 读回一律使用解析出的目标槽，不再写死 a；
+#   · dtbo_a 清零只在 `*_a` 分区且显式 `--yes-wipe-dtbo-a` 时才做（现盘 Android a 槽依赖原厂 dtbo_a）；否则拒绝写盘。
 #
 # 铁律（PITFALLS #371/#584/#585/#590）：
 #   · 目标必须显式锁定：SER 或 product 唯一匹配 `elden`，0 个/多个一律 FATAL；
@@ -52,26 +58,65 @@ sha_direct() {   # sha_direct <文件> → 64 位 sha256；文件不存在 → �
 SER=${SER:-}
 PRODUCT_MATCH=${PRODUCT_MATCH:-elden}
 IMG=""; LABEL=""; OUTDIR=""; MAXWAIT=${MAXWAIT:-300}; DO_REBOOT=1; EXPECT_KERNEL=""; PART=${PART:-boot_a}
+SLOT=${SLOT:-}
 SKIP_ASLOT_PREP=${SKIP_ASLOT_PREP:-0}
-MARK_OK=${MARK_OK:-1}     # 落地后自动 mark-successful <a 槽>；MARK_OK=0 关闭（纯取证时）
+YES_WIPE_DTBO_A=${YES_WIPE_DTBO_A:-0}
+DRY_RUN=0
+MARK_OK=${MARK_OK:-1}     # 落地后自动 mark-successful <目标槽>；MARK_OK=0 关闭（纯取证时）
 
 while [ $# -gt 0 ]; do
 	case "$1" in
 		--image)  IMG=$2; shift 2;;
-		--part)   PART=$2; shift 2;;   # 刷哪个分区（默认 boot_a；2026-11-10 起也用于 vbmeta_a）
+		--part)   PART=$2; shift 2;;   # 刷哪个分区（默认 boot_a；也可 *_b / 任意分区，需可解析目标槽）
+		--slot)   SLOT=$2; shift 2;;   # 目标槽 a|b（缺省由 --part 后缀推断；矛盾即拒绝）
 		--label)  LABEL=$2; shift 2;;
 		--outdir) OUTDIR=$2; shift 2;;
 		--max-wait) MAXWAIT=$2; shift 2;;
 		--expect-kernel) EXPECT_KERNEL=$2; shift 2;;
 		--no-reboot) DO_REBOOT=0; shift;;
+		--yes-wipe-dtbo-a) YES_WIPE_DTBO_A=1; shift;;   # 显式允许清 dtbo_a（现盘会停 Android a 槽）
 		--skip-a-slot-prep) SKIP_ASLOT_PREP=1; shift;;
-		-h|--help) sed -n '2,30p' "$0"; exit 0;;
+		--dry-run) DRY_RUN=1; shift;;   # 纯主机计划：零设备/零锁/零产物
+		-h|--help) sed -n '2,32p' "$0"; exit 0;;
 		*) echo "unknown arg: $1" >&2; exit 2;;
 	esac
 done
 [ -n "$IMG" ] && [ -f "$IMG" ] || { echo "--image required (existing file)" >&2; exit 2; }
 [ -n "$LABEL" ] || { echo "--label required" >&2; exit 2; }
+# ---- 目标槽解析/拒绝门（必须在任何设备访问/加锁之前）----
+PART_SUFFIX=""
+case "$PART" in *_a) PART_SUFFIX=a;; *_b) PART_SUFFIX=b;; esac
+if [ -n "$SLOT" ]; then
+	case "$SLOT" in a|b) ;; *) echo "REFUSE: --slot 只支持 a|b（got $SLOT）" >&2; exit 2;; esac
+	if [ -n "$PART_SUFFIX" ] && [ "$PART_SUFFIX" != "$SLOT" ]; then
+		echo "REFUSE: --part $PART 属 $PART_SUFFIX 槽，与 --slot $SLOT 不符" >&2; exit 2
+	fi
+elif [ -n "$PART_SUFFIX" ]; then
+	SLOT=$PART_SUFFIX
+else
+	echo "REFUSE: 无法从 --part $PART 推断目标槽，需显式 --slot a|b（现盘 active=_b，禁猜槽）" >&2; exit 2
+fi
 IMG=$(cd "$(dirname "$IMG")" && pwd)/$(basename "$IMG")
+if [ "$DRY_RUN" = 1 ]; then
+	IMGSZ=$(stat -c %s "$IMG")
+	echo "[dry-run] uefi-flashed-trial.sh 计划（未访问任何设备/未取锁/未建产物目录）"
+	echo "[dry-run] part=$PART slot=$SLOT reboot=$DO_REBOOT mark_ok=$MARK_OK label=$LABEL"
+	echo "[dry-run] image=$IMG size=$IMGSZ B（O_DIRECT sha 硬门仅在真跑时计算）"
+	if [ "$PART" != "${PART%_a}" ]; then
+		if [ "$SKIP_ASLOT_PREP" = 1 ]; then
+			echo "[dry-run] a_slot_prep=skipped（--skip-a-slot-prep，自行承担 dtbo_a 风险）"
+		elif [ "$YES_WIPE_DTBO_A" = 1 ]; then
+			echo "[dry-run] a_slot_prep=enabled（先 --check；非 READY 时显式清 dtbo_a，备份+读回=uefi-a-slot-prepare.sh --yes-wipe-dtbo-a）"
+		else
+			echo "[dry-run] a_slot_prep=check-only：若 dtbo_a 非 READY 则拒绝写盘；需显式 --yes-wipe-dtbo-a 或 --skip-a-slot-prep"
+		fi
+	else
+		echo "[dry-run] a_slot_prep=not-needed（--part $PART 不属 a 槽）"
+	fi
+	echo "[dry-run] 真跑顺序: trial gate --slot $SLOT → snap pre → reboot bootloader → flash $PART → set_active $SLOT → getvar 读回 → reboot → 断言 → mark-successful $SLOT"
+	echo "[dry-run] 未调用任何 ssh/fastboot/device-ctl/锁（executed_device_commands=0，rc=0）"
+	exit 0
+fi
 IMGSHA=$(sha_direct "$IMG") || exit 90
 [ -n "$IMGSHA" ] || { echo "REFUSE: $IMG 读不到 sha（O_DIRECT 硬门）" >&2; exit 90; }
 IMGSZ=$(stat -c %s "$IMG")
@@ -149,7 +194,8 @@ snap() { # snap <tag>
 		sshc 'uname -r; cat /proc/cmdline; uptime' 25 2>&1
 		echo "-- boot partitions --"
 		sshc "sha256sum /dev/disk/by-partlabel/boot_a /dev/disk/by-partlabel/boot_b \
-			/dev/disk/by-partlabel/vbmeta_a /dev/disk/by-partlabel/vbmeta_b" 40 2>&1
+			/dev/disk/by-partlabel/vbmeta_a /dev/disk/by-partlabel/vbmeta_b \
+			/dev/disk/by-partlabel/recovery_b /dev/disk/by-partlabel/vendor_boot_b" 60 2>&1
 		echo "-- slot attrs --"
 		sshc 'python3 /tmp/slot-attr.py show 2>/dev/null | grep -E "^  boot_[ab] "' 40 2>&1
 	} > "$f" 2>&1
@@ -194,18 +240,24 @@ say "   取证目录 $OUTDIR"
 # ---- B13 §3（2026-11-17）：a 槽目标的 dtbo 前置 ----
 # 原厂 dtbo_a 是合法 Android DTBO（23.3 MB）；ABL 在 BootLinux 后会把它合进我们的 DTB ⇒ 卡联想 logo。
 # 所以凡写 `*_a` 的分派入口必须先保证 dtbo_a = 32 MiB 全 0；脚本自带**备份 + 写后读回**，且幂等。
+# 2027-01-03 硬化：仅 `*_a` 分区触发；非 READY 时必须显式 --yes-wipe-dtbo-a 才清（现盘 Android a 槽依赖真 dtbo_a）。
 # 判据来源：uefi/archive/20261219-reports-old/uefi-dtbo-a-rootcause-20261110.md、PITFALLS sessions/01-02。
 a_slot_prep() {
 	local st
 	st=$(bash "$ROOT/uefi/slot-gpt-bcb/scripts/uefi-a-slot-prepare.sh" --check 2>/dev/null | grep -oE 'STATUS=[A-Z_]+' | head -1)
 	say "   a 槽 dtbo 前置检查：${st:-读不到状态（设备不在 Linux？）}"
 	if [ "$st" = "STATUS=READY" ]; then say "   dtbo_a 已是假 dtbo ⇒ 幂等跳过"; return 0; fi
+	if [ "$YES_WIPE_DTBO_A" != 1 ]; then
+		say "FATAL: dtbo_a 非 READY（${st:-?}）且未显式 --yes-wipe-dtbo-a；拒绝写盘（现盘 Android a 槽依赖原厂 dtbo_a）。"
+		say "       确需清 dtbo_a 请加 --yes-wipe-dtbo-a（备份+写 0+读回，会停 Android a 槽），或 --skip-a-slot-prep 自行承担卡 logo 风险。"
+		return 1
+	fi
 	[ -n "$SER" ] || {
-		say "FATAL: dtbo_a 需要清零（否则卡 logo），但目标未锁定。先跑 SER=<SN> uefi/slot-gpt-bcb/scripts/uefi-a-slot-prepare.sh，"
+		say "FATAL: dtbo_a 需要清零（否则卡 logo），但目标未锁定。先跑 SER=<SN> uefi/slot-gpt-bcb/scripts/uefi-a-slot-prepare.sh --yes-wipe-dtbo-a，"
 		say "       或显式 --skip-a-slot-prep 自行承担风险。"
 		return 1; }
-	say "   调 uefi/slot-gpt-bcb/scripts/uefi-a-slot-prepare.sh（备份 → 写 32 MiB 全 0 → 读回校验）"
-	SER="$SER" bash "$ROOT/uefi/slot-gpt-bcb/scripts/uefi-a-slot-prepare.sh" || { say "FATAL: a 槽 dtbo 前置失败"; return 1; }
+	say "   调 uefi/slot-gpt-bcb/scripts/uefi-a-slot-prepare.sh --yes-wipe-dtbo-a（备份 → 写 32 MiB 全 0 → 读回校验）"
+	SER="$SER" bash "$ROOT/uefi/slot-gpt-bcb/scripts/uefi-a-slot-prepare.sh" --yes-wipe-dtbo-a || { say "FATAL: a 槽 dtbo 前置失败"; return 1; }
 	st=$(bash "$ROOT/uefi/slot-gpt-bcb/scripts/uefi-a-slot-prepare.sh" --check 2>/dev/null | grep -oE 'STATUS=[A-Z_]+' | head -1)
 	[ "$st" = "STATUS=READY" ] || { say "FATAL: 写后复检仍非 READY（${st:-?}）"; return 1; }
 	say "   a 槽 dtbo 前置 OK（读回 = 全 0）"
@@ -221,7 +273,7 @@ case "$PART" in
 	esac
 
 say "== [0/6] 设备健康门（slot 属性留档；失败路径也进日志）"
-bash "$ROOT/device/scripts/trial.sh" gate --slot "${PART#boot_}" 2>&1 | tee "$OUTDIR/gate-pre.txt" | tail -3
+bash "$ROOT/device/scripts/trial.sh" gate --slot "$SLOT" 2>&1 | tee "$OUTDIR/gate-pre.txt" | tail -3
 
 say "== [1/6] 前置态（Linux 侧只读）"
 ensure_slot_attr
@@ -279,20 +331,21 @@ printf 'rc=%s\n%s\n' "$rc" "$_FB_OUT" > "$OUTDIR/flash.txt"
 say "$_FB_OUT"
 [ "$rc" = 0 ] || { say "FATAL: flash 失败 rc=$rc"; echo "VERDICT=FLASHFAIL" > "$OUTDIR/verdict.txt"; exit 4; }
 
-say "== [4/6] set_active a（重置 _a 的 retry/unbootable）"
-fbx set_active a; rc=$?
+say "== [4/6] set_active $SLOT（重置 _$SLOT 的 retry/unbootable）"
+fbx set_active "$SLOT"; rc=$?
 { printf 'rc=%s\n%s\n' "$rc" "$_FB_OUT"
   # 写后必读回：`set_active` 是否真的清了 UNBOOTABLE / 补了 retry，只能靠 getvar 证明。
-  for k in current-slot slot-successful:a slot-unbootable:a slot-retry-count:a; do
+  for k in current-slot "slot-successful:$SLOT" "slot-unbootable:$SLOT" "slot-retry-count:$SLOT"; do
 	fbx getvar "$k"; printf '%s -> %s\n' "$k" "$_FB_OUT"
   done
 } > "$OUTDIR/setactive.txt" 2>&1
 say "$(cat "$OUTDIR/setactive.txt")"
 SLOT_STATE=$(cat "$OUTDIR/setactive.txt")
 case "$SLOT_STATE" in
-	*"slot-unbootable:a: yes"*)
-		say "FATAL: set_active a 之后 boot_a 仍 UNBOOTABLE —— ABL 会直接拒绝启动，本发必然无判据"
-		echo "VERDICT=ASLOT_UNBOOTABLE" > "$OUTDIR/verdict.txt"; exit 7 ;;
+	*"slot-unbootable:$SLOT: yes"*)
+		say "FATAL: set_active $SLOT 之后 boot_$SLOT 仍 UNBOOTABLE —— ABL 会直接拒绝启动，本发必然无判据"
+		if [ "$SLOT" = a ]; then V=ASLOT_UNBOOTABLE; else V=BSLOT_UNBOOTABLE; fi
+		echo "VERDICT=$V" > "$OUTDIR/verdict.txt"; exit 7 ;;
 esac
 
 if [ "$DO_REBOOT" = 0 ]; then
@@ -321,25 +374,26 @@ if [ "$up" = 1 ]; then
 	say "   $LOGFS_VERDICT"
 	printf '%s\n' "$LOGFS_VERDICT" > "$OUTDIR/logfs-verdict.txt"
 	K=$(sshc 'uname -r' 10 2>/dev/null | tail -1)
-	SLOT=$(sshc 'cat /proc/cmdline' 10 2>/dev/null | tr ' ' '\n' | grep -m1 '^androidboot.slot_suffix=')
+	LANDED_SLOT=$(sshc 'cat /proc/cmdline' 10 2>/dev/null | tr ' ' '\n' | grep -m1 '^androidboot.slot_suffix=')
 	{
 		echo "T_total_s=$T"
 		echo "t0=$T0_ABS"
 		echo "image=$IMG sha256=$IMGSHA"
 		echo "flash_s=$(python3 -c "print(f'{$t_flash1-$t_flash0:.1f}')")"
+		echo "target_part=$PART target_slot=$SLOT"
 		echo "kernel_after=$K"
-		echo "$SLOT"
+		echo "$LANDED_SLOT"
 	} > "$OUTDIR/timing.txt"
 	if [ -n "$EXPECT_KERNEL" ] && ! printf '%s' "$K" | grep -q "$EXPECT_KERNEL"; then
 		say "⚠ 落地内核 $K 不含期望串 $EXPECT_KERNEL"
 	fi
-	say "T_total = ${T}s   landed kernel = $K   $SLOT"
+	say "T_total = ${T}s   landed kernel = $K   $LANDED_SLOT"
 	# 失败标志兜底（P0）：写/切槽之后若不置 BOOT_SUCCESSFUL，ABL 每次启动扣 retry，
 	# 7 次后把该槽标 UNBOOTABLE —— 本轮 3 发实验全废就是这个状态造成的。
 	if [ "$MARK_OK" = 1 ]; then
-		sshc 'python3 /tmp/slot-attr.py mark-successful a' 40 > "$OUTDIR/mark-successful.txt" 2>&1 \
-			&& say "已置 boot_a succ（$(tail -1 "$OUTDIR/mark-successful.txt"))" \
-			|| say "⚠ 置 boot_a succ 失败（见 mark-successful.txt；下一发仍会扣 retry）"
+		sshc "python3 /tmp/slot-attr.py mark-successful $SLOT" 40 > "$OUTDIR/mark-successful.txt" 2>&1 \
+			&& say "已置 boot_$SLOT succ（$(tail -1 "$OUTDIR/mark-successful.txt"))" \
+			|| say "⚠ 置 boot_$SLOT succ 失败（见 mark-successful.txt；下一发仍会扣 retry）"
 		sshc 'python3 /tmp/slot-attr.py show | grep -E "^  boot_[ab] "' 40 > "$OUTDIR/slot-attrs-post.txt" 2>&1
 		say "后置槽属性：$(tr '\n' ';' < "$OUTDIR/slot-attrs-post.txt")"
 	fi
@@ -351,8 +405,14 @@ else
 	echo "VERDICT=NO_RECOVERY" > "$OUTDIR/verdict.txt"
 fi
 say "== 结束。判读表见 uefi/mu-silicium/patches/20261110R70-prepi-timing/0001-prepi-timing-bands.patch 头部"
+# 回滚文案按 --part 生成（2027-01-03：不再写死 boot_a/vbmeta_a 备份件）
+OTHER_SLOT=b; [ "$SLOT" = b ] && OTHER_SLOT=a
 case "$PART" in
-	boot_a)   say "   回滚：fastboot flash boot_a device/backup/boot_a-pre-uefi-20261108.img && fastboot set_active b";;
+	boot_a)   say "   回滚：fastboot flash boot_a <本发前备份件> && fastboot set_active $OTHER_SLOT";;
+	boot_b)   say "   回滚：fastboot flash boot_b <本发前备份件>（prev 见 $OUTDIR/pre.txt / device 备份）";;
 	vbmeta_a) say "   回滚：fastboot flash vbmeta_a device/backup/vbmeta_a-orig-20261110.img（原厂 Flags=0）";;
-	*)        say "   回滚：按 $PART 自行备份件";;
+	vbmeta_b) say "   回滚：fastboot flash vbmeta_b <本发前备份件>";;
+	recovery_b) say "   回滚：fastboot flash recovery_b <本发前备份件>（现盘参考 device/backup/HA2EXB0E-16+512/redeploy-20261224/）";;
+	vendor_boot_b) say "   回滚：fastboot flash vendor_boot_b <本发前备份件>（现盘参考 device/backup/HA2EXB0E-16+512/redeploy-20261224/）";;
+	*)        say "   回滚：按 $PART 自行备份件（fastboot flash $PART <备份件>）";;
 esac

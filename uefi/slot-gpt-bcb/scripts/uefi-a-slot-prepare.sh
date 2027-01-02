@@ -25,6 +25,7 @@
 #   fastboot -s <SER> flash boot_a device/out/r21-sbstop-p69/uefi-preamble69-r1.img
 #   fastboot -s <SER> set_active a
 # 或直接：SER=<SER> uefi/mu-silicium/scripts/uefi-flashed-trial.sh --part boot_a --image <件> --label <标签>
+#   （2027-01-03 起：dtbo_a 非 READY 时该脚本默认拒绝写盘；确需清 dtbo_a 加 --yes-wipe-dtbo-a）
 set -uo pipefail
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
 DTBO_SIZE=33554432      # 32 MiB（= a/b 两槽 dtbo 分区大小）

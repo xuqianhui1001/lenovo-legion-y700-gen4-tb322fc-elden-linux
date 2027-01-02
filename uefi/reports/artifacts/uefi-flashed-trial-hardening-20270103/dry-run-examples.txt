@@ -1,0 +1,16 @@
+## command: uefi-flashed-trial.sh --dry-run --image <tmp> --label demo
+[dry-run] uefi-flashed-trial.sh 计划（未访问任何设备/未取锁/未建产物目录）
+[dry-run] part=recovery_b slot=b reboot=1 mark_ok=1 label=demo
+[dry-run] image=/home/xuqianhui/.cache/pi-tmp/tmp.oDSVCyS4n2/trial.img size=11 B（O_DIRECT sha 硬门仅在真跑时计算）
+[dry-run] a_slot_prep=not-needed（--part recovery_b 不属 a 槽）
+[dry-run] 真跑顺序: trial gate --slot b → snap pre → reboot bootloader → flash recovery_b → set_active b → getvar 读回 → reboot → 断言 → mark-successful b
+[dry-run] 未调用任何 ssh/fastboot/device-ctl/锁（executed_device_commands=0，rc=0）
+rc=0
+
+## command: mismatch --part recovery_b --slot a
+REFUSE: --part recovery_b 属 b 槽，与 --slot a 不符
+rc=2
+
+## command: ambiguous --part misc
+REFUSE: 无法从 --part misc 推断目标槽，需显式 --slot a|b（现盘 active=_b，禁猜槽）
+rc=2
