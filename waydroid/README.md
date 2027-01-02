@@ -2,7 +2,7 @@
 
 ## 进度与下一步
 
-**2027-01-03 · 主机侧只读核对。** 冷备状态未变（不排期、不上机、不建树）：`scripts/` 全部 `bash -n` 通过，README 相对链接均可达；`net/` 已随 hostnet 拆分迁出（旧目录项删除）。触发条件仍见[冷备评估](reports/route-plan-20261220-waydroid-coldbackup.md) §3.2。
+**2027-01-03 · 主机侧只读核对。** 冷备状态未变（不排期、不上机、不建树）：`scripts/` 全部 `bash -n` 通过，README 相对链接均可达；`net/` 已随 hostnet 拆分迁出，边界清单同步改到现树实际路径（`patches/waydroid-{sensord-udp,haptics-aidl,camera-64bit-*}`、`reports/` + `archive/20261219-reports-old/`，`rootfs/` 等留源仓），并清掉 `scripts/__pycache__`。触发条件仍见[冷备评估](reports/route-plan-20261220-waydroid-coldbackup.md) §3.2。
 
 **2027-01-02 · 冷备，不排期。** [Droidloom 74](../droidloom/reports/droidloom-74-upgrade-20261228.md)是主路线。按[冷备评估](reports/route-plan-20261220-waydroid-coldbackup.md)保留镜像布局与兼容性对照，不重建 AOSP、不把旧 HAL 套到新容器。若主路线有确定阻断或明确需要 Waydroid 独有能力，再按需只读核实镜像可用性、Mesa 版本和外设互斥，决定是否重启单项验证。
 
@@ -21,11 +21,11 @@
 测试机可能是 Lenovo Y700（elden/TB322FC），但本仓补丁/脚本不带产品/机型特例；设备 vendor.img、OTA zip、真机镜像证据留 `xqh/y700-elden`。
 
 ## 边界
-- `patches-userland/waydroid-*`（sensors UDP / haptics AIDL 等）、`patches/waydroid-camera-*`
+- `patches/waydroid-sensord-udp/`（sensors UDP）、`patches/waydroid-haptics-aidl/`（haptics AIDL）、`patches/waydroid-camera-64bit-20261018/`、`patches/waydroid-camera-64bit-20261019/`、`patches/waydroid-*.patch`
 - `scripts/{waydroid*,wd-*,mesa-build.sh,mesa-deploy.sh,extract-mesa-libs.sh,gapps-mirror-setup.sh,wd-audio-test/*}`
-- `rootfs/debian/import-waydroid.sh`、`reference/waydroid-buildtree/*`
-- `reports/{waydroid,wd-,c1-,c3-,c4-,c5-,c6-,c10-}*`
-- 不含：`waydroid-ota/` 二进制 zip（留 y700/云盘）、`net/waydroid-proxy` 设备证据、`patches/libcamera-*`（归 `armlinux-hw-support`）、设备 vendor 镜像
+- `reference/waydroid-buildtree/*`、`ota/`（元数据）、`pitfalls/sessions/`
+- `reports/route-plan-20261220-waydroid-coldbackup.md`、`reports/artifacts/userland-drift-20261121/`；已轮换的旧报告在 `archive/20261219-reports-old/`
+- 不含：`waydroid-ota/` 二进制 zip（留 y700/云盘）、`net/waydroid-proxy` 设备证据、`patches/libcamera-*`（归 `armlinux-hw-support`）、`rootfs/debian/import-waydroid.sh` 与宿主 hapticd 等源仓资产、设备 vendor 镜像
 
 ## 上游
 Waydroid 上游 + AOSP `hardware/interfaces` / `device/*/waydroid*`（详见各补丁 README）。
