@@ -10,6 +10,7 @@
 **2027-01-02 · 原线程。** pstore v2、DWC3 v19 的暂缓合入回信和本人对 AW99706 v2 的评审均已入账。这三封不重发，也不授权 [pstore 新稿](../reliability-next/pstore/README.md)或 [DWC3 v20](../usb/reports/dwc3-v20-hwtest-result-20270102.md)。
 
 - **待跟踪**：按[投递账](versions/send-log.tsv)逐线程核 MDSS v9、elden DTS v14 与 boot、WCN7861 BT v6、CAMSS v3、battmgr SDP v17 和 AW99706。双箱只读查询在本地已复核；用 [mailctl](scripts/mailctl.py) 查回信，非零退出不能记为无信。[PR 清单](../../upstream/versions/upstream-watch.tsv)另跟 HexagonRPC #31/#35、AudioReach #99。
+- **2027-01-02 查信**：MDSS v9 1/3 获 krzk `Reviewed-by`（08:51:32Z，仅 1/3，无需回帖或重发），见 [M8 mdss v9 报告](../display/reports/m8-mdss-v9-krzk-reviewed-by-20270102.md)。
 - **归档**：对照 [1 月 1 日的回信规则](reports/mail-reply-gate-decision-20270101.md)与实发回执，核完 `mail/replies-20270101` 相对主线的 7 个提交再决定如何归并。不能凭工作树干净就删除或再投。
 
 ## 容易误判的结果

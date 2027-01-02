@@ -32,9 +32,9 @@
 
 ## 3 发送口径
 
-- **未外发**；v8 2026-12-18T04:32:40Z 刚发，同族 `family:m8-mdss` 间隔 ≥2 天 ⇒ 最早 **2026-12-20T04:32Z**。
-  CALENDAR 12-20 aw88461 v2 / 12-21 elden-dts v13 / 12-22 q6apm / 12-23 ping-08 已占；发信日按当日 `send-gate.sh check` 重跑并选空闲日。
-- 发信日命令（不手改收件面）：
-  `bash scripts/send-gate.sh check --series patches/upstream/m8-mdss-v9-20261218 --tree ~/elden-cache/src/msm-next-probe --base b1aa862`
-  → `status` → `request`/`approve` → `send --dry-run` → `send --yes` → lore 回读写 SENT.md。
+- 已按 [SENT.md](SENT.md) 于 2026-12-26T03:20:19Z 实发 4/4 250；不再按原排期重跑 `check`/`send`。
 - 不回帖 sashiko 线程（沿用处置口径；v9 新版本投递即回应）。
+
+## 4 上游反馈
+
+- 2027-01-02T08:51:32Z：Krzysztof Kozlowski 对 1/3 给 `Reviewed-by`（MID `<20270102-fanatic-faithful-nuthatch-2f74b1@quoll>`）；仅 1/3，无需回帖或重发，见[报告](../../../../display/reports/m8-mdss-v9-krzk-reviewed-by-20270102.md)。
