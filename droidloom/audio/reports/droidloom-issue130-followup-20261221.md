@@ -54,7 +54,7 @@ droidloom-wayland[...]: Droidloom output-power control retired; waiting for outp
 
 - 草稿 `/tmp/r130-reply.md`（8 行 / 1148 字符）；`upstream-gate probe/dedup/flood + check --kind reply --attach-decision attach:https://github.com/denialwm/droidloom/issues/130` ⇒ rc=0。
 - 实发：`gh issue comment 130 -R denialwm/droidloom --body-file /tmp/r130-reply.md` → <https://github.com/denialwm/droidloom/issues/130#issuecomment-7912576868>；`gh api repos/denialwm/droidloom/issues/comments/7912576868` 回读 `user=xiaquwan1001`、`length=1148`、`created_at=2026-12-21T12:51:34Z`。
-- 台账：`droidloom/audio/drafts/droidloom-func-20261215/SENT.md` 追加本次回帖记录。
+- 台账：`droidloom/audio/drafts/droidloom-func-20261215/SENT.md` 追加本次回帖记录（已按上游收口归档至 `droidloom/archive/2027-01-02-droidloom-issue130/SENT.md`）。
 
 ## 3 未做 / 边界
 

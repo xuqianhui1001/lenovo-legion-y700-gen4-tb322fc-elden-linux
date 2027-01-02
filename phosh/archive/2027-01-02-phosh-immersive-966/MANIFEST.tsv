@@ -1,0 +1,8 @@
+action	orig_path	archive_path	bytes	sha256	reason
+archive	phosh/shell/drafts/phosh-immersive-intent-20261222/README.md	phosh/archive/2027-01-02-phosh-immersive-966/README.md	18840	5c82f16accf773b1dc990b588764ae6ddbf08f073435ea09be41d8af08edab97	phosh#966 沉浸/隐藏栏评论投递件（已收口归档）
+archive	phosh/shell/drafts/phosh-immersive-intent-20261222/SENT.md	phosh/archive/2027-01-02-phosh-immersive-966/SENT.md	1314	d3294ddbdc2dd18c24e856b5365c38db9490a6f2ab0fb25e125f04f284730b35	phosh#966 沉浸/隐藏栏评论投递件（已收口归档）
+archive	phosh/shell/drafts/phosh-immersive-intent-20261222/channel-evidence.json	phosh/archive/2027-01-02-phosh-immersive-966/channel-evidence.json	220	9171f9e1958204b1b91f92fa9e79fffecf19391cd0fbf09df87aa07f8661b5d3	phosh#966 沉浸/隐藏栏评论投递件（已收口归档）
+archive	phosh/shell/drafts/phosh-immersive-intent-20261222/comment-draft.md	phosh/archive/2027-01-02-phosh-immersive-966/comment-draft.md	1576	8bc04b874653684157a5fc9284a9f6942dd9f39eecd12ddfe4911cbe5fe0a2fb	phosh#966 沉浸/隐藏栏评论投递件（已收口归档）
+archive	phosh/shell/drafts/phosh-immersive-intent-20261222/dedup-evidence.json	phosh/archive/2027-01-02-phosh-immersive-966/dedup-evidence.json	20709	7079ed7707ddce05cc50eef42e836989502e6a5897f4c341e97a98e8841a40bf	phosh#966 沉浸/隐藏栏评论投递件（已收口归档）
+archive	phosh/shell/drafts/phosh-immersive-intent-20261222/flood-evidence.json	phosh/archive/2027-01-02-phosh-immersive-966/flood-evidence.json	301	7e2aa6974c815a44ea87a7b12789916c55e75c256361cf72969c506988cec488	phosh#966 沉浸/隐藏栏评论投递件（已收口归档）
+archive	phosh/shell/drafts/phosh-immersive-intent-20261222/receipt-phosh-966-comment.json	phosh/archive/2027-01-02-phosh-immersive-966/receipt-phosh-966-comment.json	3282	36bcd1e97f8e65a44be648770c0a5c3c5a89f3089d6c8699e340c962dd8fd499	phosh#966 沉浸/隐藏栏评论投递件（已收口归档）

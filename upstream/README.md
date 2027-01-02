@@ -6,7 +6,7 @@
 
 **2027-01-02 · [清单](versions/upstream-watch.tsv) 50 行。** 25 项等上游、7 项观察、6 项设备专用、4 项临时、8 项标记退役。按最近回执读；例如 Phoc !838 已有[更新的正式 MR 回读](../phosh/phoc/phoc-838/reports/issue438-reply-and-mr838-ready-20270102.md)，后续同步清单时不要再按 Draft 处置。
 
-**8 项仅完成本地审查，没有删除。** 先更新索引和回执链接，再归档 Phosh 沉浸栏 #966、Droidloom 音频 #130；iio !422 先处理报告与回执路径，libssc #144 先解开打包脚本和校验表依赖。Mesa 两件等目标发行包，AW88461 v3 和 libssc #141 保留历史证据。每批核对未登记数为 0、链接与历史摘要仍可复查。
+**8 项退役审定后已归档 2 项（2027-01-03）。** Phosh 沉浸栏 #966、Droidloom 音频 #130 的投递件移入各自 `archive/` 并附 `MANIFEST.tsv` 哈希；清单 `local_artifacts`/证据指针、Droidloom 索引与回执链接已同步，`--validate` 与[退役检查](reports/retire-8-audit-20270102.md)口径保持未登记 0。其余 6 项暂留：iio !422 先解耦两份报告相对链接与历史回执锁定的 `reply-422.md`，libssc #144 先解开打包脚本和校验表依赖；Mesa 两件等目标发行包，AW88461 v3 和 libssc #141 保留历史证据。每批核对未登记数为 0、链接与历史摘要仍可复查。
 
 ## 离线检查
 
