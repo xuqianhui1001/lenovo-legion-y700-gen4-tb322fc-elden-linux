@@ -289,7 +289,7 @@ if [ "$GATE_MIN" = 1 ]; then
 	grep -vE '^[[:space:]]*#' "$ROOTDIR/etc/fstab" | grep -qF "$ROOTSPEC" && o "fstab 根 = $ROOTSPEC" || b "fstab 根不是 $ROOTSPEC"
 	dpkg-query --admindir="$ROOTDIR/var/lib/dpkg" -W linux-image-'*' 2>/dev/null | grep -q . && b "装进了 Debian 内核包" || o "未装任何 Debian 内核包"
 	# P0-2：危险单元构建期 mask 门禁（两个档都要，来源 = stage.sh 组装段）
-	for du in droid-juicer plymouth-start plymouth-quit plymouth-quit-wait plymouth-switch-root hexagonrpcd; do
+	for du in droid-juicer plymouth-start plymouth-quit plymouth-quit-wait plymouth-switch-root hexagonrpcd hexagonrpcd-adsp-sensorspd; do
 		[ "$(readlink "$ROOTDIR/etc/systemd/system/$du.service" 2>/dev/null)" = /dev/null ] \
 			&& o "mask 在: $du.service" || b "缺 mask: $du.service（PITFALLS #692/#693/#694）"
 	done
@@ -324,7 +324,7 @@ grep -vE '^[[:space:]]*#' "$ROOTDIR/etc/fstab" | grep -qF "$ROOTSPEC" \
 [ -L "$ROOTDIR/etc/systemd/system/display-manager.service" ] && o "display-manager → greetd" || b "display-manager 缺失"
 dpkg-query --admindir="$ROOTDIR/var/lib/dpkg" -W linux-image-'*' 2>/dev/null | grep -q . && b "装进了 Debian 内核包" || o "未装任何 Debian 内核包"
 # P0-2：危险单元构建期 mask 门禁（桌面档，与最小档同判据）
-for du in droid-juicer plymouth-start plymouth-quit plymouth-quit-wait plymouth-switch-root hexagonrpcd; do
+for du in droid-juicer plymouth-start plymouth-quit plymouth-quit-wait plymouth-switch-root hexagonrpcd hexagonrpcd-adsp-sensorspd; do
 	[ "$(readlink "$ROOTDIR/etc/systemd/system/$du.service" 2>/dev/null)" = /dev/null ] \
 		&& o "mask 在: $du.service" || b "缺 mask: $du.service（PITFALLS #692/#693/#694）"
 done

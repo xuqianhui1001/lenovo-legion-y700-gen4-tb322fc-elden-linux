@@ -9,7 +9,9 @@
 
 **2027-01-03 · 传感器链路打包/根对齐（主机侧）。** 把 `hexagonrpcd-patched` 纳入可重建源/打包面：新增 `packaging/elden-userland/build/hexagonrpcd-patched.sh`（上游 `3702396` + 5 枚 rework 补丁，实编 sha256 `4bc00e33…`/151144 B，与 2026-12-26 上机件逐字节一致）并登记 MANIFEST/sources/artifacts/sync；`rootfs/debian/stage.sh` 补 `/var/lib/hrpcd-root -> $QCOM_ROOT` 兼容链接、铺 `extra/` 与自编 ELF、显式 enable `elden-sensorspd`（`hexagonrpcd*` 保持 masked），A/G 段加对应门禁。`verify --offline` FAIL=0、`check-init` 全绿；详见[报告](reports/sensor-chain-packaging-20270103.md)。
 
-**下一步**：在重建根/上机窗口核 `/var/lib/hrpcd-root` 链接下的冷启首 attach、overlay 落盘与三属性，以及真实 super→`/dev/mapper/vendor_a` 映射与 droid-juicer 取件；顺带清理 `services.tsv:47` 与 `hexagonrpcd*` alias/mask 语义，推进 !46 合入。
+**2027-01-03 · `hexagonrpcd*` 服务语义清理（主机侧）。** 删掉 `services.tsv` 过时的 `hexagonrpcd-adsp-sensorspd` package 行（传感器入口注明为 MANIFEST 手写 `elden-sensorspd.service`），`deps.tsv`/`render.py` 把 `sensors-dsp` 的 systemd 侧改指向 `elden-sensorspd.service`；`stage.sh` 删旧包别名与 dead drop-in，改为 `hexagonrpcd.service` 与 `hexagonrpcd-adsp-sensorspd.service` 都直接 mask 到 `/dev/null`，并补 D2 门禁与 `build-rootfs.sh` 双档 mask 检查。`verify --offline` FAIL=0、`render --check` 28 服务/25 启用、stage 合成演练新增门禁全 ok；详见[报告](reports/sensor-chain-packaging-20270103.md#4-后续清理hexagonrpcd-服务语义2027-01-03)。
+
+**下一步**：在重建根/上机窗口核 `/var/lib/hrpcd-root` 链接下的冷启首 attach、overlay 落盘与三属性，以及真实 super→`/dev/mapper/vendor_a` 映射与 droid-juicer 取件，推进 !46 合入。
 
 ## 目录
 

@@ -19,6 +19,12 @@
 # ⚠️ 语义红线（改动前先看 README §服务迁移口径）：qbootctl 必须默认启用；greetd 必须有 respawn；
 #    iio-sensor-proxy 必须等 QRTR svc 400；wifi-scan-refresh 间隔必须 <180 s；
 #    elden-hapticd 的 amplitude 默认必须 255。
+#
+# ⚠️ 传感器入口（2027-01-03 清理）：当前 Debian 根的唯一入口是 MANIFEST 里的手写 unit
+#    /etc/systemd/system/elden-sensorspd.service（User=fastrpc / RestartPreventExitStatus=4 /
+#    StartLimit* 等字段 render 模板表达不了；不渲染），跑 /usr/local/sbin/elden-sensorspd-start
+#    → hexagonrpcd-patched；stage.sh §5 显式 enable，G 段有门禁。发行版 hexagonrpcd 0.4.0
+#    没有 hexagonrpcd-adsp-sensorspd 二进制（包被 pkgmap.tsv drop）⇒ 不要把旧 package 行加回来。
 name	init	class	desc	exec	args	env	log	respawn	need	after	before	wantedby	enabled
 backlight-floor	ours	longrun	Clamp AW99706 backlight above a floor so a GOOD panel never looks black	/usr/local/sbin/elden-backlight-floor.sh	--loop 20	BACKLIGHT_FLOOR=1024	/var/log/backlight-floor.log	10	fs-local	fs-local		multi-user.target	1
 bt-alias	ours	oneshot	Set the Bluetooth adapter alias/power once btqca firmware has loaded	/usr/local/sbin/elden-bt-alias.sh		BT_ALIAS=elden	/var/log/bt-alias.log	0	bluetooth-stack	bluetooth-stack		multi-user.target	1
@@ -44,7 +50,6 @@ net-up	ours	oneshot	Bring up WiFi via NetworkManager (repo /init skips this in o
 wifi-scan-refresh	ours	longrun	Periodic NetworkManager scan while connected, keeps the AP candidate list fresh	/usr/local/sbin/wifi-scan-refresh.sh	--loop	WIFI_SCAN_INTERVAL=170	/var/log/wifi-scan-refresh.log	5	session-bus	net-manager		multi-user.target	1
 wifi-assoc-scan-rescue	ours	longrun	Post-assoc short off-channel rescue for whitelisted SSIDs (WCN7850 beacon-stall fallback)	/usr/local/sbin/wifi-assoc-scan-rescue.sh	--loop		/var/log/wifi-assoc-scan-rescue.log	5	session-bus	net-manager		multi-user.target	1
 ath12k-retry	ours	oneshot	Re-bind ath12k PCI devices that failed first probe	/usr/local/sbin/ath12k-retry.sh			/var/log/ath12k-retry.log	0	fs-local	fs-local		multi-user.target	1
-hexagonrpcd-adsp-sensorspd	package	longrun	ADSP sensorspd service (QRTR svc 400) — package-provided	/usr/bin/hexagonrpcd-adsp-sensorspd			-	5				multi-user.target	1
 waydroid-container	package	longrun	Waydroid container manager — package-provided	/usr/bin/waydroid	container start		-	5	container-host	container-host		multi-user.target	1
 lisgd-edge-swipe	ours	longrun	Left-edge swipe-back gesture daemon (lisgd -> uinput-back KEY_BACK; needs wm.keybindings close to include XF86Back)	/usr/local/bin/lisgd-edge-swipe		ELDEN_SWIPE_THRESHOLD=60;ELDEN_SWIPE_TIMEOUT_MS=800	/var/log/lisgd-edge-swipe.log	5	session-bus	greetd		graphical.target	0
 camera-modules	ours	oneshot	把相机栈在开机时加载（Q24/G1-22 结项：7.3 上游 rpmhpd.active_only 已保证「相机常驻 + 熄屏」安全；判据见 reports/q24-cam-on-retire-20261127.md）	/usr/local/sbin/camera-modules-load.sh			/var/log/camera-modules.log	0	fs-local			multi-user.target	1

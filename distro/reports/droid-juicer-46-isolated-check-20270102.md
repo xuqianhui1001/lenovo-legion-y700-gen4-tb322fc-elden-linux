@@ -58,7 +58,8 @@ Denial 期曾手工部署 `/var/lib/hrpcd-root` 整树）。此外：
 `elden-sensorspd-start` 的 `-R` 根一致。改这些属发行版启动内容，需连同 `initramfs` 检查与
 `packaging/elden-userland/MANIFEST.tsv` 一起复核并上机验证。
 
-> **2027-01-03 后续**：上述打包/根对齐已在主机侧完成（`distro/reports/sensor-chain-packaging-20270103.md`）。
+> **2027-01-03 后续**：上述打包/根对齐已在主机侧完成（`distro/reports/sensor-chain-packaging-20270103.md`）；
+> `services.tsv:47` 的幽灵 package 行与 Debian 侧 `hexagonrpcd*` 别名语义也已改为「双名直接 mask + `elden-sensorspd` 入口」。
 
 ## 3. 下一步
 

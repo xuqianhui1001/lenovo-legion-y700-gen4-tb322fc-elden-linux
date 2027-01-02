@@ -28,4 +28,12 @@
 
 1. 当前设备仍跑 12-18 旧静态件 `55ac86a0…`；本轮未替换设备二进制，也未做重建根真机首启（需目标根/上机窗口）。
 2. 新根首启仍需核：`/var/lib/hrpcd-root` 兼容链接下 `elden-sensorspd` 一次 attach、overlay 落盘、三属性 true，以及真实 super→`/dev/mapper/vendor_a` 映射与 droid-juicer 取件。
-3. `services.tsv:47`（`hexagonrpcd-adsp-sensorspd` package）与 Debian 侧 `hexagonrpcd*` alias/mask 语义仍待清理；不影响 `elden-sensorspd` 新启用路径。
+3. ~~`services.tsv:47`（`hexagonrpcd-adsp-sensorspd` package）与 Debian 侧 `hexagonrpcd*` alias/mask 语义待清理~~ → 已在 §4 清理（主机侧）。
+
+## 4. 后续清理：`hexagonrpcd*` 服务语义（2027-01-03）
+
+- `services.tsv` 删掉过时的 `hexagonrpcd-adsp-sensorspd`（package）行，并在表头注明传感器唯一入口是 MANIFEST 手写 unit `/etc/systemd/system/elden-sensorspd.service`（`User=fastrpc` / `RestartPreventExitStatus=4` 等字段 render 模板表达不了，故不渲染；由 `stage.sh` §5 enable、G 段门禁）。`render.py` 重生成后为 28 服务 / 25 启用，`out/units/{enable,packages}.tsv` 不再列该幽灵包。
+- `deps.tsv` 的 `sensors-dsp` systemd 列由 `hexagonrpcd-adsp-sensorspd.service` 改 `elden-sensorspd.service`（OpenRC 侧保留遗留名供旧 initd），并同步 `render.py` 的 `UNIT_MAP` 缓存；`iio-sensor-proxy after sensors-dsp` 现解析到真实入口。
+- `stage.sh` §5：删掉 `hexagonrpcd-adsp-sensorspd.service -> /usr/lib/systemd/system/hexagonrpcd.service` 别名和 `hexagonrpcd.service.d/elden.conf` dead drop-in，改为对 `hexagonrpcd.service` 与 `hexagonrpcd-adsp-sensorspd.service` 两个名字都直接 `-> /dev/null` mask；D2/G 门禁改为核「手写入口 unit 在位 + 无残留 drop-in + 两个 mask 都在 + elden-sensorspd 已 enable」；`build-rootfs.sh` 两个档的 mask 门禁同步加 `hexagonrpcd-adsp-sensorspd`。
+- 验证：`render.py --check` 通过；`verify.sh --offline` **FAIL=0 WARN=0**；`check-init.sh` 全绿；`check-pkgmap.sh --list` rc=0；`stage.sh` 合成演练（假 firmware deb + 假 modules/depmod，`STAGE=/tmp/stage-fake/stage`）确认两个 `hexagonrpcd*.service` 均 `-> /dev/null`、无 `hexagonrpcd.service.d`、`elden-sensorspd.service` 在位且挂 `multi-user.target.wants`；仅剩既有 2 FAIL（`elden-time-baseline.sh` 未入包、qbootctl 包 unit 不在 overlay），与本清理无关。
+- 仍未做：未改设备上现有 `hexagonrpcd-adsp-sensorspd.service` 旧别名链接，未做重建根真机首启（与 §3 同一上机窗口）。

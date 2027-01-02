@@ -61,7 +61,8 @@ UNIT_MAP = {
     "lxc": "lxc.service",
     # 本项目 / 发行版包
     "waydroid-container": "waydroid-container.service",
-    "hexagonrpcd-adsp-sensorspd": "hexagonrpcd-adsp-sensorspd.service",
+    # 2027-01-03：Debian 根实际入口是手写 unit elden-sensorspd（deps.tsv sensors-dsp 同值）
+    "hexagonrpcd-adsp-sensorspd": "elden-sensorspd.service",
     "sshd": "sshd.service",
 }
 
