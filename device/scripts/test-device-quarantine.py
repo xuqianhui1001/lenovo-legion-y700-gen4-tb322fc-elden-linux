@@ -193,6 +193,69 @@ class Quarantine(unittest.TestCase):
         self.assertFalse(marker.exists())
         q2.unlink()
 
+    def test_remaining_device_entrypoints_refuse_under_quarantine(self):
+        self.assertEqual(self.cmd([QUAR, 'set', '--reason', 'q']).returncode, 0)
+        scene = ROOT / 'device/fixtures/scenes/touch-smoke.scene'
+        dummy_img = self.tmp / 'dummy.img'
+        dummy_img.write_bytes(b'not-a-real-image')
+        fixtures = [
+            ([ 'bash', SCRIPTS / 'fixture-run.sh', scene, '--allow-input',
+               '--out', self.tmp / 'fixture-out' ], 4, 'fixture-run.sh'),
+            ([ 'bash', SCRIPTS / 'fixture-run.sh', scene, '--allow-input',
+               '--out', self.tmp / 'fixture-held-out' ], 4, 'fixture-run.sh (DEVICE_LOCK_HELD=1)',
+             {'DEVICE_LOCK_HELD': '1'}),
+            ([ 'bash', SCRIPTS / 'fixture-screen-teardown.sh', '--out', self.tmp / 'teardown-out' ],
+             1, 'fixture-screen-teardown.sh'),
+            ([ 'bash', SCRIPTS / 'fb-boot.sh', '--check' ], 1, 'fb-boot.sh', {'SER': 'FAKESN'}),
+            ([ 'sh', SCRIPTS / 'firmware-audit.sh', '--check' ], 1, 'firmware-audit.sh'),
+            ([ 'sh', SCRIPTS / 'firmware-swap-a-class.sh', '--check' ], 1, 'firmware-swap-a-class.sh'),
+            ([ 'bash', SCRIPTS / 'devlogs.sh', 'pstore' ], 1, 'devlogs.sh'),
+            ([ 'bash', SCRIPTS / 'gui-freeze-watch.sh', '1' ], 1, 'gui-freeze-watch.sh'),
+            ([ 'sh', SCRIPTS / 'linux-state-audit.sh', '--device' ], 1, 'linux-state-audit.sh'),
+            ([ 'sh', SCRIPTS / 'preinstall-soname-check.sh', '--list' ], 2,
+             'preinstall-soname-check.sh', {'HAVE_CACHE': str(self.tmp / 'have')}),
+            ([ 'bash', SCRIPTS / 'zero-to-desktop-check.sh' ], 1, 'zero-to-desktop-check.sh'),
+            ([ 'bash', SCRIPTS / 'device-regression.sh' ], 1, 'device-regression.sh'),
+            ([ 'bash', SCRIPTS / 'bl-preunlock-evidence.sh' ], 1, 'bl-preunlock-evidence.sh'),
+            ([ 'bash', SCRIPTS / 'bl-unlock.sh', dummy_img ], 1, 'bl-unlock.sh'),
+            ([ 'bash', SCRIPTS / 'arm-console-run.sh', dummy_img, 'quarantine-test', '0' ], 1,
+             'arm-console-run.sh', {'FB_BIN': str(self.stub / 'fastboot')}),
+        ]
+        for item in fixtures:
+            argv, want, label = item[:3]
+            extra = dict(item[3]) if len(item) > 3 else {}
+            with self.subTest(entry=label):
+                if self.calls.exists():
+                    self.calls.unlink()
+                r = self.cmd(argv, env=self.env(**extra))
+                self.assertEqual(r.returncode, want, (label, r.stdout, r.stderr))
+                self.assertIn('device quarantined', r.stderr, label)
+                self.no_calls()
+        self.assertIn('stop_reason=BLOCKED:device_quarantined',
+                      (self.tmp / 'fixture-out' / 'summary.txt').read_text())
+        self.assertIn('status=BLOCKED',
+                      (self.tmp / 'fixture-held-out' / 'summary.txt').read_text())
+
+    def test_offline_modes_still_run_under_quarantine(self):
+        self.assertEqual(self.cmd([QUAR, 'set', '--reason', 'q']).returncode, 0)
+        scene = ROOT / 'device/fixtures/scenes/touch-smoke.scene'
+        cases = [
+            (['bash', SCRIPTS / 'fixture-run.sh', scene, '--dry-run'], 'fixture-run dry-run'),
+            (['bash', SCRIPTS / 'fb-boot.sh', '--help'], 'fb-boot help'),
+            (['sh', SCRIPTS / 'firmware-audit.sh', '--selftest'], 'firmware-audit selftest'),
+            (['sh', SCRIPTS / 'firmware-swap-a-class.sh', '--selftest'], 'firmware-swap selftest'),
+            (['bash', SCRIPTS / 'zero-to-desktop-check.sh', '--list'], 'zero-to-desktop list'),
+            (['bash', SCRIPTS / 'zero-to-desktop-check.sh', '--dry-run'], 'zero-to-desktop dry-run'),
+            (['bash', SCRIPTS / 'device-regression.sh', '--dry-run'], 'device-regression dry-run'),
+        ]
+        for argv, label in cases:
+            with self.subTest(mode=label):
+                if self.calls.exists():
+                    self.calls.unlink()
+                r = self.cmd(argv)
+                self.assertEqual(r.returncode, 0, (label, r.stdout, r.stderr))
+                self.no_calls()
+
     def test_default_state_dir_and_validation(self):
         # Default path is under XDG_STATE_HOME / HOME, not /tmp.
         env = self.env()

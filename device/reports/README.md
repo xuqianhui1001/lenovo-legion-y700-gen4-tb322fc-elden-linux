@@ -8,7 +8,7 @@
 - [仓库精简、保留决策与工作树整合](repo-slim-audit-20261230.md) · [Git 子仓库决策](repo-boundary-20270102.md) · [主题目录划分](reorg-topic-split-coarse-20261226.md) · [重构后门禁与路径核对](local-gates-reorg-20261226.md)
 - [1 月 2 日复盘：实测会话、批量选卡（轮值已关闭）](experiments-review-20261224.md)
 - [空窗调度：预约、串行消费与批量收验](hw-scheduler-decision-20270102.md)（首窗设计及早期隔离对照；[限定首读后续](../README.md#进度与下一步)）
-- [设备级故障隔离记录与入口拒绝](device-quarantine-20270102.md)
+- [设备级故障隔离记录与入口拒绝](device-quarantine-20270102.md) · [其余宿主入口的隔离门补齐](device-quarantine-entrypoints-20270102.md)
 
 ## 夹具、上机与上游核对
 

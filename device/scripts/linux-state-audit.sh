@@ -48,7 +48,6 @@ sha_direct() {   # sha_direct <文件> → 64 位 sha256；文件不存在 → �
 }
 # 测试接缝：ODIRECT_SHA_LIB_ONLY=1 ⇒ 只定义函数、不进主流程（反例用例不碰设备）
 [ "${ODIRECT_SHA_LIB_ONLY:-0}" = 1 ] && { return 0 2>/dev/null || exit 0; }
-SN=${SN:-${ELDEN_SERIAL:-$(timeout -k 2 5 fastboot devices 2>/dev/null | awk '$2=="fastboot"{print $1; exit}')}}
 # 设备等价：备份目录名 = device/backup/<SN>-<容量档>/（含 '+'），逐单元发现而不是写死单机
 UNITS=""
 for _d in device/backup/*+*/; do [ -d "$_d" ] && UNITS="$UNITS ${_d%/}"; done
@@ -67,6 +66,11 @@ for a in "$@"; do
   esac
 done
 [ "${SNAP:-}" = NEXT ] && { echo "--snapshot 需要文件路径" >&2; exit 2; }
+if [ "$MODE" = device ]; then
+  . "$ROOT/device/scripts/lib-device-lock.sh"
+  device_quarantine_check || exit 1
+  SN=${SN:-${ELDEN_SERIAL:-$(timeout -k 2 5 fastboot devices 2>/dev/null | awk '$2=="fastboot"{print $1; exit}')}}
+fi
 OUT=${SNAP:-/dev/stdout}
 : >"$OUT" 2>/dev/null || true
 slen=0; warn=0; miss=0

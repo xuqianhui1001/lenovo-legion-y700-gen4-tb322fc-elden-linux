@@ -22,6 +22,7 @@
 set -uo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 . "$ROOT/device/scripts/lib-fastboot.sh"
+. "$ROOT/device/scripts/lib-device-lock.sh"
 
 CHECK=0
 IMG=""
@@ -36,6 +37,7 @@ while [ $# -gt 0 ]; do
 done
 
 [ -n "${SER:-}" ] || { echo "[fb-guard] ❌ 需要显式 SER=<SN>（#371）" >&2; exit 64; }
+device_quarantine_check || exit 1
 
 if [ "$CHECK" = 1 ]; then
 	fbprobe || { echo "[fb-guard] ❌ fastboot 通道不可用（5 s getvar 无回显，#658）" >&2; exit 1; }

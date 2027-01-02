@@ -102,6 +102,11 @@ fi
 # 这里不直接调用 device_lock_acquire()：它在等锁失败时 exit 1，而草案要求 rc=4 BLOCKED；
 # 锁语义（fd 9 持有到进程退出 + DEVICE_LOCK_HELD=1 继承）与 lib 完全一致。
 . "$ROOT/device/scripts/lib-device-lock.sh"
+# 隔离门在取锁之前；即使 DEVICE_LOCK_HELD=1 也不放行（与 device_lock_acquire 同口径）。
+if ! device_quarantine_check; then
+	python3 "$RUNNER" "${RUNNER_ARGS[@]}" --out "$OUT" --blocked-reason device_quarantined
+	exit 4
+fi
 LOCK=$(device_lock_path)
 export DEVICE_LOCK="$LOCK"
 if [ "${DEVICE_LOCK_HELD:-0}" != 1 ]; then

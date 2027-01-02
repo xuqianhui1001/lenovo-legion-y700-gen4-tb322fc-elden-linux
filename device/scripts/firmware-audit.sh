@@ -18,6 +18,7 @@
 set -u
 
 SELFDIR=$(cd "$(dirname "$0")" && pwd)
+. "$SELFDIR/lib-device-lock.sh"
 FW_MANIFEST="${FW_MANIFEST:-$SELFDIR/../versions/firmware-manifest.tsv}"
 FW_SSH="${FW_SSH:-elden-root}"
 SSH_OPTS="-o BatchMode=yes -o ConnectTimeout=10"
@@ -102,6 +103,7 @@ dev_sha_list() {
 
 # ---------- --check：真设备 ----------
 do_check() {
+  device_quarantine_check || exit 1
   [ -f "$FW_MANIFEST" ] || { fail "缺台账：$FW_MANIFEST"; exit 2; }
   _T=$(mktemp "${TMPDIR:-/tmp}/fw-audit.XXXXXX") || { fail "mktemp 失败"; exit 2; }
   trap 'rm -f "$_T"' EXIT INT TERM

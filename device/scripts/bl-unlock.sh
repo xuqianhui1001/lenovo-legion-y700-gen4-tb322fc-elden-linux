@@ -9,6 +9,9 @@
 set -uo pipefail
 IMG="${1:?用法: device/scripts/bl-unlock.sh /path/to/sn.img}"
 [ -f "$IMG" ] || { echo "sn.img 不存在: $IMG"; exit 1; }
+SELF_DIR=$(cd "$(dirname "$0")" && pwd)
+. "$SELF_DIR/lib-device-lock.sh"
+device_quarantine_check || exit 1
 
 echo "== 1/4 fastboot 设备 =="
 # `fastboot devices | head -1` 会把 SIGPIPE 送回 fastboot（PITFALLS #584）：先落变量再取首行。

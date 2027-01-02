@@ -79,6 +79,9 @@ if [ "$MODE" = dry ]; then
 	exit 0
 fi
 
+. "$ROOT/device/scripts/lib-device-lock.sh"
+device_quarantine_check || exit 1
+
 echo "== 0) 设备可达性 =="
 # 2026-11-30：可达性门改走 device-ctl wait-ssh（统一设备锁 + timeout -k + cmd.log；
 # device/archive/20261219-reports-old/device-ctl-integration-20261130.md 候选 #4）。语义不变：不通 → exit 3（后面那条原样保留）。

@@ -13,6 +13,8 @@ IMG=${1:?usage: arm-console-run.sh <boot.img> <label> [wait_s]}
 LABEL=${2:?}
 WAIT=${3:-200}
 TTY=${TTY:-/dev/ttyACM0}
+. "$ROOT/device/scripts/lib-device-lock.sh"
+device_quarantine_check || exit 1
 OUT=device/logs/arm-$LABEL-$(date +%Y%m%d-%H%M%S); mkdir -p "$OUT"
 LOG=$OUT/console.log; : > "$LOG"
 

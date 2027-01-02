@@ -42,6 +42,7 @@
 set -u
 
 SELFDIR=$(cd "$(dirname "$0")" && pwd)
+. "$SELFDIR/lib-device-lock.sh"
 REPO=$(cd "$SELFDIR/../.." && pwd)
 FW_SSH="${FW_SSH:-elden-root}"
 FW_DEV_ROOT="${FW_DEV_ROOT:-/lib/firmware}"
@@ -453,6 +454,7 @@ done
 
 if [ "$MODE" = "selftest" ]; then do_selftest; exit $?; fi
 
+device_quarantine_check || exit 1
 TMPD=$(mktemp -d /tmp/t83-swap.XXXXXX) || { fail 'mktemp 失败'; exit 2; }
 
 if ! dev_reachable; then

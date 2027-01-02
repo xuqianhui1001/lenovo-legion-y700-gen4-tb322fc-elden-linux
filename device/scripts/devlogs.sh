@@ -17,13 +17,17 @@
 set -u
 cd "$(dirname "$0")/../.."
 TAB="${TAB:-root@192.168.7.1}"
+. device/scripts/lib-device-lock.sh
 # 2026-11-18 审计 R4 P1-12：无 BatchMode（首次连接会等密码提示 ⇒ 挂死）；`pull` 把
 # dmesg + /var/log/*.log **全量**拉回来且无超时 ⇒ 弱链路/大日志时能挂十几分钟。
 # 现：BatchMode + ServerAlive + 超时；快照按行数截断（每段尾部 REMOTE_TAIL 行）。
 SSH=(timeout -k 5 "${DTO:-120}" ssh -o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=no \
      -o UserKnownHostsFile=/dev/null -o ServerAliveInterval=10 -o ServerAliveCountMax=3 -o LogLevel=ERROR "$TAB")
 REMOTE_TAIL=${REMOTE_TAIL:-2000}
-mkdir -p logs
+mkdir -p device/logs
+case "${1:-}" in
+	pull|pstore|tail|watch) device_quarantine_check || exit 1 ;;
+esac
 
 # One remote invocation that prints an annotated snapshot.  Kept as a single
 # SSH call so the whole snapshot is consistent (and to avoid SSH churn).

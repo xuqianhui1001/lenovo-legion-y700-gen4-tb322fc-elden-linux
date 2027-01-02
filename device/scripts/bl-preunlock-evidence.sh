@@ -4,6 +4,9 @@
 #   device/scripts/bl-preunlock-evidence.sh            # 自动选唯一 adb 设备
 #   device/scripts/bl-preunlock-evidence.sh <SERIAL>   # 指定设备
 set -uo pipefail
+SELF_DIR=$(cd "$(dirname "$0")" && pwd)
+. "$SELF_DIR/lib-device-lock.sh"
+device_quarantine_check || exit 1
 
 # 永不猜设备（PITFALLS #371）：显式 SN，或总线上恰好一台。
 SER=${1:-}

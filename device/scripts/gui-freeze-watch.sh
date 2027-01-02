@@ -12,9 +12,11 @@
 #
 # usage: device/scripts/gui-freeze-watch.sh [watch_seconds]     # 默认 600
 set -uo pipefail
-cd "$(dirname "$0")/../.."
+ROOT=$(cd "$(dirname "$0")/../.." && pwd); cd "$ROOT"
 SECS=${1:-600}
 TAB=${TAB:-root@192.168.7.1}
+. "$ROOT/device/scripts/lib-device-lock.sh"
+device_quarantine_check || exit 1
 OUT=device/logs/gui-freeze-$(date +%Y%m%d-%H%M%S); mkdir -p "$OUT"
 SLOG=$OUT/serial.log; HB=$OUT/heartbeat.log
 

@@ -13,6 +13,8 @@
 
 **2027-01-02 · 设备级故障隔离。** [持久化隔离记录](reports/device-quarantine-20270102.md)接入[锁库](scripts/lib-device-lock.sh)：按 `TAB` 落到用户状态目录，跨进程/重启保留；`device_lock_acquire`（含 `DEVICE_LOCK_HELD=1` 嵌套）、`device-lock.sh --status`、`who`/`who --linux-only` 均先拒绝，仅显式 `device-quarantine.sh clear --reason` 解除。[离线回归](scripts/test-device-quarantine.py) 5/5，限定 who 套件 14+20 例，监督 3/3、调度 46/46、队列 4/4、fixture 32/32、device-ctl 102/102。仅宿主离线；`dev-lease` 自身入口未接该记录，真机重启与隔离实测未做。
 
+**2027-01-02 · 隔离门补齐其余宿主入口。** 审计并堵住 [fixture-run 取锁](scripts/fixture-run.sh)、[fb-boot](scripts/fb-boot.sh)、firmware-audit/swap、devlogs、gui-freeze-watch、linux-state-audit、preinstall-soname 回退裸 ssh、zero-to-desktop、device-regression 及 bl-preunlock/bl-unlock/arm-console 等直接 `ssh`/`adb`/`fastboot` 入口绕过隔离记录的问题；`--dry-run`/`--list`/`--selftest` 等离线模式仍可用。见[其余入口隔离补齐](reports/device-quarantine-entrypoints-20270102.md)。[隔离回归](scripts/test-device-quarantine.py) 7/7（含 15 入口零客户端调用与离线模式）、fixture 32/32、device-regression 49/49、fb-boot 4/4、who 套件与调度/队列回归无漂移。`dev-lease` 自身仍不读隔离记录，仍需 host-budget 接入；仅宿主离线，真机隔离实测未做。
+
 **下一步：生产只读首窗 0/1。** 按[首窗清单](reports/hw-scheduler-decision-20270102.md#首个实机小窗的上线清单非执行指令)仍需板侧原子独占领取、续持与到期冻结，故障后全局隔离的真机跨入口实测，以及同包 J1–4 QEMU 与独立恢复路径；满足前不接真机首窗。同一启动内记录身份、熄屏 Off/4、远端残留、进程退出与释放；回执不明不重放。此项只验调度器，不阻塞其他真机任务。
 
 ## 目录

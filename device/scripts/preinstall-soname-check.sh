@@ -14,21 +14,26 @@
 # 边界：只比 soname 是否**存在**，不比版本/符号（那要上机）；`linux-vdso`/`ld-linux` 这类由内核/静态路径提供的会被自动排除。
 set -eu
 SELF_DIR=$(cd "$(dirname "$0")" && pwd)
+. "$SELF_DIR/lib-device-lock.sh"
 DEV=${DEV:-}
 HAVE_CACHE=${HAVE_CACHE:-/tmp/preinstall-soname-check.have}
 say() { printf '%s\n' "$*"; }
 die() { printf '!! %s\n' "$*" >&2; exit 2; }
 
 device_cmd() {
+    device_quarantine_check || return 2
     if [ -n "$DEV" ]; then
         timeout -k 2 30 ssh -o ConnectTimeout=8 "$DEV" "$@"
+    elif [ -x "$SELF_DIR/device-ctl" ]; then
+        # device-ctl 自己取锁；它失败（含锁忙/隔离）时不回退裸 ssh 绕过锁。
+        timeout -k 5 60 "$SELF_DIR/device-ctl" ssh "$@"
     else
-        timeout -k 5 60 "$SELF_DIR/device-ctl" ssh "$@" 2>/dev/null ||
-            timeout -k 2 30 ssh -o ConnectTimeout=8 root@192.168.7.1 "$@"
+        timeout -k 2 30 ssh -o ConnectTimeout=8 root@192.168.7.1 "$@"
     fi
 }
 
 fetch_have() {
+    device_quarantine_check || return 2
     # 只认「第一列是 .so 名字」的行（ldconfig 的表头随 locale 变，不能靠 NR>1 跳）；排序一律 LC_ALL=C（comm 要求）
     device_cmd 'ldconfig -p' | LC_ALL=C awk '$1 ~ /\.so/ {print $1}' | LC_ALL=C sort -u > "$HAVE_CACHE" || die "取设备 ldconfig -p 失败"
     [ -s "$HAVE_CACHE" ] || die "设备 ldconfig -p 为空"

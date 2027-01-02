@@ -487,6 +487,9 @@ if [ "$DRY" = 1 ]; then
 	exit 0
 fi
 
+. "$ROOT/device/scripts/lib-device-lock.sh"
+device_quarantine_check || exit 1
+
 rc=0
 run_all "${SEL[@]}" || rc=$?
 
