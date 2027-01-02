@@ -1,0 +1,10 @@
+[Unit]
+Description=Check each y700-elden topic every five minutes for an idle agent slot
+
+[Timer]
+OnCalendar=*-*-* *:00/5:00
+AccuracySec=1s
+Persistent=false
+
+[Install]
+WantedBy=timers.target
