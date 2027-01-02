@@ -6,7 +6,7 @@
 
 **2027-01-02 · [74 是主路线](reports/droidloom-74-upgrade-20261228.md)。** [双摄](reports/droidloom-74-camera-20261228.md)已做 Camera2 预览和 JPEG，等 [#206](https://github.com/denialwm/droidloom/issues/206) 上游处理；[音频 #130](audio/reports/droidloom-issue130-followup-20261221.md)已关闭，归档前保留投递回执链接。
 
-**下一步**：[传感器 -19](sensors/reports/hal-delta-20261229.md)升级前就存在，[生产只读](../ime/reports/input-preflight-device-20270102.md)也未见传感器投影。先核镜像、服务注册、socket 与宿主数据源，再在有人在场的独立窗口验 cell 枚举、连续采样与恢复。中文输入由 [IME](../ime/README.md#进度与下一步)验选中、绑定和实输。
+**下一步**：[传感器 -19](sensors/reports/hal-delta-20261229.md)升级前就存在，[01-02 只读基线](sensors/reports/ro-baseline-20270102.md)确认 74 vendor 镜像 sha `01091a0c…` 不含 r95 注入的 HAL/rc/VINTF/liblog（5 件仅 `libfmq.so` 在）、声明面 5 条未收窄，宿主桩脚本/unit/状态目录/socket 均不在而 `iio-sensor-proxy` active，`cell.json` 传感器投影仍为 0；恢复需本人在场的独立可回退窗口验枚举、连续采样与停桩回退（任务 `t-20261226-8bd3a3`）。中文输入由 [IME](../ime/README.md#进度与下一步)在已核选中/当前绑定后另开交互窗验中文候选、上屏、退格和焦点切换。
 
 ## 目录（主题内小板块）
 

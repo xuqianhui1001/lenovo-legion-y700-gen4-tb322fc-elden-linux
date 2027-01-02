@@ -1,0 +1,68 @@
+2027-01-02T15:56:12Z ro-window start
+env_lock=1 fd9_same=1
+tab=unset
+who_rc=0
+who TB322FC/elden Linux _b host=elden kernel=7.4.0-rc6-debug-vk189-suspend-rustbinder-g0c176e8fd5eb
+utc=2027-01-02T15:56:13Z
+dt=lenovo,elden+qcom,sm8750
+boot_id=780817b5-d255-403c-b6c3-d72a522dd555
+uname=7.4.0-rc6-debug-vk189-suspend-rustbinder-g0c176e8fd5eb
+slot=Active slot: _b
+root=/dev/sda17
+dpms=Off
+bl_power=4
+bl_count=1
+pre_rc=0
+stub_script=absent
+stub_units_present=0
+stub_enabled=not-found
+stub_active=inactive
+iio_active=active
+sensors_dir=absent
+sensors_sock=absent
+vendor_bytes=76345344
+vendor_sha256=01091a0c25283e80f908803f2e76c9a7f702419a3ebb74faf1a779a32ed3808e
+release=74
+cell_nproj=3
+proj_ime_target=1
+proj_ime_exact=1
+proj_sensors_target=0
+proj_sensors_exact=0
+adb_procs=1
+loopback5037_listen=1
+listener_adb_owners=1
+cell_match=1
+cell_state=device
+prop_sys_boot_completed=1
+prop_ro_build_version_release=17
+prop_ro_build_version_sdk=37
+default_input_method=com.android.droidloom.ime/.HostInputMethod
+ime_list_count=2
+ime_list=org.fossify.keyboard/.services.SimpleKeyboardIME,com.android.droidloom.ime/.HostInputMethod
+cell_isensors_service=0
+cell_isensormanager_service=1
+cell_sensor_features=5
+cell_vendor_files_present=1/5
+cell_vendor_android.hardware.sensors-service=absent
+cell_vendor_droidloom-sensors.rc=absent
+cell_vendor_droidloom-sensors.xml=absent
+cell_vendor_libfmq.so=present
+cell_vendor_liblog.so=absent
+cell_dmesg=dm=readable
+cell_dmesg_matches=1
+main_rc=0
+ime_field_lines=3
+ime_parse=ok json=[{"user":0,"selected":"com.android.droidloom.ime/.HostInputMethod","current":"com.android.droidloom.ime/.HostInputMethod"}]
+dmesg_match=[   16.302766] [ T4517] servicemanager: Caller(pid=396,uid=1000,sid=u:r:droidloom_unconfined:s0) Could not find android.hardware.sensors.ISensors/default in the VINTF manifest. No alternative instances declared in VINTF.
+post_rc=0
+post_utc=2027-01-02T15:56:14Z
+post_dt=lenovo,elden+qcom,sm8750
+post_boot_id=780817b5-d255-403c-b6c3-d72a522dd555
+post_uname=7.4.0-rc6-debug-vk189-suspend-rustbinder-g0c176e8fd5eb
+post_slot=Active slot: _b
+post_root=/dev/sda17
+post_dpms=Off
+post_bl_power=4
+post_bl_count=1
+same_boot=1
+volatile_host_cmd_log_removed=1
