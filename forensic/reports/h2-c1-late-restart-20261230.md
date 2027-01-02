@@ -69,7 +69,7 @@
 
 ### 2.2 离线变异测试（7/7）
 
-`python3 forensic/scripts/test-h2-late-qemu.py device/out/h2-late/final` 在不启动 QEMU、不碰设备的前提下重放上述保存的帧与串口，逐类确认 `verify()` 拒绝：错误/缺失 CRC32、错 commit/长度、篡改正文、不同 facility、错误 caller、`with command`、缺换行/尾随字节、非规范的零填充时间戳、旧 challenge/boot、低于 ARM floor、超大窗口、超过 5 ms 扫描预算、错宿主顺序、重复/缺失 PL011 原行、guest panic、错误 QMP reason/disposition、忙碌槽被改、负例误收 LINE、无控制台缺失 LINE。7/7 方法通过，输出见 [offline-tests.txt](artifacts/h2-c1-late-restart-20261230/qemu/offline-tests.txt)。
+`python3 forensic/scripts/test-h2-late-qemu.py` 默认从[归档 qemu 目录](artifacts/h2-c1-late-restart-20261230/qemu/)读取（旧临时目录 `device/out/h2-late/final` 的 `trace.log`/`mailbox.hex` 与归档的 `serial.txt`/`mailbox.txt` 均兼容，也可显式传目录），在不启动 QEMU、不碰设备的前提下重放上述保存的帧与串口，逐类确认 `verify()` 拒绝：错误/缺失 CRC32、错 commit/长度、篡改正文、不同 facility、错误 caller、`with command`、缺换行/尾随字节、非规范的零填充时间戳、旧 challenge/boot、低于 ARM floor、超大窗口、超过 5 ms 扫描预算、错宿主顺序、重复/缺失 PL011 原行、guest panic、错误 QMP reason/disposition、忙碌槽被改、负例误收 LINE、无控制台缺失 LINE。7/7 方法通过，输出见 [offline-tests.txt](artifacts/h2-c1-late-restart-20261230/qemu/offline-tests.txt)。
 
 **原型局限（不能外推）**：本模块只验证了 QEMU virt 上的普通重启、systemd/Plymouth 链和最小 PID 1；没有加载到真机，没有测试真 DWC3/NCM、真 GENI/UFS/PMIC、真实 systemd 生产环境或任何 fenced F0/F1 状态。QEMU virt fixture 未配置 C1 的 ramoops dumper，因此与现有 ramoops 观察者的并存顺序未实测。`h2_late.ko` 是带 OOT taint 的观察件（未实现卸载路径，仅供一次性 QEMU boot）；`ivshmem-plain` 的 BAR 写入在 QEMU 中完成，不代表真机任何总线/存储可写。`busy` 只模拟“LINE commit 槽被占”，不模拟 MMIO 卡死；5 ms 预算不能硬中断内核 API。**这些成功不是真机 `Restarting system` 原行证据，也不能替代新增故障轮或生产部署。**
 
@@ -128,7 +128,8 @@ python3 forensic/scripts/h2-late-qemu.py "$w/k/arch/arm64/boot/Image" \
   restart restart busy poweroff command no-time no-console ignore-serial ignore-serial disconnected
 
 # 离线变异测试与既有四轮回归
-python3 forensic/scripts/test-h2-late-qemu.py "$w/final"
+python3 forensic/scripts/test-h2-late-qemu.py          # 默认重放归档目录
+python3 forensic/scripts/test-h2-late-qemu.py "$w/final"  # 或重放刚生成的临时输出
 bash kernel/usb/scripts/hs-mux-h2-live-test.sh
 python3 kernel/usb/scripts/hs-mux-h2-c1-test.py
 python3 kernel/usb/scripts/hs-mux-h2-c1-check.py --trace-only \

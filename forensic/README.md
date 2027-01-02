@@ -8,7 +8,7 @@
 
 ## 进度与下一步
 
-**2027-01-02 · H2-C1。** [B18 生产实读](reports/h2-c1-early-cache-device-20270102.md)两笔只有 EUI，符合 B17 要求的 NAA 为 0；[B19 替代根盘识别离线设计](reports/h2-c1-early-alt-root-20270102.md)表明 EUI 单独仍会在[同位副本反例](reports/h2-c1-early-root-20270101.md)上认错且缺独立预期，未放宽 B17；新鲜根内挑战可拒收写前既有副本，但需生产根写入与另行批准，未上机。三次启动同根样本仍为 0 组。晚期 [K3](reports/h2-c1-tail-qemu-20270101.md) 是另一条诊断，需单独审包，尚未入上机包。
+**2027-01-02 · H2-C1。** [B18 生产实读](reports/h2-c1-early-cache-device-20270102.md)两笔只有 EUI，符合 B17 要求的 NAA 为 0；[B19 替代根盘识别离线设计](reports/h2-c1-early-alt-root-20270102.md)表明 EUI 单独仍会在[同位副本反例](reports/h2-c1-early-root-20270101.md)上认错且缺独立预期，未放宽 B17；新鲜根内挑战可拒收写前既有副本，但需生产根写入与另行批准，未上机。三次启动同根样本仍为 0 组。晚期 [K3](reports/h2-c1-tail-qemu-20270101.md) 是另一条诊断，需单独审包，尚未入上机包。另修复 [D 晚期重放测试](scripts/test-h2-late-qemu.py)：默认从归档 `forensic/reports/artifacts/h2-c1-late-restart-20261230/qemu/` 读取并兼容 `serial.txt`/`mailbox.txt`，`-v` 不再被当作目录，7/7 通过；离线复核不改变原四轮与真机边界。
 
 **D23**：[kdump 全链](scripts/d23-kdump-run.sh)仍缺批准的重启窗口。先预演，真正验收须能从触发追到崩溃内核、转储和回生产；模拟串口复位不计入。
 

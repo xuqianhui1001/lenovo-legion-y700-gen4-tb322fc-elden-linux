@@ -11,8 +11,13 @@ import unittest
 import uuid
 import zlib
 
+ROOT = Path(__file__).resolve().parents[2]
 H2 = runpy.run_path(str(Path(__file__).with_name('h2-late-qemu.py')))
-BASE = Path(sys.argv.pop(1)) if len(sys.argv) > 1 else Path('device/out/h2-late/final')
+DEFAULT_BASE = ROOT / 'forensic/reports/artifacts/h2-c1-late-restart-20261230/qemu'
+_pos = [a for a in sys.argv[1:] if not a.startswith('-')]
+BASE = Path(_pos[0]) if _pos else DEFAULT_BASE
+if _pos:
+    sys.argv.remove(_pos[0])
 CASES = {}
 for d in sorted(BASE.glob('[0-9][0-9]-*')):
     if (d / 'run.json').is_file():
@@ -20,10 +25,19 @@ for d in sorted(BASE.glob('[0-9][0-9]-*')):
         CASES.setdefault(m['case'], []).append(d)
 
 
+def artifact(d, *names):
+    for name in names:
+        p = d / name
+        if p.is_file():
+            return p
+    raise FileNotFoundError(f'{d}: none of {names}')
+
+
 def load(case):
     d = CASES[case][0]
-    return d, json.loads((d / 'run.json').read_text()), (d / 'trace.log').read_bytes(), \
-        bytes.fromhex((d / 'mailbox.hex').read_text().strip())
+    return d, json.loads((d / 'run.json').read_text()), \
+        artifact(d, 'trace.log', 'serial.txt').read_bytes(), \
+        bytes.fromhex(artifact(d, 'mailbox.hex', 'mailbox.txt').read_text().strip())
 
 
 def crc(slots):
