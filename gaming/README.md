@@ -5,7 +5,7 @@
 
 ## 进度与下一步
 
-**2027-01-02 · Steam / Proton。** [Box64 宿主重建](steam-x86/reports/x86-host-rebuild-20261228.md)只验证静态 x86_64 探针正反例（退出码分别为 0 和 7），未证明动态 ELF、Wine 或平板游戏可用。先补动态程序基线，再在平板重建环境；真实登录及二次验证由本人完成，分别记录下载和 Proton 实际启动结果，不记录账号信息。
+**2027-01-02 · Steam / Proton。** [Box64 宿主重建](steam-x86/reports/x86-host-rebuild-20261228.md)验证静态 x86_64 探针；[动态 ELF 基线](steam-x86/reports/x86-dyn-elf-baseline-20270102.md) 已补：动态 PIE + 自建 x86_64 DSO `libx86probe.so` 由 box64 以 emulated 路径加载（`dso_value=5a5a1234`），正/反例退出码 0/7、stderr 空。仍仅宿主双层模拟（qemu-aarch64+box64），**Wine/PE 未部署、非 wrapped 库（GL/Vulkan 等）未验、平板 chroot 重建与真机未做**。下一步在平板重建环境并记录 Proton 实际启动；真实登录及二次验证由本人完成，分别记录下载和 Proton 实际启动结果，不记录账号信息。
 
 **Limbus**：[兼容性记录](../integrity/README.md#进度与下一步)仍未确认退出原因，不能从宿主探针推断游戏可运行。
 

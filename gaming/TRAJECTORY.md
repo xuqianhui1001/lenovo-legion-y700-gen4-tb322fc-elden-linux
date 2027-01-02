@@ -27,7 +27,7 @@
 
 - **Limbus 游戏存活 / AppSealing**：droidloom cell 上仍会被杀（结构性门槛）；a 槽原厂 ZUXOS + KernelSU 已于 2026-12-25 上机（两轮：1.118.0 无资源未登录、1.122.0+完整数据已登录），R0–R2 通过、R3 部分通过（需手工 enable 事件）、R4 快照通过但全量 dump 超 256 MiB cap 改定向 dump；ftrace 已抓到 root 扫描两轮（+5.5 s / +10.4 s，magisk/su 路径 `faccess`）。**未解**：`.sealing_reports` ErrCode 70036 在 1.122 轮消失且无 `.hkr`；R5a–R5f 单变量注入与 R6 droidloom 环境修逐项待人工裁决；GPT canonical 口径待裁。证据：`limbus/reports/limbus-rootcap-{run,complete}-20261225.md`、`limbus/reports/limbus-rootcap-route-20261225.md` §10。
 - **Steam/Proton**：平板侧原生 ARM64 Steam 起到登录界面（日志级）；Proton-CachyOS 已下载并注册为兼容工具；standalone Xwayland 绕行已验证存活；**真登录/2FA、下载游戏、Proton 启动游戏均未做**。
-- **x86 层（box64/wine/FEX）**：host 侧已重建并过探针/退出码/Dynarec 判据（`gaming/steam-x86/reports/x86-host-rebuild-20261228.md`；真机 chroot 上机、动态 ELF/PE、Wine/Hangover 与 FEX 均未部署/未证实）。
+- **x86 层（box64/wine/FEX）**：host 侧已重建并通过静态/动态探针 + x86_64 DSO 基线（[x86-host-rebuild-20261228.md](steam-x86/reports/x86-host-rebuild-20261228.md)、[x86-dyn-elf-baseline-20270102.md](steam-x86/reports/x86-dyn-elf-baseline-20270102.md)）；**未证实**：真机 chroot 上机、非 wrapped 库（GL/Vulkan 等）、PE、Wine/Hangover、FEX。
 - **路线报告（2026-12-20 门序 G0–G10）**：G1–G7 已由 12-25 两轮上机覆盖（原厂 capex 坏件已按真实 LP extents 写回、`sys.boot_completed=1` 已取得、KSU root uid=0）；门序文档本身保留为历史口径，非现行执行单。现行执行单 = `limbus/reports/limbus-rootcap-route-20261225.md`。
 - 短期把启动器改为 standalone Xwayland + OSK 弹出入口；正式修复 = 在补齐 xcb 依赖的构建环境用 `-Dxwayland=enabled` 重建 phoc（显示链在设备主仓 / `armlinux-phosh` 处理）。
 
@@ -36,5 +36,5 @@
 - `git log --reverse --date=short --pretty='%h %ad %s'`；`git log --reverse --stat`。
 - **Limbus 报告**：`limbus/reports/limbus-*`、`limbus/reports/limbus-rootcap-*`、`limbus/reports/artifacts/limbus-*`。
 - **Limbus 件**：`limbus/patches/limbus-rootcap-*`、`limbus/scripts/limbus-rootcap/`、`limbus/scripts/limbus-localversion-ab-arm.sh`（身份/AppSealing 实验已迁 `integrity/`）。
-- **Steam/G3 报告与件**：`steam-x86/reports/artifacts/g3-*`、`archive/topics/WIN-X86-*`、`steam-x86/docs/`、`steam-x86/scripts/steam/`、`steam-x86/desktop/`、`steam-x86/assets/`、`steam-x86/evidence/tablet-20261218/`、`steam-x86/scripts/win-x86-*.sh`。
+- **Steam/G3 报告与件**：`steam-x86/reports/x86-*.md`、`steam-x86/reports/artifacts/{x86-host-rebuild-20261228,x86-dyn-baseline-20270102}/`、`steam-x86/scripts/{win-x86-*,host-x86-prefix-rebuild.sh,x86-probe*.c}`、`archive/topics/WIN-X86-*`、`steam-x86/docs/`、`steam-x86/scripts/steam/`、`steam-x86/desktop/`、`steam-x86/assets/`、`steam-x86/evidence/tablet-20261218/`。
 - **治理**：`README`、`MIGRATION`；计划快照 `limbus/docs/plans/` `steam-x86/docs/plans/`。

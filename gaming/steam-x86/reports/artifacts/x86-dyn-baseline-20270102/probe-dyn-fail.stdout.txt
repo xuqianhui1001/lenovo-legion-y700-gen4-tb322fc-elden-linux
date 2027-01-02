@@ -1,0 +1,10 @@
+probe=x86_64-box64-dyn
+argv0=/home/xuqianhui/y700-elden/out/glibc-rootfs/root/probe-dyn-x86_64
+argc=2
+uname.sysname=Linux
+uname.machine=x86_64
+pointer_bits=64
+dso=x86_64-shared
+dso_value=5a5a1234
+checksum=2e762cc25e116f20
+probe_rc=7

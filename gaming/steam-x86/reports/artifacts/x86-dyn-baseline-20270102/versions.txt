@@ -1,0 +1,16 @@
+host_uname=Linux 7.0.0-56-generic x86_64
+host_os=PRETTY_NAME="Ubuntu 26.04.1 LTS"
+qemu=qemu-aarch64 version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.4)
+box64_version=Box64 arm64 v0.4.5 4a7c358a7 with Dynarec built on Dec 15 2026 00:22:11
+box64_deb=/home/xuqianhui/y700-elden/pkgs-x86/box64-generic-arm_0.4.5+20261215T002520.4a7c358-1_arm64.deb
+prefix=/home/xuqianhui/y700-elden/out/glibc-rootfs
+probe_src_sha256=dd2164e9c6045c180c23ca3aa9278c693ed723bc48d02c9524b87ff9645f0bbf
+box64_file=ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, for GNU/Linux 3.7.0, BuildID[sha1]=fe7c0f51fc9c6b1d563ffc82b9261714d30612ab, stripped
+probe_file=ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, BuildID[sha1]=c9ba449c85cb5a42f4e27e31d7085501449415b4, for GNU/Linux 3.2.0, stripped
+dynprobe_file=ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=fb35b5d51be6f0354bee4446c2072abb4a7afd0f, for GNU/Linux 3.2.0, stripped
+dynprobe_interp=/lib64/ld-linux-x86-64.so.2
+dynprobe_glibc_versions=GLIBC_2.2.5 GLIBC_2.3.4 GLIBC_2.4 GLIBC_2.34 
+libprobe_file=ELF 64-bit LSB shared object, x86-64, version 1 (SYSV), dynamically linked, BuildID[sha1]=0a164a71abba388409685d1bd3ea64584154e1cd, stripped
+libprobe_sha256=ce0f5915a9ce969dd16e0802125b5f3a6c7089ae783c787417df4a493fb09401
+dynprobe_src_sha256=96de52ef686b563c41f9a1a0c63eeabf58056997b00988f33b48bd3ca737b425
+dynprobe_interp_rpath=/usr/lib/x86_probe
