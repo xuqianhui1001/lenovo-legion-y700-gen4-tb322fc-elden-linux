@@ -43,27 +43,51 @@ fi
 # 2026-12-19 改：加挂钟上限 120 s（每轮 timeout 20 + sleep 5）。旧 12×(90+20)=~22 min 空转并一直
 #   占着 /run/time-sync.lock；captive portal / 只拦 UDP/123 时 DNS 可解析，旧离线判据不生效，
 #   实测 boot 0 的 time-sync 跑了 22m37s，把 elden-time-baseline 拖到 200 s 锁等待。超时后走 HTTP Date 兜底。
-try=0; ntp_ok=1; ts_start=$(date +%s)
+# 2027-01-02 改：总时限 120 s 是硬上限 —— 每轮的 timeout 与 sleep 都按剩余预算裁切。
+# 2027-01-03 改：预算改用单调时钟 /proc/uptime（缺失才退回 date +%s），挂钟回拨不再拉长重试。
+now_s() {
+	if [ -r /proc/uptime ]; then
+		read -r up _ < /proc/uptime
+		printf '%s\n' "${up%.*}"
+	else
+		date +%s
+	fi
+}
+try=0; ntp_ok=1; ts_start=$(now_s)
 while [ $try -lt 12 ]; do
-	[ $(( $(date +%s) - ts_start )) -ge 120 ] && break
-	if timeout 20 chronyd -q "pool ntp.aliyun.com iburst" >>"$LOG" 2>&1; then ntp_ok=0; break; fi
+	now=$(now_s); rem=$((120 - (now - ts_start)))
+	[ "$rem" -gt 0 ] || break
+	tmo=$rem; [ "$tmo" -gt 20 ] && tmo=20
+	if timeout "$tmo" chronyd -q "pool ntp.aliyun.com iburst" >>"$LOG" 2>&1; then ntp_ok=0; break; fi
 	try=$((try + 1))
+	now=$(now_s); rem=$((120 - (now - ts_start)))
+	[ "$rem" -gt 0 ] || break
+	tmo=$rem; [ "$tmo" -gt 5 ] && tmo=5
 	# 离线（无 DNS/外网）时不再空转：交给后面的 HTTP 兜底，chronyd 保持/恢复运行，联网后自动校时。
-	if ! timeout 5 getent hosts ntp.aliyun.com >/dev/null 2>&1; then
+	if ! timeout "$tmo" getent hosts ntp.aliyun.com >/dev/null 2>&1; then
 		echo "[time-sync] no DNS for ntp.aliyun.com (offline) — stop retrying at try=$try" >>"$LOG"
 		break
 	fi
-	sleep 5
+	now=$(now_s); rem=$((120 - (now - ts_start)))
+	[ "$rem" -gt 0 ] || break
+	[ "$rem" -gt 5 ] && rem=5
+	sleep "$rem"
 done
 echo "[time-sync] after step: $(date -u) (tries=$try ntp_ok=$ntp_ok)" >>"$LOG"
 
 # 兜底（2026-11-19 立）：NTP 不通（UDP/123 被拦、chrony.conf 无源）时用 HTTP Date 头。
-# 为什么不用 `date -s` 直接写死：要的是「真实当前时间」，HTTP 头就是权威源，代价 0。
+# 2027-01-02 改：只接受 200 响应的 Date（跳转/错误页的 Date 拒收）；date -s 失败不记 step 成功。
 if [ "$ntp_ok" -ne 0 ]; then
-	hdr=$(timeout 15 curl -fsSI http://mirrors.ustc.edu.cn/debian/ 2>/dev/null \
-		| tr -d '\r' | sed -n 's/^[Dd]ate: //p' | head -1)
-	if [ -n "$hdr" ]; then
-		date -u -s "$hdr" >>"$LOG" 2>&1
+	resp=$(timeout 15 curl -sSI http://mirrors.ustc.edu.cn/debian/ 2>/dev/null | tr -d '\r')
+	status=$(printf '%s\n' "$resp" | sed -n '1s/^HTTP\/[0-9.]* \([0-9][0-9][0-9]\).*/\1/p')
+	hdr=$(printf '%s\n' "$resp" | sed -n 's/^[Dd]ate: //p' | head -1)
+	if [ "$status" != 200 ]; then
+		echo "[time-sync] http-date rejected: status=${status:-none}" >>"$LOG"
+	elif [ -z "$hdr" ]; then
+		echo "[time-sync] http-date rejected: missing Date" >>"$LOG"
+	elif ! date -u -s "$hdr" >>"$LOG" 2>&1; then
+		echo "[time-sync] http-date set failed: hdr=$hdr" >>"$LOG"
+	else
 		echo "[time-sync] http-date step: $(date -u) (hdr=$hdr)" >>"$LOG"
 	fi
 fi

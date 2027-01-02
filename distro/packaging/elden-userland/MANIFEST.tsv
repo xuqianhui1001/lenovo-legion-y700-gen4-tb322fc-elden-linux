@@ -94,7 +94,7 @@ dst	kind	sha256	size	mode	repo_src
 /usr/local/sbin/sleep-cumulative.sh	script	53323d290be8c2929c22e5d38e2cc5a54a56db656de41c0f3f53ff0f68e3e3d2	2764	644	files/usr/local/sbin/sleep-cumulative.sh
 /usr/local/sbin/slot-attr.py	python	a9bd30ed1bce67a3ba2d3da25b4754cb52b3feb458999989740c01b649205ff4	21829	755	files/usr/local/sbin/slot-attr.py
 /usr/local/sbin/start-desktop.sh	script	0986a8bb942ca9956ab8060bfc118b3ca7e451c14e77f4f4e6891b4d1e9fd74f	5381	755	files/usr/local/sbin/start-desktop.sh
-/usr/local/sbin/time-sync.sh	script	ce2aa16a131d1b4ef8573b999b9fa8b3ece68e79b6ad9cea0b659c466ab956cc	4127	755	files/usr/local/sbin/time-sync.sh
+/usr/local/sbin/time-sync.sh	script	28d5bc6a1c273e282b4259e865e35e1f2b14861e570a5a0c3b9dc779baae7a3e	5134	755	files/usr/local/sbin/time-sync.sh
 /usr/local/sbin/usb-gadget	script	c95ff928ed354ed4263537bb44b7fc630bb2bddfb6c9c90ddf75cc54c9233c29	3188	755	files/usr/local/sbin/usb-gadget
 /usr/local/sbin/waydroid-ipv6	script	38dedcbbdd59b37830916feb13312d6072f9b28ee944fb6034e3dabd1abeee8c	2046	755	files/usr/local/sbin/waydroid-ipv6
 /usr/local/sbin/waydroid-session.sh	script	2eb901dbe4b81cd45835fceebafd2228ebaf834651883dd14bd3a0fb324f8026	2337	755	files/usr/local/sbin/waydroid-session.sh
