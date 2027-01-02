@@ -29,3 +29,8 @@
 - 设备侧闸依赖 `sshc` 可达（设备在 Linux）；已在脚本里明确拒绝 fastboot 态盲刷，若现场从 fastboot 起步需先回 Linux。
 - `flash-b.sh` / `slotboot-run.sh` 的 `by-partlabel` 仍未接入 `partlun.py`（不在本单范围）；`uefi-a-slot-prepare.sh` 本身的 `dtbo_a` 读写仍未内建 LUN 门（由本脚本调用前加闸）。
 - 后续实机复核卡：`t-20270102-85b048`（`[需后续上机]`，需 `device:y700` 窗口；仅只读/干跑预检，不自动写盘）。
+
+## 4. 2027-01-03 实机复核更新
+
+- 上机只读复核发现设备侧 `check-label $PART --dev ...` 与 `partlun.py` argparse 的实际口径不符（缺 `--label` 会以 rc=2 误判 `PART_LUN_MISMATCH`）⇒ 已修 `partlun.py` 兼容位置标签并让脚本改传显式 `--label`，离线自检增至 **87/0**；同时新增 `--preflight-only` 只读预检入口。
+- 实机读数与修复详见[实机复核报告](uefi-flashed-trial-lun-preflight-device-20270103.md)。

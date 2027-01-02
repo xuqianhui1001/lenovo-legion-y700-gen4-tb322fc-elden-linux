@@ -1,0 +1,8 @@
+[00:38:29] == 目标 unreachable ; 件 /home/xuqianhui/y700-elden/uefi/reports/artifacts/uefi-flashed-trial-lun-preflight-device-20270103/probe.img
+[00:38:29]    件 sha256=c375fb1ebd792fab75ce8c871431b2927afb814147822f305689dde998401c3b size=2500 B（sha 走 O_DIRECT 直读，#513）
+[00:38:29]    取证目录 uefi/reports/artifacts/uefi-flashed-trial-lun-preflight-device-20270103/unreachable-out
+[00:38:29] == [pre] Linux 预检（partlun 静态表期望 recovery_b -> LUN4；ssh 只读）
+selftest@127.0.0.1: Permission denied (publickey).
+[00:38:30] FATAL: 读不到设备上的 /dev/disk/by-partlabel/recovery_b（分区名错，或设备不在 Linux 导致 ssh 不可达）
+[00:38:30]        本脚本的 LUN/GPT 预检需要设备在 Linux；请先回 Linux 再发（拒绝在 fastboot 盲刷）
+rc=6

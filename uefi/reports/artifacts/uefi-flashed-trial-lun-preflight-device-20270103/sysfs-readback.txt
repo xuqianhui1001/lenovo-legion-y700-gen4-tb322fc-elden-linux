@@ -1,0 +1,16 @@
+uname=7.4.0-rc6-debug-vk189-suspend-rustbinder-g0c176e8fd5eb host=elden date=2027-01-03T00:55:25+08:00
+recovery_b -> /dev/sde57 size=104857600 sysfs=/sys/devices/platform/soc@0/1d84000.ufs/host0/target0:0:0/0:0:0:4/block/sde/sde57
+boot_b -> /dev/sde45 size=100663296 sysfs=/sys/devices/platform/soc@0/1d84000.ufs/host0/target0:0:0/0:0:0:4/block/sde/sde45
+misc -> /dev/sda7 size=1048576 sysfs=/sys/devices/platform/soc@0/1d84000.ufs/host0/target0:0:0/0:0:0:0/block/sda/sda7
+dtbo_a -> /dev/sde16 size=33554432 sysfs=/sys/devices/platform/soc@0/1d84000.ufs/host0/target0:0:0/0:0:0:4/block/sde/sde16
+recovery_b	lun=4 且 /dev/sde57 一致（ok）
+check-label recovery_b rc=0
+boot_b	lun=4 且 /dev/sde45 一致（ok）
+check-label boot_b rc=0
+misc	lun=0 且 /dev/sda7 一致（ok）
+check-label misc rc=0
+dtbo_a	lun=4 且 /dev/sde16 一致（ok）
+check-label dtbo_a rc=0
+-- 反例：用 boot_b 标签核对 misc 节点（应 rc=4 拒绝）
+boot_b	拒绝：boot_b 属于 LUN4，但 /dev/sda7 是 LUN0
+mismatch rc=4

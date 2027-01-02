@@ -1,0 +1,1 @@
+VERDICT=PREFLIGHT_OK part=misc slot=b dev=/dev/sda7 lun=LUN0 psz=1048576 imgsz=2500

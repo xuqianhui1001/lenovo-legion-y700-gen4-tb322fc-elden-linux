@@ -1,0 +1,19 @@
+  ok   resolve boot_b       -> lun 4
+  ok   resolve boot_a       -> lun 4
+  ok   resolve super        -> lun 0
+  ok   resolve linux17      -> lun 0
+  ok   resolve eldenesp     -> lun 0
+  ok   resolve modemst1     -> lun 5
+  ok   resolve cdt          -> lun 3
+  ok   resolve xbl_a        -> lun 1
+  ok   unknown label rejected (rc=3)
+  ok   duplicate label rejected (rc=2, both LUNs listed)
+  ok   non-duplicate still resolves next to a duplicate
+  ok   sysfs lun(sde)=4（旧布局：LUN 在 target 段）
+  ok   sysfs lun(sda)=0
+  ok   sysfs lun(sde)=4（新布局：LUN 在 SCSI 设备段，2026-12-03 实机布局）
+  ok   sysfs lun(sda)=0（新布局）
+  ok   sysfs 非 UFS（nvme）判不出 -> None
+  ok   静态表 == dump 现扫（78 个标签）
+
+== partlun selftest: PASS (FAIL=0)

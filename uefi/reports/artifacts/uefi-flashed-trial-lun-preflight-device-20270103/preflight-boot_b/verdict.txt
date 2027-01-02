@@ -1,0 +1,1 @@
+VERDICT=PREFLIGHT_OK part=boot_b slot=b dev=/dev/sde45 lun=LUN4 psz=100663296 imgsz=2500

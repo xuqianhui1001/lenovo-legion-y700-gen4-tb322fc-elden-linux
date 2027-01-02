@@ -19,6 +19,7 @@
 #   uefi/mu-silicium/scripts/uefi-flashed-trial.sh --part boot_a ... --yes-wipe-dtbo-a  # 显式允许清 dtbo_a（会停 Android a 槽）
 #   uefi/mu-silicium/scripts/uefi-flashed-trial.sh --part boot_a ... --skip-a-slot-prep # 跳过 a 槽 dtbo 前置（自行承担风险）
 #   uefi/mu-silicium/scripts/uefi-flashed-trial.sh --dry-run --part recovery_b --image <件> --label <标签>  # 纯主机计划，零设备动作
+#   uefi/mu-silicium/scripts/uefi-flashed-trial.sh --preflight-only --part recovery_b --slot b --image <件> --label <标签>  # 只跑 Linux 侧 LUN+尺寸预检（只读），通过即停，不进 fastboot/不写盘
 #
 # 槽位规则（2027-01-03 现盘硬化）：
 #   · `--slot a|b` 可显式给；缺省由 `--part` 的 `_a`/`_b` 后缀推断；两者矛盾或无后缀且未给 --slot ⇒ 在任何设备访问前 rc=2 拒绝；
@@ -27,7 +28,7 @@
 #
 # LUN/分区预检（2027-01-03，PITFALLS #686）：
 #   · 主机侧先用 `device/scripts/partlun.py resolve <part>` 查静态归属表（未知/同名歧义 ⇒ 设备访问前 rc=2 拒绝）；
-#   · 真跑必须先让设备在 Linux（ssh 可达）：把 partlun.py 送上去，用 `check-label <part> --dev $(readlink -f ...)`
+#   · 真跑必须先让设备在 Linux（ssh 可达）：把 partlun.py 送上去，用 `check-label --label <part> --dev $(readlink -f ...)`
 #     校「标签/LUN/sysfs」三者一致，再用 blockdev 读回分区尺寸与镜像大小比较；两项都在**重启进 fastboot 之前**做完，
 #     失败即拒绝写盘（旧版把 blockdev 放在已进 fastboot 之后，ssh 必超时 ⇒ 永远 PART_MISSING）。
 #
@@ -68,6 +69,7 @@ SLOT=${SLOT:-}
 SKIP_ASLOT_PREP=${SKIP_ASLOT_PREP:-0}
 YES_WIPE_DTBO_A=${YES_WIPE_DTBO_A:-0}
 DRY_RUN=0
+PREFLIGHT_ONLY=${PREFLIGHT_ONLY:-0}
 MARK_OK=${MARK_OK:-1}     # 落地后自动 mark-successful <目标槽>；MARK_OK=0 关闭（纯取证时）
 
 while [ $# -gt 0 ]; do
@@ -83,6 +85,7 @@ while [ $# -gt 0 ]; do
 		--yes-wipe-dtbo-a) YES_WIPE_DTBO_A=1; shift;;   # 显式允许清 dtbo_a（现盘会停 Android a 槽）
 		--skip-a-slot-prep) SKIP_ASLOT_PREP=1; shift;;
 		--dry-run) DRY_RUN=1; shift;;   # 纯主机计划：零设备/零锁/零产物
+		--preflight-only) PREFLIGHT_ONLY=1; shift;;   # 只跑 Linux 侧只读预检，通过即停（不进 fastboot/不写盘）
 		-h|--help) sed -n '2,32p' "$0"; exit 0;;
 		*) echo "unknown arg: $1" >&2; exit 2;;
 	esac
@@ -129,7 +132,11 @@ if [ "$DRY_RUN" = 1 ]; then
 	else
 		echo "[dry-run] a_slot_prep=not-needed（--part $PART 不属 a 槽）"
 	fi
-	echo "[dry-run] 真跑顺序: Linux 预检(LUN 闸 + 分区尺寸/镜像大小) → [a_slot_prep] → trial gate --slot $SLOT → snap pre → reboot bootloader → flash $PART → set_active $SLOT → getvar 读回 → reboot → 断言 → mark-successful $SLOT"
+	if [ "$PREFLIGHT_ONLY" = 1 ]; then
+		echo "[dry-run] preflight_only=1: 只跑 Linux 预检(LUN 闸 + 分区尺寸/镜像大小) → 通过即停（不进 fastboot/不写盘/不切槽/不重启）"
+	else
+		echo "[dry-run] 真跑顺序: Linux 预检(LUN 闸 + 分区尺寸/镜像大小) → [a_slot_prep] → trial gate --slot $SLOT → snap pre → reboot bootloader → flash $PART → set_active $SLOT → getvar 读回 → reboot → 断言 → mark-successful $SLOT"
+	fi
 	echo "[dry-run] 未调用任何 ssh/fastboot/device-ctl/锁（executed_device_commands=0，rc=0）"
 	exit 0
 fi
@@ -287,7 +294,7 @@ a_slot_prep() {
 		say "FATAL: 读不到设备上的 /dev/disk/by-partlabel/dtbo_a —— 拒绝清 dtbo_a"; return 1
 	fi
 	dtbo_gate_rc=0
-	sshc "python3 /tmp/partlun.py check-label dtbo_a --dev $dtbo_dev" 30 > "$OUTDIR/lun-gate-dtbo-a.txt" 2>&1 || dtbo_gate_rc=$?
+	sshc "python3 /tmp/partlun.py check-label --label dtbo_a --dev $dtbo_dev" 30 > "$OUTDIR/lun-gate-dtbo-a.txt" 2>&1 || dtbo_gate_rc=$?
 	say "   dtbo_a LUN 归属闸：$(tr '\n' ' ' < "$OUTDIR/lun-gate-dtbo-a.txt")"
 	[ "$dtbo_gate_rc" = 0 ] || { say "FATAL: dtbo_a LUN 归属闸未通过（rc=$dtbo_gate_rc）—— 拒绝清 dtbo_a（PITFALLS #686）"; return 1; }
 	say "   调 uefi/slot-gpt-bcb/scripts/uefi-a-slot-prepare.sh --yes-wipe-dtbo-a（备份 → 写 32 MiB 全 0 → 读回校验）"
@@ -309,7 +316,7 @@ if [ -z "${PART_DEV:-}" ]; then
 fi
 say "   目标节点 $PART_DEV（readlink -f /dev/disk/by-partlabel/$PART）"
 LUN_RC=0
-sshc "python3 /tmp/partlun.py check-label $PART --dev $PART_DEV" 30 > "$OUTDIR/lun-gate.txt" 2>&1 || LUN_RC=$?
+sshc "python3 /tmp/partlun.py check-label --label $PART --dev $PART_DEV" 30 > "$OUTDIR/lun-gate.txt" 2>&1 || LUN_RC=$?
 say "   LUN 归属闸：$(tr '\n' ' ' < "$OUTDIR/lun-gate.txt")"
 if [ "$LUN_RC" != 0 ]; then
 	say "FATAL: 分区 $PART 的 LUN 归属闸未通过（rc=$LUN_RC；期望 LUN$PART_LUN）—— 拒绝写盘（PITFALLS #686）"
@@ -324,6 +331,11 @@ fi
 if [ "$IMGSZ" -gt "$PSZ" ]; then
 	say "FATAL: 镜像 $IMGSZ B 大于分区 $PSZ B —— 写下去必然截断"
 	echo "VERDICT=PART_TOO_SMALL" > "$OUTDIR/verdict.txt"; exit 6
+fi
+if [ "$PREFLIGHT_ONLY" = 1 ]; then
+	say "   --preflight-only：Linux 预检通过 ⇒ 停（未进 fastboot/未写盘/未切槽/未重启）"
+	echo "VERDICT=PREFLIGHT_OK part=$PART slot=$SLOT dev=$PART_DEV lun=LUN$PART_LUN psz=$PSZ imgsz=$IMGSZ" > "$OUTDIR/verdict.txt"
+	exit 0
 fi
 
 case "$PART" in

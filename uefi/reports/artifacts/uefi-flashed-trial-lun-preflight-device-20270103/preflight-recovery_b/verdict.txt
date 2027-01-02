@@ -1,0 +1,1 @@
+VERDICT=PREFLIGHT_OK part=recovery_b slot=b dev=/dev/sde57 lun=LUN4 psz=104857600 imgsz=2500

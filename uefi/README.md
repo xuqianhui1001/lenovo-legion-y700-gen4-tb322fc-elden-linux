@@ -7,6 +7,8 @@
 
 ## 进度与下一步
 
+**2027-01-03 · 引导链（LUN 预检实机复核）。** [`uefi-flashed-trial.sh`](mu-silicium/scripts/uefi-flashed-trial.sh) 新增 `--preflight-only`（只读跑 Linux 侧 LUN+尺寸预检，通过即停，不进 fastboot/不写盘）；持 `device:y700` 只读窗口实测 `recovery_b`/`boot_b` → `/dev/sde{57,45}` LUN4、`misc` → `/dev/sda7` LUN0 均 `VERDICT=PREFLIGHT_OK`，`dtbo_a` 只读 check-label rc=0，未知分区 rc=2、ssh 不可达 rc=6 `NO_LINUX_PREFLIGHT` 且零 fastboot；实机首跑抓到并修复 `partlun.py check-label` 位置标签/`--label` 口径不符的假 `PART_LUN_MISMATCH`。离线自检 **87/0**（见[实机复核报告](reports/uefi-flashed-trial-lun-preflight-device-20270103.md)）。
+
 **2027-01-03 · 引导链（LUN 预检）。** [`uefi-flashed-trial.sh`](mu-silicium/scripts/uefi-flashed-trial.sh) 接入 `partlun.py` LUN 归属闸：主机侧静态表先拒未知/歧义分区，真跑在**进 fastboot 前**（设备 Linux 侧）做 `check-label` + `blockdev` 分区尺寸预检，`dtbo_a` 清零前另加 LUN 门；同时修正旧版把 `blockdev` 放在 fastboot 态 ssh 必超时的顺序 bug（新增 `NO_LINUX_PREFLIGHT`/`PART_LUN_MISMATCH` 拒绝）。[离线自检](grub-esp/scripts/selftest-uefi-scripts.sh) 70/70（见[LUN 预检报告](reports/uefi-flashed-trial-lun-preflight-20270103.md)）。
 
 **2027-01-03 · 引导链。** [`uefi-flashed-trial.sh`](mu-silicium/scripts/uefi-flashed-trial.sh) 现盘硬化：目标槽 `--slot a|b`（缺省由 `--part` 后缀推断，矛盾/无槽先拒绝）、`set_active`/`mark-successful`/getvar 读回不再写死 a、`dtbo_a` 清零需显式 `--yes-wipe-dtbo-a`、新增零设备 `--dry-run`；[离线自检](grub-esp/scripts/selftest-uefi-scripts.sh) 57/57（见[硬化报告](reports/uefi-flashed-trial-hardening-20270103.md)）。
@@ -34,7 +36,8 @@
 
 - **GRUB 菜单夹具机检验收（2026-12-31，QEMU/QMP 阳性+阴性臂 PASS，真机 HIL 未执行）** → `reports/uefi-grub-menu-fixture-20261231.md`
 - **Mu UEFI 把 initrd 分配进 DTB `ramoops` 保留区真机复现（2026-12-31，p71 + ESP/GRUB）** → `reports/pstore-mu-uefi-initrd-overlap-repro-20261231.md`
-- **`uefi-flashed-trial.sh` LUN 归属闸 + Linux 写前预检（2027-01-03，离线自检 70/0，未上机）** → `reports/uefi-flashed-trial-lun-preflight-20270103.md`
+- **`uefi-flashed-trial.sh` LUN/写前预检实机复核（2027-01-03，只读窗口三件 PREFLIGHT_OK，自检 87/0）** → `reports/uefi-flashed-trial-lun-preflight-device-20270103.md`
+- **`uefi-flashed-trial.sh` LUN 归属闸 + Linux 写前预检（2027-01-03，离线自检 70/0；实机复核见上）** → `reports/uefi-flashed-trial-lun-preflight-20270103.md`
 - **`uefi-flashed-trial.sh` 槽位/DTBO 写门硬化（2027-01-03，离线自检 57/0，未上机）** → `reports/uefi-flashed-trial-hardening-20270103.md`
 - **UEFI 双系统引导可行性与部署路线（最新）** → `reports/uefi-dual-boot-survey-20261225.md`（结论、当前盘面基线、分步 P0–P4、回滚与读回判据）
 - **p69/pc1 定版件与补丁栈现状** → `mu-silicium/patches/README.md`（p69 = `38202e12…`，67 194 880 B；pc1 = `40d43397…`）
@@ -44,7 +47,7 @@
 - `grub-esp/scripts/esp-install-grub.sh` / `esp-put-loader.sh` / `esp-apply.sh` 已于 **2026-12-27 适配现盘**：默认 ESP = `/dev/disk/by-partlabel/vendor_boot_b`（LUN4）、拒绝 `/dev/sda18`/`pstoreblk`/`--part eldenesp`、`esp-install-grub.sh`/`esp-put-loader.sh` 加 `--dry-run` 离线干跑；离线自检 `uefi/grub-esp/scripts/selftest-uefi-scripts.sh`。旧文档里仍写 `/dev/sda18`/`eldenesp` 的示例不可照抄。
 - `grub-esp/scripts/grubfat-build-uefi-bootimg.sh` 产出 **Android boot header v3**，本机 ABL「接受但不跳」（PITFALLS #387/#497）；写 `recovery_b` 用 p69/pc2 的 67 MB **header v2 / base 0 / text_offset=0 / flags=0xa** 件。
 - `slot-gpt-bcb/scripts/uefi-a-slot-prepare.sh` 会把 `dtbo_a` 写 32 MiB 全 0（有备份但不可逆于原生 Android a 槽启动）；2026-12-27 起无 `--yes-wipe-dtbo-a` 直接拒绝，对现盘先 `--check`。
-- `mu-silicium/scripts/uefi-flashed-trial.sh` 已于 **2027-01-03 适配现盘并接入 LUN/写前预检**：`--slot a|b`/从 `--part` 推断、`--dry-run` 零设备预演、`set_active`/`mark-successful` 按目标槽、`dtbo_a` 清零需显式 `--yes-wipe-dtbo-a`、`partlun` 静态表拒绝未知/歧义分区、真跑要求设备在 Linux 先过 `check-label`+`blockdev` 尺寸预检（未过 `PART_LUN_MISMATCH`/`NO_LINUX_PREFLIGHT` 拒绝写盘）；现盘 b 槽试飞用 `--part recovery_b --slot b` 或 `--part boot_b`，真跑仍需现行设备窗口与写前备份。
+- `mu-silicium/scripts/uefi-flashed-trial.sh` 已于 **2027-01-03 适配现盘并接入 LUN/写前预检**：`--slot a|b`/从 `--part` 推断、`--dry-run` 零设备预演、`--preflight-only` 只读预检通过即停、`set_active`/`mark-successful` 按目标槽、`dtbo_a` 清零需显式 `--yes-wipe-dtbo-a`、`partlun` 静态表拒绝未知/歧义分区、真跑要求设备在 Linux 先过 `check-label --label`+`blockdev` 尺寸预检（未过 `PART_LUN_MISMATCH`/`NO_LINUX_PREFLIGHT` 拒绝写盘）；现盘 b 槽试飞用 `--part recovery_b --slot b` 或 `--part boot_b`，真跑仍需现行设备窗口与写前备份。
 - 写分区/GPT/槽/BCB 前先备份并读回；`fastboot --set-active` 单发 + 读回、禁连调/中断。
 
 ## 跨目录资产/证据指针

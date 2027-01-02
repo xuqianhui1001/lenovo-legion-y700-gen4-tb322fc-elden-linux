@@ -271,8 +271,11 @@ def main(argv):
         return rc
 
     if a.cmd == "check-label":
+        # 兼容文档口径 `check-label <label> --dev <dev>` 与显式 `--label <label>`
+        if not a.label and a.args:
+            a.label = a.args[0]
         if not a.label or not a.dev:
-            ap.error("check-label 需要 --label 与 --dev")
+            ap.error("check-label 需要 label（位置参数或 --label）与 --dev")
         luns, r = resolve(a.label)
         if r != 0:
             print("%s\t%s" % (a.label, "AMBIGUOUS" if r == 2 else "UNKNOWN"), file=sys.stderr)

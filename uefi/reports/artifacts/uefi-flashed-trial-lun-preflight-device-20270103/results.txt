@@ -1,0 +1,3 @@
+recovery_b preflight-only rc=0 verdict=VERDICT=PREFLIGHT_OK part=recovery_b slot=b dev=/dev/sde57 lun=LUN4 psz=104857600 imgsz=2500
+boot_b preflight-only rc=0 verdict=VERDICT=PREFLIGHT_OK part=boot_b slot=b dev=/dev/sde45 lun=LUN4 psz=100663296 imgsz=2500
+misc preflight-only rc=0 verdict=VERDICT=PREFLIGHT_OK part=misc slot=b dev=/dev/sda7 lun=LUN0 psz=1048576 imgsz=2500

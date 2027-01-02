@@ -1,0 +1,1 @@
+misc	lun=0 且 /dev/sda7 一致（ok）
