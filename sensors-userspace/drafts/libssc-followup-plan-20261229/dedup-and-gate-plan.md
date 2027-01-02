@@ -1,6 +1,6 @@
 # libssc 后续投稿：去重与门禁规划
 
-**状态：只读规划，未执行任何外发、推送或评论。** 既有 `drafts/libssc-upstream-20261224/dedup.json` 生成于 2026-12-24，仅覆盖 issue #141 的 5 组关键词，不能直接用于 B/C/D；每次真正投稿前必须重查并更新证据。
+**状态：只读规划，未执行任何外发、推送或评论。** 既有 `drafts/libssc-upstream-20261224/dedup.json` 生成于 2026-12-24，仅覆盖 issue #141 的 5 组关键词，不能直接用于 B/C/D；每次真正投稿前必须重查并更新证据。2027-01-02 已按本词表做实时只读快照（59 issue + 58 PR + 220 评论 + 2 分支，head `cbc7175`），结果见[刷新报告](../../reports/libssc-followup-refresh-20270102.md)与[证据](../../reports/artifacts/libssc-dedup-20270102/dedup.json)：C 仍只命中 #120（ADSP 崩溃恢复同诊断，attach 决策 `new:` 并说明区别），D 仍只命中既有 #130/#133/#125/#59（决策 `new:`）；发前仍必须再刷新实时状态与频率/通道。
 
 ## 1. 已核对的历史命中（不得误判为新问题）
 
@@ -17,7 +17,7 @@
 
 ## 2. 每项搜索词（全历史 issue + PR + branch，state=all）
 
-在 Codeberg API 重查，保存命中列表与 `attach-decision`（`new:` 或 `attach:<url>`）到新的 dedup 证据文件；同时检查分支名避免重复开 PR。
+在 Codeberg API 重查，保存命中列表与 `attach-decision`（`new:` 或 `attach:<url>`）到新的 dedup 证据文件；同时检查分支名避免重复开 PR。可复用只读脚本 [refresh.py](../../scripts/libssc-followup-dedup/refresh.py)（全量分页扫描 issue/PR 标题正文、全部评论正文与分支名）。
 
 - **B（disable 0x11 应答）**：`disable`、`disable report`、`response status`、`0x11`、`SSC response`、`ssc-client error`、`close_sync disable`、`nonzero status`。重点确认除 #143 `30889577` 邀请外，是否有独立 issue/PR 已在检查 0x11；若无，归属 `new:`。
 - **C（重复 close / report_id）**：`has no handler with id`、`g_clear_signal_handler`、`report_id`、`second close`、`double close`、`close retry`、`stale handler`、`fatal-criticals`。确认是否有人提过幂等 close；当前检索标题/主线历史未见专门项，需重查。

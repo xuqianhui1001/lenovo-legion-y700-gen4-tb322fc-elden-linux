@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Usage: sync-wait-ab.sh LOCAL_LIBSSC_GIT [UNPACKED_DEV_USR_INCLUDE]
-# Extract only two files from a pinned main commit. No changes to the checkout.
+# Extract only two files from a pinned main commit (LIBSSC_PIN overrides the default pin). No changes to the checkout.
 set -euo pipefail
 repo=$(realpath "${1:?pass a libssc git checkout}")
 inc=${2:-/usr/include}
 root=$(cd "$(dirname "$0")/../../.." && pwd)
 patchfile=$root/kernel/sensors/patches/libssc-20261221/0003-common-block-in-main-context-while-waiting.patch
 probe=$root/sensors-userspace/scripts/libssc2-deb-20261228/sync-wait-probe.c
-pin=61d3f4676e2bc88f2b1465bba8c411abd96d6764
+pin=${LIBSSC_PIN:-61d3f4676e2bc88f2b1465bba8c411abd96d6764}
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 mkdir "$work/A"

@@ -1,0 +1,137 @@
+{
+ "schema": "libssc-dedup/2",
+ "generated_at": "2027-01-02T15:56:47Z",
+ "repo": "DylanVanAssche/libssc",
+ "head": "cbc717593c6f7b8c3c1c8cf7530803e750ed3e65",
+ "scope": {
+  "issues_total": 117,
+  "issues_only": 59,
+  "pulls_total": 58,
+  "comments_total": 220,
+  "branches": [
+   {
+    "name": "main",
+    "sha": "cbc717593c6f7b8c3c1c8cf7530803e750ed3e65"
+   },
+   {
+    "name": "pages",
+    "sha": "bf4a8be0dc3f68f389fc8fa95987db19a2f10b6e"
+   }
+  ],
+  "state": "all"
+ },
+ "keywords": {
+  "C": [
+   "has no handler with id",
+   "g_clear_signal_handler",
+   "report_id",
+   "second close",
+   "double close",
+   "close retry",
+   "stale handler",
+   "fatal-criticals"
+  ],
+  "D": [
+   "busy",
+   "busy-spin",
+   "busy loop",
+   "g_main_context_iteration",
+   "ssc_common_wait_sync_context",
+   "sync wait",
+   "100% cpu",
+   "ppoll",
+   "spin"
+  ]
+ },
+ "hits": {
+  "C": [
+   {
+    "kind": "issue",
+    "number": 120,
+    "title": "ADSP crash with EX:kernel:0x1:SNS_SEE_I_0:0x10000025",
+    "state": "open",
+    "created_at": "2026-05-05T04:39:57+02:00",
+    "updated_at": "2026-06-27T14:16:19+02:00",
+    "url": "https://codeberg.org/DylanVanAssche/libssc/issues/120",
+    "matched": [
+     "has no handler with id"
+    ]
+   }
+  ],
+  "D": [
+   {
+    "kind": "pull",
+    "number": 133,
+    "title": "sensor:End processing when we never get a message",
+    "state": "closed",
+    "created_at": "2026-09-04T14:16:32+02:00",
+    "updated_at": "2026-09-09T19:43:52+02:00",
+    "url": "https://codeberg.org/DylanVanAssche/libssc/pulls/133",
+    "matched": [
+     "100% cpu"
+    ]
+   },
+   {
+    "kind": "issue",
+    "number": 130,
+    "title": "Spins iio-sensor-proxy at 100%",
+    "state": "closed",
+    "created_at": "2026-09-03T23:37:19+02:00",
+    "updated_at": "2026-09-09T19:43:53+02:00",
+    "url": "https://codeberg.org/DylanVanAssche/libssc/issues/130",
+    "matched": [
+     "busy",
+     "g_main_context_iteration",
+     "ppoll",
+     "spin"
+    ]
+   },
+   {
+    "kind": "issue",
+    "number": 125,
+    "title": "Crashes iio-sensor-proxy on config update",
+    "state": "open",
+    "created_at": "2026-06-20T09:32:10+02:00",
+    "updated_at": "2026-06-27T14:16:38+02:00",
+    "url": "https://codeberg.org/DylanVanAssche/libssc/issues/125",
+    "matched": [
+     "g_main_context_iteration",
+     "ssc_common_wait_sync_context"
+    ]
+   },
+   {
+    "kind": "pull",
+    "number": 59,
+    "title": "sensor-*: use g_cond to make thread running signal atomic",
+    "state": "closed",
+    "created_at": "2025-02-10T21:14:01+01:00",
+    "updated_at": "2025-02-11T20:06:10+01:00",
+    "url": "https://codeberg.org/DylanVanAssche/libssc/pulls/59",
+    "matched": [
+     "spin"
+    ]
+   }
+  ]
+ },
+ "comment_hits": {
+  "C": [],
+  "D": [
+   {
+    "comment_id": 11905371,
+    "parent_number": 117,
+    "parent_url": "https://codeberg.org/DylanVanAssche/libssc/issues/117",
+    "created_at": "2026-03-21T20:06:39+01:00",
+    "html_url": "https://codeberg.org/DylanVanAssche/libssc/issues/117#issuecomment-11905371",
+    "matched": [
+     "spin"
+    ],
+    "body_excerpt": "Can you please give https://codeberg.org/DylanVanAssche/libssc/pulls/119 a spin? The build path is now inject automatically and no additional mocking test files should be installed."
+   }
+  ]
+ },
+ "branch_hits": {
+  "C": [],
+  "D": []
+ },
+ "method": "live Codeberg/Forgejo API, no proxy; paginated limit=50 state=all; title+body scan for issues and pulls, body scan for all issue/PR comments, branch name scan; case-insensitive substring"
+}

@@ -1,0 +1,2 @@
+old-6file 20261228: 78b43c0f86aca39e7a86416df2f888d63163b24423c71e9eb3e7e60fd4c16332  sensors-userspace/patches/libssc-close-retry-20261228/clear-report-id.patch
+new-7file 20270102: 785a153e4e0f857e3995a5af1aa5fea8d47fe6ff1c126aed4eb44aff1763dfa3  sensors-userspace/patches/libssc-close-retry-20270102/clear-report-id.patch

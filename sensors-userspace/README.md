@@ -4,11 +4,12 @@
 
 ## 进度与下一步
 
-**2027-01-02 · 三份本地备稿已离线复核，均未投递。** 以下是准备顺序，不是合并成一份投稿。
+**2027-01-02 晚 · C/D 已按实时 main 复核与查重，三份备稿均未投递。** 以下是准备顺序，不是合并成一份投稿。
 
-1. **libssc 重复 close（C）**：[真机 72 例](reports/libssc-close-retry-device-20261229.md)离线复核一致。先更新到当前 main 重测、刷新查重，独立询问重复关闭语义。
-2. **libssc 同步等待（D）**：[单变量对照](reports/libssc-sync-wait-single-variable-20261228.md)复跑 4/4，仍缺专项查重、原生回归及跨线程边界；不能推断设备功耗。
-3. **iio 驱动重入**：[回归](reports/iio-442-reentrancy-20261229.md) 10/10，两个阴性样本按预期失败。先查重、统一草稿与报告的归因，区分下游组合与上游基线，不并入 !421 或 !424。
+- 实时主线上游 `cbc7175`（`8a8be30` 后新增 pressure 传感器）；全历史 59 issue + 58 PR + 220 评论查重见 [刷新报告](reports/libssc-followup-refresh-20270102.md) 与 [快照](reports/artifacts/libssc-dedup-20270102/dedup.json)。C 仍只命中 #120（同为 GLib 诊断、属 ADSP 崩溃恢复，需说明区别），D 仍只命中既有 #130/#133/#125/#59，决策均为 `new:`。
+1. **libssc 重复 close（C）**：[真机 72 例](reports/libssc-close-retry-device-20261229.md)离线复核仍一致；补丁已扩到七文件（含新增 pressure），当前 main 应用+主机编译通过。仍缺 pressure 上机/mock 复现、本人改写署名与发前门禁，先独立询问重复关闭语义。
+2. **libssc 同步等待（D）**：[单变量对照](reports/libssc-sync-wait-single-variable-20261228.md)在当前 main 复跑 4/4（A ~250 ms CPU / ~82 万 poll vs B 31/77 µs / 1 poll），调用点更新为 23。仍缺原生回归、跨线程/嵌套边界与发前门禁；不能推断设备功耗。
+3. **iio 驱动重入**：[回归](reports/iio-442-reentrancy-20261229.md) 10/10，两个阴性样本按预期失败；2027-01-02 补齐 GitLab 全历史查重（380 issue + 188 MR + 3726 评论 + 8 分支，无同题，拟 `attach:new`）并统一 libssc 根因/coredump 口径，见[查重报告](reports/iio-reentrancy-dedup-20270102.md)。仍缺本人改写与发前门禁；区分下游组合与上游基线，不并入 !421 或 !424。
 
 [已投项目](../upstream/versions/upstream-watch.tsv)：跟 !421、!424、#378/!383；!415 观察，不重复追帖。libssc #143/#144 已合入不代表发行包已覆盖；核包并回归后再退本机覆盖件。
 

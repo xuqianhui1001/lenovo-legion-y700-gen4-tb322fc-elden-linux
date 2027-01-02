@@ -119,7 +119,7 @@
 2. **已证（真机）**：候选补丁在真机把 N=3 同 tick 3 对 pipeline 从「SEGV/挂起」变为「3 条 Claim 均 <19 ms 明确拒绝、服务无重启无新 core、pid 不变」（3/3 次）。**仍属间接证明**：真机未注入 libssc 内部 UAF 探针，只以「不再崩溃/挂起 + 不再递归嵌套（主机实测 max_depth=1）」为判据；若未来在 SSC 同步等待中出现新的重入路径（其他 driver 或未来代码绕过 `driver_set_polling`），仍需 libssc 侧修复。
 3. **未做 coredump 分析**：2 枚今日 core（`…5581`、`…33141`）仍在设备 `/var/lib/coredump/`，未拉取；主机无 `aarch64-linux-gnu-gdb`/`gdb-multiarch`。崩溃点定位依赖 journal 栈帧 + 在机 0003b `.so` 反汇编 + 源码行号三方对齐。
 4. **libssc 0004b 未复测**：`clear-report-id.patch` 只清子类 `report_id`，未触及父类覆盖 UAF；预计不能消除本崩溃，但未验证。候选 iio 侧防护不修复 libssc 内部缺陷（若其他调用者/未来代码在 SSC 同步等待中重入 `open/close`，仍需 libssc 提供非泵循环或 ctx 队列化修复）。
-5. **上游检索（仅本地 drafts，未外发、未联网查重）**：`sensors-userspace/drafts` 中未见 re-entrancy / same-tick 递归泵循环同题草稿；`drafts/libssc-close-retry-20261228.md` 仅记录重复 close 的 stale `report_id` GLib critical（不同症状）；`reports/outbound-20261227.md` 显示已发的 `iio-sensor-proxy #442` 只讲 Claim 延迟应答，未提本崩溃。**未发任何新 issue/评论**。
+5. **上游检索**：2027-01-02 对 GitLab 全历史（380 issue + 188 MR + 3726 评论 + 8 分支）查重，无同题，命中均为 `set_polling`/`drivers.h` 一般引用或 #441/!415/!421 的独立线，拟 `attach:new`，详见[查重报告](iio-reentrancy-dedup-20270102.md)。本地 `sensors-userspace/drafts` 亦未见 re-entrancy / same-tick 递归泵循环同题草稿；`drafts/libssc-close-retry-20261228.md` 仅记录重复 close 的 stale `report_id` GLib critical（不同症状）；`reports/outbound-20261227.md` 显示已发的 `iio-sensor-proxy #442` 只讲 Claim 延迟应答，未提本崩溃。**未发任何新 issue/评论**。
 6. **风险/注意**：`driver_set_polling` 合并状态只保留「最新」请求；若某类驱动要求中间状态必须被观察到（现有真实驱动均以 `measurement_id`/启用状态幂等，且 open/close 是同步完成），此假设在 SSC/iio 驱动成立；其他驱动未上机回归。
 
 ## 5. 真机测试方法注意（供后续上机）
