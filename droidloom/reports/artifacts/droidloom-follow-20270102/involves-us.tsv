@@ -1,0 +1,15 @@
+14
+206	closed	2	2027-01-01T16:58:11Z	PipeWire: libcamera sources without a framerate are skipped and facing can be lost
+130	closed	3	2026-12-23T15:10:16Z	Cell playback reaches the host playback stream but the player is muted by OP_CONTROL_AUDIO
+121	open	1	2026-12-13T13:58:54Z	Sensors never reach the cell: no sensors HAL in the image, and no `sensors` endpoint in the device broker
+119	closed	2	2026-12-21T16:18:57Z	[Feature Request] Support Host Camera Forwarding on Desktop Linux
+112	closed	1	2026-12-12T15:28:25Z	aarch64 droidloom-base is still 0.1.0-49 while x86_64 has 0.1.0-62
+111	closed	1	2026-12-12T15:28:02Z	A failed cell start wedges droidloom.service in start-limit-hit
+106	open	1	2026-12-06T12:15:50Z	[Feature] ARM64 builds for Debian
+79	closed	4	2026-12-04T12:23:43Z	Rotation (host transform change) stretches the composited Android display until the cell restarts
+75	closed	1	2026-12-03T09:31:54Z	Key injection forwards raw evdev codes, so virtual keyboards (host OSK) type the wrong key
+74	closed	3	2026-12-04T12:38:29Z	Host OSK keys are dropped: routed key events follow wl_keyboard focus, which a touch never moves
+69	closed	1	2026-12-04T12:23:46Z	Graphical Android IMEs are never presented on the host (Trime/Fossify), so selecting one yields no visible keyboard; only the bundled headless IME + host OSK works
+67	closed	7	2026-12-12T15:28:10Z	Boot hangs: system_server waits forever for android.hardware.health.IHealth/default (barbet, base 0.1.0-49)
+65	closed	4	2026-11-28T22:25:57Z	Placeholder IME: showSoftInput always fails (onFailed at PHASE_IME_ON_SHOW_SOFT_INPUT_TRUE) and no keyboard is drawn (0.1.0-49 and 0.1.0-51)
+48	closed	2	2026-12-03T09:31:57Z	[Bug] Virtual Wi-Fi "Droidloom" gets permanently disabled on captive-portal validation failure, breaking networking and ADB across reboots

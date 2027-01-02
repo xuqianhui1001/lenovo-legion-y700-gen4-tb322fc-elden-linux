@@ -1,0 +1,12 @@
+== v0.1.0-76 tree ==
+-- check 0002-local-keep-the-host-text-input-enabled-while-Android.patch
+check_rc=0
+-- check 0003-local-route-keys-to-the-task-whose-surface-holds-the.patch
+check_rc=0
+-- apply 0002-local-keep-the-host-text-input-enabled-while-Android.patch
+apply_rc=0
+-- apply 0003-local-route-keys-to-the-task-whose-surface-holds-the.patch
+apply_rc=0
+ graphics/droidloom-wayland/src/main.rs       | 14 ++++--
+ graphics/droidloom-wayland/src/text_input.rs | 65 +++++++++++++++++++++++++++-
+ 2 files changed, 74 insertions(+), 5 deletions(-)

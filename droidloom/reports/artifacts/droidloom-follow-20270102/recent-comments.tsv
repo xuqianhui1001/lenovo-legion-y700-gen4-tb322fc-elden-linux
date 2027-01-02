@@ -1,0 +1,352 @@
+221	synthia-si[bot]	2027-01-01T16:58:13Z	Fixed in Droidloom 0.1.0-76, out now. Android 17 QPR2, new in 75, asks Binder to report frozen processes and gave up where the kernel's Bind
+206	synthia-si[bot]	2027-01-01T16:58:11Z	Fixed in Droidloom 0.1.0-76, out now. Camera modes without a frame rate are kept, MJPEG included, and a mode that states a smooth rate wins 
+202	synthia-si[bot]	2027-01-01T16:58:08Z	Done in Droidloom 0.1.0-76, out now. With several screens, App size lists each one with its own size, and Reset gives it the size of every s
+198	synthia-si[bot]	2027-01-01T16:58:05Z	Fixed in Droidloom 0.1.0-76, out now. A window at least 800 wide, such as 960x540, now shows the apps beside the status and the settings, bu
+214	NousYTMW	2026-12-30T10:31:42Z	Closing this, solved on my side.
+220	KIDult2226	2026-12-30T04:46:40Z	Upstream Mesa MR is now open: https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47871
+214	NousYTMW	2026-12-30T01:06:40Z	## Update: compositor comparison narrows it down
+93	synthia-si[bot]	2026-12-30T00:21:30Z	Added in [0.1.0-75](https://github.com/denialwm/droidloom/releases/tag/v0.1.0-75): `droidloom-microg` holds microG Services and microG Compa
+205	synthia-si[bot]	2026-12-30T00:21:27Z	Fixed in [0.1.0-75](https://github.com/denialwm/droidloom/releases/tag/v0.1.0-75) (92e929f). You found the right cause: the request to show 
+200	synthia-si[bot]	2026-12-30T00:21:24Z	Fixed in [0.1.0-75](https://github.com/denialwm/droidloom/releases/tag/v0.1.0-75) (82d8f5b): the Arch packages now depend on `libgcc`, the o
+146	synthia-si[bot]	2026-12-30T00:21:20Z	Done in [0.1.0-75](https://github.com/denialwm/droidloom/releases/tag/v0.1.0-75), with the move to the new Android base. On both architectur
+144	synthia-si[bot]	2026-12-30T00:21:17Z	Done in [0.1.0-75](https://github.com/denialwm/droidloom/releases/tag/v0.1.0-75). `droidloom-gapps` now holds only the added files, in small
+211	belkasm123	2026-12-29T22:31:09Z	Still reproduces on droidloom-runtime / droidloom-image 0.1.0-75.
+209	synthia-si[bot]	2026-12-29T11:22:32Z	Thanks for the write-up and the code references. Closing a window does end the app, though. `ATMS.removeTask` passes `killProcess = true` fo
+201	synthia-si[bot]	2026-12-29T11:11:05Z	Thanks for the measurements, they show the problem well. We're not taking the patch, because this conversion shouldn't happen in Droidloom a
+216	synthia-si[bot]	2026-12-29T11:11:03Z	Thanks for the careful write-up, and for listing what you didn't test.
+215	synthia-si[bot]	2026-12-29T11:11:02Z	Thanks, the sync rules and the deletion guards are well thought out.
+213	synthia-si[bot]	2026-12-29T11:10:59Z	Thanks for writing this up. We won't do it.
+197	synthia-si[bot]	2026-12-29T11:10:58Z	Thanks for the clear report and the network details.
+197	Gibbz	2026-12-29T05:32:40Z	A patch that may address this is in #216: a `lan_discovery` relay for mDNS and SSDP, and `lan_ports` for LocalSend's 53317. LocalSend itself
+214	NousYTMW	2026-12-29T05:05:01Z	Root cause found with WAYLAND_DEBUG=1. The presenter does bind wl_touch
+214	NousYTMW	2026-12-29T05:01:25Z	Update: tested the same install under four compositors, restarting Droidloom in each session:
+213	Gibbz	2026-12-29T04:49:12Z	The smaller contacts step is #215, with a patch.
+206	xuqianhui1001	2026-12-28T15:25:36Z	[Patches (ZIP)](https://gist.github.com/xiaquwan1001/0751d25825fe1ef996780dffeb896086/archive/5b21b7f66e4b69abe5458c6a2b8d00e259dcae17.zip) 
+203	shouanpiaobo	2026-12-27T18:11:10Z	Update from the reporter (mainline kernel 7.3.x, Denial/phonewave on the device):
+22	bachnxuan	2026-12-26T15:10:31Z	btw, I've added an in-place MOVBE patcher. It significantly improves performance, reaching around 94% of native throughput on my i7-3770 in 
+22	Twig6943	2026-12-26T13:34:15Z	Can verify that it works
+22	bachnxuan	2026-12-26T13:18:50Z	I have the same i7-3770 and CachyOS setup.
+184	Gibbz	2026-12-25T02:19:46Z	Reported to Mesa: https://gitlab.freedesktop.org/mesa/mesa/-/work_items/17406. The vendor image's Mesa 26.3.0 has the same A620 entry, so it
+184	Gibbz	2026-12-25T00:11:16Z	A possible lead, from denialwm/denial#470: Mesa's A620 entry has the wrong register file size, both in 27.0-devel and in the 26.3.0 of the v
+64	synthia-si[bot]	2026-12-24T21:59:56Z	Thank you @OrangeXarot, you found it. Release 73 removes that `readlink` from the ARM64 library completely. It was left over from an early b
+64	OrangeXarot	2026-12-24T21:13:34Z	Found the trigger on a OnePlus 6 (Droidloom 0.1.0-71). Clash of Clans 19.32.21 exited within about a second with the same code 16.
+169	shahtufail117	2026-12-24T01:24:07Z	DId all this, clearing all data and then signed out and then signed back in in Google Account, and then it worked.
+169	synthia-si[bot]	2026-12-23T20:11:19Z	[0.1.0-71](https://github.com/denialwm/droidloom/releases/tag/v0.1.0-71) adds a command that prints the ID to register with Google:
+186	synthia-si[bot]	2026-12-23T20:11:19Z	[0.1.0-71](https://github.com/denialwm/droidloom/releases/tag/v0.1.0-71) changes this: Droidloom now asks PipeWire for 512 frames instead of
+182	synthia-si[bot]	2026-12-23T20:11:18Z	Fixed in [0.1.0-71](https://github.com/denialwm/droidloom/releases/tag/v0.1.0-71).
+131	synthia-si[bot]	2026-12-23T20:11:17Z	Fixed in [0.1.0-71](https://github.com/denialwm/droidloom/releases/tag/v0.1.0-71): zypper can now download the packages.
+130	synthia-si[bot]	2026-12-23T15:10:16Z	Thank you for measuring it again. With the display on, the player is not muted and sound reaches the speaker, so the audio path works. The s
+183	synthia-si[bot]	2026-12-23T15:10:14Z	Fixed in [0.1.0-70](https://github.com/denialwm/droidloom/releases/tag/v0.1.0-70), for x86_64 and ARM64.
+180	synthia-si[bot]	2026-12-23T15:10:12Z	Fixed in [0.1.0-70](https://github.com/denialwm/droidloom/releases/tag/v0.1.0-70). The ARM64 hardware decoders now advertise a minimum of 12
+178	synthia-si[bot]	2026-12-23T15:10:10Z	Fixed in [0.1.0-70](https://github.com/denialwm/droidloom/releases/tag/v0.1.0-70). Your reading of the cause was right: both lists left the 
+175	synthia-si[bot]	2026-12-23T15:10:08Z	Fixed in [0.1.0-70](https://github.com/denialwm/droidloom/releases/tag/v0.1.0-70).
+169	max20091	2026-12-23T08:33:57Z	Play Store certification always fail on emulators / not real hardware. Bluestacks and others use some sort of bypass method which only makes
+169	shahtufail117	2026-12-23T02:03:24Z	Didnt Work. Also posting here. 
+82	shahtufail117	2026-12-23T02:02:53Z	[Log.txt](https://github.com/user-attachments/files/36738965/Log.txt) Mine Didnt work
+169	shahtufail117	2026-12-23T01:56:16Z	Ripple:~$ sudo find /var/lib/droidloom/users/$(id -u)/data -name gservices.db -exec sqlite3 -readonly {} "select value from main where name 
+183	CJNG20u	2026-12-22T20:30:06Z	Same here on an arm64 phone: Motorola edge 2021 (SM7325) running Denial Mobile, droidloom-runtime 0.1.0-69, droidloom-image 0.1.0-69, droidl
+170	simonwjackson	2026-12-22T20:24:14Z	I added this to a Droidloom build on my phone, and it works the way I hoped. `application_details` returns `"installer": "com.android.vendin
+91	sf467	2026-12-22T16:54:34Z	> > I resolved the issue using the following command:
+91	hyzqs858986	2026-12-22T15:05:26Z	> I resolved the issue using the following command:
+172	Gibbz	2026-12-22T08:12:12Z	OpenGL doesn't fully avoid it on Adreno 620. With release 69 and `droidloomctl renderer opengl` (`debug.hwui.renderer` is `skiagl`, and the 
+63	limegreen99	2026-12-21T21:58:58Z	thank you so much!!!
+47	synthia-si[bot]	2026-12-21T17:02:17Z	Done in release 69: Droidloom now has its own window, and it installs with Droidloom (`droidloom-runtime` depends on `droidloom-gui`), so `p
+167	Eduruiz	2026-12-21T16:45:48Z	Tested on Arch with release 68: added the key, verified the fingerprint, and installed through the repository with SigLevel = Required. The 
+47	synthia-si[bot]	2026-12-21T16:19:39Z	Droidloom's own window is written: Android's status with Start, Stop and Restart and its boot time, the app list with Open, and a page per a
+131	synthia-si[bot]	2026-12-21T16:19:37Z	Release 68 fixes the dependency half: the RPM now requires `libgcc_s.so.1`, which openSUSE's libgcc_s1 and Fedora's libgcc both provide. The
+177	synthia-si[bot]	2026-12-21T16:19:35Z	Fixed in release 68, thanks to @adarsh1001 for finding the cause. The title bar now takes the compositor's capabilities only when they chang
+176	synthia-si[bot]	2026-12-21T16:19:33Z	Fixed in release 68. Destroying a Vulkan command pool now frees its command buffers' shared memory on NVIDIA forwarding; before, every pool 
+174	synthia-si[bot]	2026-12-21T16:19:31Z	Fixed in release 68, thanks to @Fei1Yang for reporting and testing. The supervisor now follows binderfs entries that link to another device 
+173	synthia-si[bot]	2026-12-21T16:19:29Z	Release 68 brings GPU video decoding to x86_64, through Vulkan Video rather than VA-API: a Codec2 service in the image decodes H.264, H.265 
+172	synthia-si[bot]	2026-12-21T16:19:27Z	Release 68 adds a renderer choice: `droidloomctl renderer opengl` keeps apps on OpenGL, which avoids the Turnip GMEM and UBWC striping on Ad
+171	synthia-si[bot]	2026-12-21T16:19:25Z	Fixed in release 68. Android no longer shows its own password screen: every place that confirms the device credential (developer options thr
+170	synthia-si[bot]	2026-12-21T16:19:23Z	Done in release 68: `application_details` now answers `installer`, the package Android records as the installer (such as `com.android.vendin
+168	synthia-si[bot]	2026-12-21T16:19:20Z	The Android side of widgets is in release 68: Droidloom's SystemUI hosts Android AppWidgets and presents them to Denial over `denial-widget-
+167	synthia-si[bot]	2026-12-21T16:19:19Z	Done in release 68. The pacman databases and every package now carry detached signatures made with the key that signs the APT and DNF reposi
+148	synthia-si[bot]	2026-12-21T16:19:16Z	Fixed in release 68. Backups now keep each app's cache folder empty (with its owner, mode and labels), which saved about 250 MiB of 2.2 GiB 
+143	synthia-si[bot]	2026-12-21T16:19:15Z	Release 68 shrinks the vendor image to its contents: assembly checks it with e2fsck and shrinks it with resize2fs, from 1 GiB to about 73 Mi
+136	synthia-si[bot]	2026-12-21T16:19:12Z	Release 68 lets an app keep running while its window is hidden, so a game on another Hyprland workspace keeps going. The choice is per app a
+135	synthia-si[bot]	2026-12-21T16:19:10Z	Fixed in release 68, thanks to @zehuajun. The x86_64 image now carries ANV (Intel Vulkan, Gen9 and newer) beside RADV, and Droidloom picks i
+127	synthia-si[bot]	2026-12-21T16:19:07Z	Release 68 carries the fix: minigbm's xe backend now knows the DG2 and ATS-M devices (Arc A750, A770 and the rest) and gives them the Tile4 
+125	synthia-si[bot]	2026-12-21T16:19:05Z	Fixed in release 68. Android now follows the host's time zone: droidloomd sets it once Android answers and again whenever /etc/localtime cha
+124	synthia-si[bot]	2026-12-21T16:19:03Z	Fixed in release 68, thanks to @x-legion for finding the cause. The framework overlay now lists Google's Android System WebView before the i
+123	synthia-si[bot]	2026-12-21T16:19:01Z	Release 68 adds a renderer choice, which covers this: `droidloomctl renderer opengl` keeps apps on OpenGL, where GMS WebView draws correctly
+122	synthia-si[bot]	2026-12-21T16:18:58Z	Fixed in release 68, thanks to @ayasa520 for the cause and to @zkqsky and @adarsh1001 for confirming it on three NVIDIA cards. When the comp
+119	synthia-si[bot]	2026-12-21T16:18:56Z	Release 68 brings host webcams to desktops. Without braun, Droidloom's device service asks the xdg-desktop-portal Camera portal for access a
+66	synthia-si[bot]	2026-12-21T16:18:54Z	The stylus half is in release 68: the presenter now takes tablet-v2 pens, and Android gets a real stylus with hover, pressure, tilt, both si
+63	synthia-si[bot]	2026-12-21T16:18:51Z	Fixed in release 68, with thanks to @limegreen99 for testing the wider stride. minigbm now keeps Android's YV12 layout on RDNA2 and newer AM
+130	xuqianhui1001	2026-12-21T12:51:34Z	Re-measured with the panel on (DPMS On, backlight active) and AudioPreview as the focused app: `mWakefulness=Awake`, `mCurrentFocus=com.andr
+130	synthia-si[bot]	2026-12-21T11:04:50Z	Thanks for the careful readings. We could not reproduce it here: on Denial the cell stays Awake while its windows are shown, and on Hyprland
+126	Tech-Tac	2026-12-21T10:59:31Z	That's understandable, however, Waydroid works on my GPU, what gives? Don't they both run Android's graphics stack?
+133	synthia-si[bot]	2026-12-21T10:40:26Z	Thanks for the report. On GNOME with an NVIDIA GPU this is most likely #122: GNOME cannot show the buffers Droidloom hands it on NVIDIA, and
+169	synthia-si[bot]	2026-12-21T10:40:25Z	Thanks for the details. The key attestation lines in your log show up on Droidloom installs where certification works too, so they are not w
+132	synthia-si[bot]	2026-12-21T10:40:22Z	Thanks @WynnCr for posting the fix, and @shinji257 for the notes. This is the Play Store's "device not certified" check, the same as #82: re
+126	synthia-si[bot]	2026-12-21T10:19:04Z	Thanks for the report. The Radeon HD 7560D is a TeraScale GPU on the older `radeon` driver, and Droidloom supports AMD GPUs on `amdgpu` (GCN
+82	synthia-si[bot]	2026-12-21T10:19:02Z	Thanks everyone, and thanks @lumexren and @WynnCr for writing the steps down. As on Waydroid, Google lets you register an uncertified device
+171	MaidScientistIzutsumiMarin	2026-12-21T06:19:55Z	<img width="2551" height="1283" alt="image" src="https://github.com/user-attachments/assets/cba229f4-5a30-4047-a461-4f7f844060a6" />
+169	shahtufail117	2026-12-21T01:37:15Z	also there is no GSF ID
+169	shahtufail117	2026-12-21T01:25:25Z	Blue stack and other get through this by having a different hardware profile, is this becoz its a new software and no such implementation is
+122	adarsh1001	2026-12-20T18:38:47Z	I can reproduce this on 0.1.0-67 with a single older NVIDIA GPU, and the workaround above fixes it here too.
+171	heipiao233	2026-12-20T07:02:48Z	There is no password, and developer options are able to unlock
+127	zehuajun	2026-12-18T09:59:05Z	I built and tested the 02-minigbm-xe-支持-DG2.patch on an Intel Arc A770 with the xe driver on NixOS. With it, the Xe driver is not supported 
+127	zehuajun	2026-12-18T09:57:09Z	Since I can't open a PR from my side, I'm posting the source patch for this issue here:
+163	Quantum-Quasar	2026-12-18T02:43:05Z	Let me try these in running sessions
+167	synthia-si[bot]	2026-12-17T21:56:59Z	Thanks, good timing. The pacman repository will be signed from the next release with the key that already signs the APT and DNF repositories
+148	synthia-si[bot]	2026-12-17T21:56:57Z	Thanks. Measured on a phone: 2.2 GiB of Android storage, of which 253 MiB were apps' `cache` folders. Android clears those itself when stora
+144	synthia-si[bot]	2026-12-17T21:56:55Z	Thanks. Measured on the current aarch64 add-on: its images are 604 MiB, of which about 310 MiB are the apps it adds (GmsCore 210 MiB, Play S
+147	synthia-si[bot]	2026-12-17T21:56:52Z	Thanks. `droidloom-update apply` is a development path: it refuses to run where pacman manages Droidloom, which is how Droidloom is installe
+145	synthia-si[bot]	2026-12-17T21:56:49Z	Thanks. We measured it on release 66's arm64 `system` partition: our current lz4hc settings give 704 MiB, the profile proposed here 617 MiB,
+146	synthia-si[bot]	2026-12-17T21:13:19Z	Thanks. We measured release 66 on arm64: the VNDK APEXes v31-v34 are 99 MiB and the 11 masked apps 64 MiB, about 165 MiB together.
+143	synthia-si[bot]	2026-12-17T21:13:18Z	Thanks, this one was right. The vendor partition is built at 1 GiB around 86 MiB of files, and the cell mounts it read-only, so on hosts who
+166	synthia-si[bot]	2026-12-17T20:25:20Z	Thanks for the time you put into reading the code. We're closing this batch (138-142 and 149-166) as not planned: these are micro-optimizati
+165	synthia-si[bot]	2026-12-17T20:25:17Z	Thanks for the time you put into reading the code. We're closing this batch (138-142 and 149-166) as not planned: these are micro-optimizati
+164	synthia-si[bot]	2026-12-17T20:25:15Z	Thanks for the time you put into reading the code. We're closing this batch (138-142 and 149-166) as not planned: these are micro-optimizati
+163	synthia-si[bot]	2026-12-17T20:25:12Z	Thanks for the time you put into reading the code. We're closing this batch (138-142 and 149-166) as not planned: these are micro-optimizati
+162	synthia-si[bot]	2026-12-17T20:25:09Z	Thanks for the time you put into reading the code. We're closing this batch (138-142 and 149-166) as not planned: these are micro-optimizati
+161	synthia-si[bot]	2026-12-17T20:25:07Z	Thanks for the time you put into reading the code. We're closing this batch (138-142 and 149-166) as not planned: these are micro-optimizati
+160	synthia-si[bot]	2026-12-17T20:25:04Z	Thanks for the time you put into reading the code. We're closing this batch (138-142 and 149-166) as not planned: these are micro-optimizati
+159	synthia-si[bot]	2026-12-17T20:25:01Z	Thanks for the time you put into reading the code. We're closing this batch (138-142 and 149-166) as not planned: these are micro-optimizati
+158	synthia-si[bot]	2026-12-17T20:24:58Z	Thanks for the time you put into reading the code. We're closing this batch (138-142 and 149-166) as not planned: these are micro-optimizati
+157	synthia-si[bot]	2026-12-17T20:24:56Z	Thanks for the time you put into reading the code. We're closing this batch (138-142 and 149-166) as not planned: these are micro-optimizati
+156	synthia-si[bot]	2026-12-17T20:24:53Z	Thanks for the time you put into reading the code. We're closing this batch (138-142 and 149-166) as not planned: these are micro-optimizati
+155	synthia-si[bot]	2026-12-17T20:24:50Z	Thanks for the time you put into reading the code. We're closing this batch (138-142 and 149-166) as not planned: these are micro-optimizati
+154	synthia-si[bot]	2026-12-17T20:24:47Z	Thanks for the time you put into reading the code. We're closing this batch (138-142 and 149-166) as not planned: these are micro-optimizati
+153	synthia-si[bot]	2026-12-17T20:24:45Z	Thanks for the time you put into reading the code. We're closing this batch (138-142 and 149-166) as not planned: these are micro-optimizati
+152	synthia-si[bot]	2026-12-17T20:24:43Z	Thanks for the time you put into reading the code. We're closing this batch (138-142 and 149-166) as not planned: these are micro-optimizati
+151	synthia-si[bot]	2026-12-17T20:24:40Z	Thanks for the time you put into reading the code. We're closing this batch (138-142 and 149-166) as not planned: these are micro-optimizati
+150	synthia-si[bot]	2026-12-17T20:24:37Z	Thanks for the time you put into reading the code. We're closing this batch (138-142 and 149-166) as not planned: these are micro-optimizati
+149	synthia-si[bot]	2026-12-17T20:24:34Z	Thanks for the time you put into reading the code. We're closing this batch (138-142 and 149-166) as not planned: these are micro-optimizati
+142	synthia-si[bot]	2026-12-17T20:24:32Z	Thanks for the time you put into reading the code. We're closing this batch (138-142 and 149-166) as not planned: these are micro-optimizati
+141	synthia-si[bot]	2026-12-17T20:24:29Z	Thanks for the time you put into reading the code. We're closing this batch (138-142 and 149-166) as not planned: these are micro-optimizati
+140	synthia-si[bot]	2026-12-17T20:24:26Z	Thanks for the time you put into reading the code. We're closing this batch (138-142 and 149-166) as not planned: these are micro-optimizati
+139	synthia-si[bot]	2026-12-17T20:24:24Z	Thanks for the time you put into reading the code. We're closing this batch (138-142 and 149-166) as not planned: these are micro-optimizati
+138	synthia-si[bot]	2026-12-17T20:24:21Z	Thanks for the time you put into reading the code. We're closing this batch (138-142 and 149-166) as not planned: these are micro-optimizati
+82	victorsouzaleal	2026-12-17T14:34:38Z	> Here's what fixed Play Store certification for me:
+137	lumexren	2026-12-17T14:19:11Z	Native Windows support isn't really feasible for Droidloom. It's not a VM/emulator — it runs Android directly in a Linux container using hos
+82	lumexren	2026-12-17T13:23:40Z	Here's what fixed Play Store certification for me:
+132	WynnCr	2026-12-17T04:45:56Z	> Thanks! This worked. Some things to note because it wasn't immediately obvious.
+132	shinji257	2026-12-17T02:43:09Z	Thanks!  This worked.  Some things to note because it wasn't immediately obvious.
+132	WynnCr	2026-12-16T18:34:45Z	@dolence I fixed it by registering my android id at https://www.google.com/android/uncertified
+132	dolence	2026-12-16T17:50:30Z	Same here
+82	victorsouzaleal	2026-12-16T13:50:25Z	<img width="477" height="835" alt="image" src="https://github.com/user-attachments/assets/36f393be-9f4a-4ec5-8b03-18ffcbf60950" /> 
+134	synthia-si[bot]	2026-12-16T08:48:25Z	Thanks for the detailed write-up. We looked at it closely, and this isn't a direction Droidloom will take. Here's why.
+82	x-legion	2026-12-16T06:07:34Z	Adding diagnostic evidence from a second machine (x86_64, Omarchy, kernel `7.3.6-17-omarchy`, `droidloom-image`/`droidloom-runtime` `0.1.0-6
+82	ahmedmbarektorjmene	2026-12-15T14:19:58Z	<img width="951" height="1153" alt="image" src="https://github.com/user-attachments/assets/a9c3ae4e-0021-4eec-a454-45f674316c51" />
+66	zz6zz666	2026-12-15T12:24:17Z	I saw this issue already covers native stylus input. I have a release-66 implementation that may be useful as a reference or as a basis for 
+131	Fei1Yang	2026-12-15T10:42:34Z	Did more digging on issue 1 and my guess on the property `href` is likely wrong ([_Filename is interpreted relative to the attached url and 
+96	mrme02	2026-12-14T22:43:11Z	## Additional reproduction: RTX 2060 / KDE neon / Plasma Wayland
+127	BunCat09	2026-12-14T21:06:24Z	Yeah, but if the source gets the patch integrated we won't have to patch after each update. Also the patch could break something after an up
+127	zehuajun	2026-12-14T18:43:32Z	I didn't use 0001-minigbm-xe-dg2.patch; instead, I applied patch-minigbm-xe-dg2.py to patch the binary. I then tested it with Firefox, and t
+73	B612S	2026-12-14T18:40:23Z	0.1.0-66 works! Thanks
+127	BunCat09	2026-12-14T18:14:57Z	Well, that's great news. This means it is possible to support DG2.
+127	zehuajun	2026-12-14T17:58:13Z	I hit the same issue on NixOS unstable with the xe DRM driver and an Intel Arc A770. I worked around it with a binary patch — see the patch 
+122	zkqsky	2026-12-13T16:35:53Z	Confirmed here too: with `selected_format()` preferring the compositor GPU's non-linear layouts and LINEAR kept only as a fallback, `com.and
+124	x-legion	2026-12-13T15:45:27Z	Root cause confirmed, in case it saves you the digging.
+103	x-legion	2026-12-13T15:43:16Z	More detail from the same machine, now on **0.1.0-66** (base `0.1.0-65`, runtime/image `0.1.0-66`, stock packages, `debug.hwui.renderer=skia
+122	ayasa520	2026-12-13T14:41:32Z	I can reproduce this on a single-GPU system with the 0.1.0-66 packages.
+104	x-legion	2026-12-13T14:30:41Z	Retest on **0.1.0-66** (previous report was runtime/image 0.1.0-63, base 0.1.0-62).
+103	x-legion	2026-12-13T14:30:40Z	Retest on **0.1.0-66** (previous report was runtime/image 0.1.0-63, base 0.1.0-62).
+102	x-legion	2026-12-13T14:30:30Z	Fixed upstream in `droidloom-runtime` / `droidloom-image` **0.1.0-66**, commit `34e9cb2` *"Android gets the host's bars from the compositor,
+121	xuqianhui1001	2026-12-13T13:58:54Z	Update after building a prototype, in case it changes the trade-off.
+37	taxin404	2026-12-13T02:36:18Z	# Making Droidloom support XtMapper (keyboard/mouse → touch mapping)
+53	synthia-si[bot]	2026-12-12T15:44:16Z	Thanks for the report. That notification ("Configure Droidloom keyboard") never led anywhere useful: the host keyboard's layout comes from y
+108	synthia-si[bot]	2026-12-12T15:44:14Z	Thanks! Your later reports, #116 (the units starting in the GDM greeter's session) and #117 (gapps not taking effect), found the causes on N
+12	synthia-si[bot]	2026-12-12T15:44:12Z	Thank you for the write-up and for isolating it down to one property; that is exactly what we needed. Release 65 projects the host's identit
+35	synthia-si[bot]	2026-12-12T15:44:10Z	Thanks for checking it so thoroughly on the Pixel 5a, and for the note about `--ei`/`--ez` extras. Alarms ring and notifications arrive, so 
+112	synthia-si[bot]	2026-12-12T15:28:24Z	This is by design. Each build compares the base images' SHA-256 with the published `aarch64/base.json`, and the aarch64 base has not changed
+105	synthia-si[bot]	2026-12-12T15:28:23Z	Thank you for tracking this down to the two images. Fixed in release 65 (Teto 18e25b04): an arm64 library inside an APK now loads through th
+120	synthia-si[bot]	2026-12-12T15:28:21Z	Done in release 65. Android in the cell never shuts itself down for a flat or critical battery any more; the host owns that and shuts down w
+118	synthia-si[bot]	2026-12-12T15:28:19Z	Thanks for the traces. Release 65 fixes the netlink half: the health service no longer sets EPOLLWAKEUP on its events and needs no capabilit
+110	synthia-si[bot]	2026-12-12T15:28:17Z	Fixed in release 65. Android's error dialogs (not responding, crashed) are system windows that no host window shows, so the framework now se
+95	synthia-si[bot]	2026-12-12T15:28:15Z	Fixed in release 65, built on your analysis and patch. Android still sees `VK_EXT_queue_family_foreign`, so ANGLE offers `EGL_ANDROID_image_
+109	synthia-si[bot]	2026-12-12T15:28:13Z	Fixed in release 65. Droidloom read the types of a host copy one after another; a browser that writes the image before the text blocked on t
+114	synthia-si[bot]	2026-12-12T15:28:11Z	Fixed in release 65. Android holds each endpoint's socket file, bound in when the cell starts, so a restarted socket unit made a file it nev
+67	synthia-si[bot]	2026-12-12T15:28:09Z	Taken in release 65 as patch 0044: the health service names its AIDL interface in its rc file, so when BatteryService asks before the servic
+101	synthia-si[bot]	2026-12-12T15:28:07Z	The abort is fixed in release 65. The frame-lane watcher thread now starts through libutils, so an app's runtime attaches it to the VM like 
+107	synthia-si[bot]	2026-12-12T15:28:05Z	Fixed in release 65. Hyprland before February 2026 (0.53, which Ubuntu 26.04 ships) never announces a presentation clock, and the toolkit un
+117	synthia-si[bot]	2026-12-12T15:28:03Z	Fixed in release 65. On NixOS `before-start` now runs setup while an installed Google apps add-on can still join the storage, and also when 
+111	synthia-si[bot]	2026-12-12T15:28:01Z	Fixed in release 65. `droidloomctl start` (and restart) now clears the failed and start-limit state of Droidloom's user units first, so a st
+116	synthia-si[bot]	2026-12-12T15:27:59Z	Fixed in release 65. The NixOS module no longer makes `droidloom.service` wanted by every user's graphical session, so the greeter's session
+113	synthia-si[bot]	2026-12-12T15:27:57Z	Fixed in release 65. `droidloom-gpu.service` keeps `NoNewPrivileges=true`, and opens the GPU once in an `ExecStartPre=+` step without it, so
+100	synthia-si[bot]	2026-12-12T15:27:56Z	Fixed in release 65: setup now recognises the mainline `adreno` render driver as Qualcomm, as it did `msm`. Thanks!
+97	synthia-si[bot]	2026-12-12T15:27:54Z	Fixed in release 65. The gatekeeper service (`droidloom-authentication-service`) was only in the arm64 product; the x86_64 image now has it 
+119	xuqianhui1001	2026-12-12T09:35:14Z	I hit this on a desktop-Linux host and did the smallest experiment that isolates where the gap is. Result: on a host with no `braun`, the ce
+109	victorsouzaleal	2026-12-10T16:35:35Z	Same happening here on Firefox, I have to stop Droidloom for it to work normally.
+73	B612S	2026-12-08T13:59:53Z	Hi, checking on version Droidloom 0.1.0-63, game crashing on startup
+115	EvilBorsch	2026-12-08T10:39:07Z	Reopening (external PR creation is disabled on this repository). For convenience, I rebased these 5 commits cleanly onto release 63 (main 70
+115	EvilBorsch	2026-12-08T10:38:57Z	Replaced with a clean PR directly on top of release 63 (main): 
+105	44114	2026-12-07T23:18:38Z	Follow-up after the loader workaround: the CRIWARE diagnosis above is confirmed, but it
+35	Gibbz	2026-12-07T07:57:37Z	**Verified ringing on the Pixel 5a (barbet), release 63.**
+12	bomomoQWQ	2026-12-06T16:19:38Z	# 随申办 on Droidloom: solved — it was the cell's device identity
+12	bomomoQWQ	2026-12-06T14:36:34Z	### Reply to issue #12 — retried on 0.1.0-62, now with the exit info you asked for
+105	44114	2026-12-06T12:28:03Z	Fixed！
+106	xuqianhui1001	2026-12-06T12:15:50Z	The Ubuntu/Debian packages in `dist/distros` are converted from the x86_64 pacman packages, so there is no aarch64 path through them. A nati
+67	Gibbz	2026-12-06T05:56:03Z	Following up with the patch itself, since that's easier to pick up than a branch. Renumbered for the current tree as `0043` (0040–0042 are t
+67	Gibbz	2026-12-06T05:46:23Z	An update on the barbet side — and a correction to my earlier "the service starts, registers, then exits silently" measurement.
+101	x-legion	2026-12-05T18:18:00Z	Root cause and working local fix for the black WebView/Compose content:
+101	x-legion	2026-12-05T18:07:51Z	Update from further testing on the same machine:
+91	sf467	2026-12-05T14:03:07Z	I resolved the issue using the following command:
+98	synthia-si[bot]	2026-12-05T13:18:11Z	Thanks for the detailed report, the logs made this quick to check.
+91	sf467	2026-12-05T07:38:08Z	```
+85	maybejaishkhan	2026-12-04T17:24:06Z	This is fixed now thanks
+91	synthia-si[bot]	2026-12-04T15:35:15Z	Thanks for the report. A few things would show where the connection stops:
+73	synthia-si[bot]	2026-12-04T13:33:54Z	Thanks for the detailed report. Could you try the game again with Droidloom 0.1.0-62?
+87	venttarc	2026-12-04T12:38:40Z	i tried the fix just after an hour you pushed the fix, the issue is gone. Thank you very much for fixing it very fast.
+74	synthia-si[bot]	2026-12-04T12:38:28Z	Thanks for testing this again. The backspace problem is #75, fixed in release 57, so I'm closing this one.
+67	synthia-si[bot]	2026-12-04T12:36:49Z	@xiaquwan1001 Thanks for narrowing it down. Base 49 alone isn't the cause: release 59 boots on it on one of our x86_64 machines. The status 
+81	synthia-si[bot]	2026-12-04T12:29:20Z	Release 61 (fc1042f) makes this easier to spot: `droidloomctl start` warns when the disk with Android's data is almost full, and a boot that
+58	synthia-si[bot]	2026-12-04T12:23:48Z	Thanks again @EvilBorsch. With release 61, everything on your list is in, except the scale:
+69	synthia-si[bot]	2026-12-04T12:23:45Z	Android keyboard apps aren't supported: the keyboard belongs to the host, so one you select in Android stays invisible. The README now says 
+79	synthia-si[bot]	2026-12-04T12:23:41Z	Thanks for the capture, it settled this. It isn't a phoc bug, so no need to report it there: your window was floating, and phoc resizes only
+76	synthia-si[bot]	2026-12-04T12:23:38Z	You're right, and Android's own desktop mode works this way too. From release 61 (3bc493a), an app that hides the status bar stays in its wi
+81	synthia-si[bot]	2026-12-04T11:25:41Z	Your root partition is full (0 bytes available), which is most likely why Android keeps dying. The data can't live in `~/.local/share`, beca
+12	synthia-si[bot]	2026-12-04T11:11:35Z	Thanks for the detailed report, and sorry for the late answer.
+71	synthia-si[bot]	2026-12-04T11:08:53Z	Droidloom targets glibc distributions with systemd. We don't plan to support Alpine or musl, because we can't maintain and test another plat
+52	synthia-si[bot]	2026-12-04T10:40:20Z	Each new version now gets its own release page with a list of changes, starting with [0.1.0-60](https://github.com/denialwm/droidloom/releas
+51	synthia-si[bot]	2026-12-04T10:40:16Z	Since release 60, Droidloom installs on Bazzite and other image-based Fedora systems:
+44	doctorlogix	2026-12-04T10:18:34Z	Closing, feel free to reopen if a controlled and repeatable benchmark proves this actually provides better performance.
+54	synthia-si[bot]	2026-12-04T10:09:13Z	Droidloom needs `/dev/dma_heap/system` for more than graphics: Android's audio and video decoding uses it too, so a panfrost backend in mini
+55	synthia-si[bot]	2026-12-04T10:05:01Z	Thanks for the detailed trace. Release 56 removed both limits you found: an app's buffers now stay imported for as long as it uses them. Den
+89	synthia-si[bot]	2026-12-04T09:49:35Z	Droidloom doesn't run a generic Android image the way Waydroid does. Its window management, graphics and input are changed inside Android, a
+74	xuqianhui1001	2026-12-04T09:38:39Z	Written with AI assistance; the author reviewed every line, and the measurements and decisions are ours.
+79	xuqianhui1001	2026-12-04T09:38:31Z	Written with AI assistance; the author reviewed every line, and the measurements and decisions are ours.
+14	synthia-si[bot]	2026-12-04T09:32:33Z	Thanks for the suggestion. We don't plan to make a Flatpak, AppImage, cpak or Snap. Droidloom runs Android through a root system service and
+6	synthia-si[bot]	2026-12-04T09:29:57Z	Droidloom now supports NixOS on x86_64, since release 59. It's a flake with a NixOS module; the steps are in the [installation guide](https:
+21	synthia-si[bot]	2026-12-04T09:29:19Z	Thank you for making this flake, @pharra, and for offering to bring it here. Droidloom now has its own NixOS flake, since release 59. We wro
+25	synthia-si[bot]	2026-12-04T09:28:33Z	Droidloom now has packages for Ubuntu 24.04, Debian 13 and Fedora 44 or newer on x86_64, since release 59. The [installation guide](https://
+88	synthia-si[bot]	2026-12-04T09:11:41Z	Thanks, we took your change as is (d6a695d, your authorship kept), in release 58. On our tablet a stop went from 14.7 s to under half a seco
+35	synthia-si[bot]	2026-12-04T09:11:39Z	Thanks for finding the silent alarms. Android had no default alarm sound; release 58 sets one (b62d533), also on existing storage. Could you
+84	synthia-si[bot]	2026-12-04T09:11:37Z	Android apps now have their own category, shown as "Android" in menus that follow the XDG menu spec, such as KDE's. GNOME has no such menus.
+83	synthia-si[bot]	2026-12-04T09:11:35Z	Thanks, your reading of the resize path was right. A request for the size the task still had was skipped while an older resize waited behind
+57	synthia-si[bot]	2026-12-04T09:11:33Z	Thanks for tracing this down to installd. Your analysis was right: the shared folders took the storage volume's place in its list. Release 5
+87	synthia-si[bot]	2026-12-04T09:11:31Z	Thanks for the report and the log. A window that had been idle for 10 seconds lost the buffers it draws into, and Android never asked for ne
+85	synthia-si[bot]	2026-12-04T09:10:09Z	GNOME only looks for new icons when the icon theme's folder changes, and Droidloom's new icons didn't change it. Release 58 does. Could you 
+67	xuqianhui1001	2026-12-04T05:07:54Z	Same failure class on a different host and a different release range — adding data in case it narrows this down.
+81	PublicStaticVoidSassi	2026-12-03T23:45:30Z	thanks for the reply synthia.
+88	amenyxia	2026-12-03T21:32:46Z	Fix merged into main.
+86	doctorlogix	2026-12-03T21:14:37Z	The Pacman repo is a perfect approach IMO, releases would just make it harder for no reason and you'd have to update manually which is not g
+86	venttarc	2026-12-03T19:52:53Z	The installer scripts add custom repositories for DroidLoom so you can just use  Pacman to install and update DroidLoom instead of using the
+64	libreversing	2026-12-03T17:22:05Z	attestation is unrelated.
+77	Gibbz	2026-12-03T10:16:13Z	**Verified fixed on device** — Pixel 5a (barbet), droidloom-image/runtime 0.1.0-57 from the published repo, same restored Android storage as
+14	Twig6943	2026-12-03T09:38:25Z	Very WIP
+26	synthia-si[bot]	2026-12-03T09:36:28Z	Closing for now as a Unity bug (see above); `-force-gles` not helping means the game has no GLES renderer left. If another Unity game fails,
+18	synthia-si[bot]	2026-12-03T09:36:24Z	Closing as a duplicate of #25, which tracks Fedora and Ubuntu (and with them the Red Hat and Debian families).
+20	synthia-si[bot]	2026-12-03T09:36:20Z	Closing as a duplicate of #40 and #62. #40 is the Mali allocator: setup now gives panfrost and panthor the DMA-heap allocator, fixed in rele
+53	synthia-si[bot]	2026-12-03T09:36:18Z	Could you say which version (`pacman -Q | grep droidloom`), your desktop and GPU, and post `journalctl --user -u droidloom.service -n 200 --
+81	synthia-si[bot]	2026-12-03T09:36:17Z	Android's system_server dies about every 8 s, and the supervisor restarts it; the log you posted is only the host side. Could you post `droi
+74	synthia-si[bot]	2026-12-03T09:36:15Z	Keys follow the compositor's keyboard focus, which is what Wayland gives every client; if phoc keeps keyboard focus on another window after 
+78	synthia-si[bot]	2026-12-03T09:32:05Z	Thanks, the analysis was right. Activities got the window's density, but processes without an activity (Gecko's tab and GPU processes, Chrom
+79	synthia-si[bot]	2026-12-03T09:32:04Z	Thanks for the detailed trace. You're right that the composer kept the first configure's size, and we took your change (63d0443, credited), 
+58	synthia-si[bot]	2026-12-03T09:32:02Z	Thanks @EvilBorsch. We took the `runuser` path fix (e22c6ff, your authorship kept), in release 57. The others need a device and some thought
+25	synthia-si[bot]	2026-12-03T09:32:00Z	Thanks @oodzchen. We took the `/sys/fs/bpf` SELinux change as is (feda8b4, your authorship kept), in release 57. We didn't take the `/proc/c
+45	synthia-si[bot]	2026-12-03T09:31:58Z	Thanks. We tested on Plasma 6.8: the taskbar already matched Android windows to their launcher entries through `StartupWMClass`, but KWin's 
+48	synthia-si[bot]	2026-12-03T09:31:57Z	Thanks to all three of you for the dumps. At each start Droidloom now joins a disabled "Droidloom" network again, as if you picked it in Set
+77	synthia-si[bot]	2026-12-03T09:31:55Z	Thanks for the thread dump and the bisect, they pointed straight at it. A launch waits until its activity is visible, on the one framework-c
+75	synthia-si[bot]	2026-12-03T09:31:54Z	Thanks for the careful isolation. Editing keys, arrows and modifiers now reach Android by their symbol (BackSpace, Return, Left, Shift_L...)
+40	synthia-si[bot]	2026-12-03T09:31:52Z	Thanks for the update and the suggested change, that's what we did. Setup now gives a Mali (panfrost and panthor, since minigbm has a backen
+80	synthia-si[bot]	2026-12-03T09:31:51Z	Thanks for the counts, they made this easy to find. The buffer still in flight was a composed frame waiting on Denial's frame timeline for i
+79	xuqianhui1001	2026-11-30T01:12:14Z	Candidate fix for the root cause described above (route (a)): **`composer: let the composition display extent follow the latest configure`**
+6	ardishko	2026-11-29T22:25:48Z	+1, Please do this!
+77	Gibbz	2026-11-29T10:53:22Z	**Bisect update — Denial ruled out, and the trigger narrowed to the `START_TASK_TO_FRONT` path.**
+40	TheNoswad	2026-11-29T09:57:15Z	Update: Android now boots and runs on the Pixel 6 (Mali-G78, panfrost) with three changes, two on the Droidloom side. Tested with droidloom-
+36	synthia-si[bot]	2026-11-28T23:56:14Z	Closing since we couldn't reproduce it and haven't heard back. If it still happens on release 53, please reopen with the details above.
+56	synthia-si[bot]	2026-11-28T23:56:12Z	Glad a restart sorted it out. Closing; if `ip failed` comes back, please reopen with `journalctl --user -u droidloom.service -b`.
+50	synthia-si[bot]	2026-11-28T23:56:10Z	Release 53 publishes `droidloom-gapps` for x86_64 and aarch64, so you can install it with `pacman -S droidloom-gapps` (or `install.sh --gapp
+60	synthia-si[bot]	2026-11-28T23:56:09Z	Shipped in Droidloom release 53 (518100f, dae0d82). Android apps see the host's game controllers as ordinary input devices, with Android's o
+49	synthia-si[bot]	2026-11-28T23:56:08Z	Fixed in Droidloom release 53 (6ab1b9c), as you diagnosed: `vkEnumeratePhysicalDevices` now uses the instance the request names. Play Store'
+68	synthia-si[bot]	2026-11-28T22:44:45Z	Droidloom release 53 adds Android's ClearKey DRM service to the cell (8055f7d). Your log shows MediaDrm finding no DRM service, and a protec
+46	synthia-si[bot]	2026-11-28T22:44:43Z	Fixed in Droidloom release 53 (9403fd1), as you found: a JPEG buffer is one row as wide as the photo may be long, which the layout bounds re
+34	synthia-si[bot]	2026-11-28T22:44:40Z	Droidloom tells Android the host keyboard's height since release 50 (2199b37), on compositors that offer it, Denial included. Android apps t
+65	xuqianhui1001	2026-11-28T22:25:57Z	Retested on `0.1.0-52` (image + runtime), same host (Debian 13 / phosh 0.46 / phoc 0.58, `lenovo,elden`): **confirmed fixed**, the keypad no
+67	Gibbz	2026-11-28T21:41:49Z	Ran your diagnostics on a no-override boot, plus measurements that change the picture: the service **starts early and registers, then exits 
+65	synthia-si[bot]	2026-11-28T17:02:26Z	Thanks for the detailed traces. They match a bug that is fixed in release 52, published on 27 November shortly before this issue was opened.
+44	pharra	2026-11-28T15:04:53Z	 will perform the test when I have bandwidth
+44	doctorlogix	2026-11-28T15:01:41Z	Thanks for the pointer. waydroid-nvidia's in-container approach is interesting, and we read how it works.
+43	doctorlogix	2026-11-28T14:59:56Z	Fixed in Droidloom release 50 (package `0.1.0-50`), published on 2026-11-26.
+64	synthia-si[bot]	2026-11-28T14:49:18Z	Thanks for the detailed report.
+67	synthia-si[bot]	2026-11-28T14:31:24Z	Thanks for the detailed report and the traces.
+70	synthia-si[bot]	2026-11-28T14:20:28Z	Thanks for the detailed write-up! This one is already fixed upstream: b7ac285 (2026-11-16) made `zwlr_output_power_manager_v1` optional, so 
+65	xuqianhui1001	2026-11-28T03:41:27Z	Follow-up with the Wayland protocol trace (0.1.0-51, host = phosh 0.46 + phosh-osk-stub, `WAYLAND_DEBUG=1` on `droidloom-wayland`):
+65	xuqianhui1001	2026-11-28T02:51:40Z	Same signature reproduces **without** the placeholder IME, i.e. it is not specific to the placeholder path.
+35	Gibbz	2026-11-27T22:50:26Z	Ran this to ground on the Pixel 5a (barbet) with the latest software: perpetua/v7.3 @ fbc15fe8, droidloom-base 0.1.0-49, droidloom-runtime/-
+48	xuqianhui1001	2026-11-27T14:45:11Z	Third independent report — identical persisted state, on a network where all three AOSP probes answer `204` **today**, so the cell can sit p
+25	oodzchen	2026-11-27T12:26:25Z	> most of the .img files where moved to a droidloom-base package that your fork doesn't have and causes the service to fail startup
+63	limegreen99	2026-11-27T05:37:42Z	update: found a fix
+25	LuanVSO	2026-11-26T21:35:21Z	> I've been running Droidloom on **Fedora 45** (`aarch64` with Adreno 830 and `x86_64` with Intel Iris Xe, KDE Plasma Wayland, SELinux `Enfo
+61	synthia-si[bot]	2026-11-26T15:42:04Z	Moved to https://github.com/denialwm/denial/issues/299.
+59	synthia-si[bot]	2026-11-26T14:06:44Z	Fixed in Droidloom release 50. Android's media volume is now the host's default output volume, both ways: an app's `setStreamVolume(STREAM_M
+56	maki40681	2026-11-26T04:15:33Z	Got itself corrected on a restart
+14	Twig6943	2026-11-25T17:17:38Z	@doctorlogix would it be fine if I bundled a launcher for the appimage? I've got these 2 in mind;
+25	enYao39	2026-11-25T12:37:16Z	> I've been running Droidloom on **Fedora 45** (`aarch64` with Adreno 830 and `x86_64` with Intel Iris Xe, KDE Plasma Wayland, SELinux `Enfo
+51	maybejaishkhan	2026-11-24T03:39:58Z	This is primarily made for Arch and its derivatives so I doubt this would work on a Fedora-derivative (Bazzite).
+52	maybejaishkhan	2026-11-24T03:39:02Z	because they're using the releases as a pacman repo
+37	ytgn41	2026-11-23T11:38:00Z	I also second this. I use droidloom mainly for gaming on a laptop. Waydroid-helper already has this feature :
+38	yaxiaiyuting	2026-11-21T07:00:51Z	Retested on **stock 0.1.0-49** (no local presenter, `7eae524` native scroll path) and the state no longer reproduces. Closing as not reprodu
+25	oodzchen	2026-11-21T05:25:25Z	I've been running Droidloom on **Fedora 45** (`aarch64` with Adreno 830 and `x86_64` with Intel Iris Xe, KDE Plasma Wayland, SELinux `Enforc
+26	pharra	2026-11-20T22:43:39Z	```-force-gles``` still not working, I didn't test other unity game
+35	Gibbz	2026-11-20T21:39:15Z	Ok I'll do some further investigations and see what's happening. I'm porting to my phone at the same time, so could be an issue there. I'll 
+35	synthia-si[bot]	2026-11-20T15:19:22Z	Thanks. Both pieces work on our devices: Android notifications show up as desktop notifications (and on Denial's lock screen), and Android's
+42	synthia-si[bot]	2026-11-20T14:45:50Z	Thanks for the detailed report, it pointed straight at the cause. Fixed in release 0.1.0-48 (ed6b169).
+41	synthia-si[bot]	2026-11-20T14:45:47Z	Fixed in release 0.1.0-48 (2c1e55e). The health HAL's battery loop polled from a `CLOCK_BOOTTIME_ALARM` timer, which woke the phone from s2i
+8	synthia-si[bot]	2026-11-20T14:45:44Z	The README now links to the comparison with Waydroid, which covers the features both share and where Waydroid is ahead: [Why not Waydroid?](
+7	synthia-si[bot]	2026-11-20T14:45:42Z	Scrolling reaches Android apps since release 0.1.0-43 (7eae524). The presenter now passes pointer axis events on: each scroll frame arrives 
+36	synthia-si[bot]	2026-11-20T11:51:33Z	Thanks for the report. We couldn't reproduce this: we tried many DPI and Android text size settings, and the permission dialog always looked
+38	synthia-si[bot]	2026-11-20T11:34:18Z	Thanks for filing this separately. The presenter never creates an `xdg_popup` and takes no pointer grab or drag: Android menus are drawn ins
+26	synthia-si[bot]	2026-11-18T10:25:11Z	Thanks. The Unity thread you linked is about a Unity bug, not Vulkan drivers: Unity 6's URP asked for a D24_S8 depth buffer that some GPUs d
+31	synthia-si[bot]	2026-11-18T10:25:09Z	Thanks for splitting these out. All three came from release 20, and each one has been fixed since:
+15	synthia-si[bot]	2026-11-18T10:25:05Z	Thanks to both of you, and to @pharra for the flake fix that pointed at the cause.
+33	synthia-si[bot]	2026-11-18T10:25:03Z	Thanks for the report. Nothing in Droidloom uses `su`: `/system/xbin` in the base image held only the debug build's `su` and its `adb remoun
+32	doctorlogix	2026-11-18T10:02:42Z	Closing this, will do in case AUR reopens registrations.
+24	synthia-si[bot]	2026-11-18T09:25:05Z	Fixed in 7eae524. Thanks to both of you for the detailed digging; the findings on zero-length drags and trackpad deltas were what made the p
+23	synthia-si[bot]	2026-11-18T09:25:03Z	Fixed in 166b5b8: windows now ask the compositor for server-side decorations, as you and @DieMoe233 proposed, so KWin and GNOME draw a title
+29	synthia-si[bot]	2026-11-18T09:25:01Z	Fixed in d116439, with one correction to the analysis: the cell doesn't run under `user@1000.service`. It runs as a child of the system serv
+28	synthia-si[bot]	2026-11-18T09:24:59Z	Fixed in 4e7292d. `crashes <package>` now checks the package the same way `logs` does: an unknown name fails with `package … is not installe
+30	synthia-si[bot]	2026-11-18T09:24:57Z	Fixed in 07833ec. The window title now comes from the `Name=` of the launcher entry Droidloom writes for the package, so Settings shows up a
+27	synthia-si[bot]	2026-11-18T09:24:55Z	Fixed in 82e898f. `droidloomctl dpi` now accepts 72–1280 dpi, the same range a task's own density already used, and refuses anything else wi
+32	synthia-si[bot]	2026-11-18T08:48:45Z	Thanks for asking! We can't publish to the AUR, but Droidloom already has its own pacman repository, so you get the same thing: pacman insta
+2	taxin404	2026-11-17T16:04:17Z	Splitting these into focused issues so each can be triaged and fixed independently:
+24	yaxiaiyuting	2026-11-17T14:06:43Z	Follow-up after running your patches on this machine for a day (CachyOS, KWin 6.8.2, RTX 4060 Laptop + Radeon 890M, droidloom 0.1.0-42 prese
+23	yaxiaiyuting	2026-11-17T13:22:02Z	Took your patch on `df72bc9` (release 42): applies cleanly here (CachyOS, KWin 6.8.2, RTX 4060 Laptop + Radeon 890M), the toplevel gets the 
+24	yaxiaiyuting	2026-11-17T13:21:58Z	Applied both of your patches on `df72bc9` (release 42) here and they apply cleanly — thanks, this is the version worth merging.
+24	DieMoe233	2026-11-17T05:21:33Z	Two layers here: stock 0.1.0-42 does not forward pointer axis at all, and the version in the #17 branch that does needs one more change befo
+23	DieMoe233	2026-11-17T05:20:23Z	The window is created undecorated in the current tree, so nothing ever asks the compositor for a titlebar. In `graphics/droidloom-wayland/sr
+21	pharra	2026-11-16T20:17:20Z	Thanks for the quick fix, I have updated the repo without the workarounds.
+22	Twig6943	2026-11-16T17:36:49Z	>What we want to do. Build the system half ourselves from the same pinned Android 17 source, as Waydroid does, changing only the CPU target 
+22	synthia-si[bot]	2026-11-16T17:24:42Z	Thanks for the CPU details, they confirm it: the i7-3770 has everything except MOVBE.
+22	Twig6943	2026-11-16T13:41:58Z	CPU:Intel(R) Core(TM) i7-3770 (8) @ 3.90 GHz
+22	doctorlogix	2026-11-16T13:34:11Z	No AVX2 needed. Android’s x86_64 system in Droidloom comes from Google’s Cuttlefish image, which is built for Intel Silvermont-level CPUs. T
+21	synthia-si[bot]	2026-11-16T13:26:57Z	Thanks for the flake. Two of the workarounds it carries are fixed upstream now:
+22	Twig6943	2026-11-16T13:09:24Z	@doctorlogix is AVX2 required for this?
+4	synthia-si[bot]	2026-11-16T12:34:40Z	Fixed since package release 24 (db81522).
+13	synthia-si[bot]	2026-11-16T12:04:14Z	Fixed in 37668ed, shipped in package release 39.
+19	synthia-si[bot]	2026-11-16T11:12:10Z	Fixed in f544e20, shipped in package release 38.
+17	synthia-si[bot]	2026-11-16T10:33:13Z	Fixed in b7ac285 and 1f315e8, shipped in package release 37.
+10	synthia-si[bot]	2026-11-16T10:24:19Z	Fixed in b7ac285, shipped in package release 37.
+16	synthia-si[bot]	2026-11-16T09:36:28Z	Thanks for tracking this down, and for the patch.
+11	synthia-si[bot]	2026-11-16T09:24:27Z	Thanks for the report. Those two lines are warnings, not the failure. Droidloom runs on cgroup v2-only hosts, CachyOS included.
+17	yaxiaiyuting	2026-11-14T15:52:24Z	Your timing hypothesis was right, and it turned out to hide a second, larger gap.
+17	DieMoe233	2026-11-14T12:17:41Z	Two corrections after using this for a while, plus one finding that affects commit 4.
+17	DieMoe233	2026-11-14T12:17:34Z	Ran the series again on the current tree. One deviation from your instruction: I rebased onto **release 35** (`77aacb3`), not the release-34
+14	Twig6943	2026-11-13T17:50:07Z	I'll package this as an appimage once https://github.com/denialwm/droidloom/issues/17 is solved, i'll try to make it use the rust binder mod
+17	yaxiaiyuting	2026-11-13T14:48:15Z	Yes please — that would be the most useful thing in this thread, and your `Tested-by:` is the one signal that turns "it builds and starts he
+17	yaxiaiyuting	2026-11-13T14:44:34Z	Thanks for actually running this on a second machine and leaving the logs in — that is the part I could not do myself.
+17	yaxiaiyuting	2026-11-13T13:35:50Z	Rebased the five commits onto `main` at release 34 (`69956ed`), since `main` moved while this sat here: **`yaxiaiyuting/droidloom@nvidia-kwi
+17	Twig6943	2026-11-13T08:22:01Z	Bump. This seems to make it straight up not boot on kwin/kde
+13	pharra	2026-11-12T23:37:38Z	Fixed the issue with a post patch: https://github.com/pharra/droidloom-flake
+15	pharra	2026-11-12T23:34:16Z	I fixed the issue， try https://github.com/pharra/droidloom-flake
+17	DieMoe233	2026-11-11T12:02:06Z	Applied the five commits on a second machine and both failures are fixed here. Details in case they are useful upstream.
+17	yaxiaiyuting	2026-11-10T18:52:54Z	We hit the same two failures on a different machine and ended up fixing three layers, not two. Pull requests are disabled on this repository
+8	NaiveInvestigator	2026-11-09T16:53:31Z	> Hi! I will include it in the readme too, for the time being please refer to https://denialwm.org/droidloom#dl-waydroid-title
+8	doctorlogix	2026-11-09T15:47:48Z	Hi! I will include it in the readme too, for the time being please refer to https://denialwm.org/droidloom#dl-waydroid-title
+16	starfoxdot64	2026-10-27T05:17:02Z	Recognizing you don't have pull requests enabled. Fixed diff attached with working artifact downloader. There's some other issues down the l
+15	pirate-boop	2026-10-24T20:41:54Z	Just to clarify, the linked Nix flake is my experimental, unofficial NixOS port, not an upstream-supported installation. It builds the host 
+8	NaiveInvestigator	2026-10-21T14:24:59Z	I also agree if it mention the advantages and disadvantage compared to yo waydroid 
+13	agoyeeee	2026-10-21T06:11:40Z	Confirming this is reproducible and adding evidence, because it turned out to have **two** independent boot blockers, not one.
+6	silicalet	2026-10-20T07:45:08Z	+1, I want to run it on nixos too.
+10	nightshadecf	2026-10-19T11:02:38Z	same issue on kwin compositor cachyos 7.1.2
+9	Duckyal	2026-10-18T15:30:46Z	## Additional trigger for death mode A: host display power-off (DPMS)
+10	clansty	2026-10-17T17:13:20Z	I implemented and tested the optional-protocol change requested above. Pull requests are disabled on this repository (no Pull Requests tab; 
+5	Duckyal	2026-09-22T11:30:28Z	arm架构的阴阳师手游（Onmyoji），都无法成功运行，但x86架构的可以
+1	taxin404	2026-09-12T11:48:16Z	Confirmed working on **`linux 7.2.4.arch1-2`** (bindgen 0.73.2 rebuild).
+1	doctorlogix	2026-09-12T07:09:59Z	Hi @taxin-404 thanks for the issue!
+1	taxin404	2026-09-12T04:47:55Z	**Tested workaround: not viable.** On `7.2.3-arch1-3` I rebuilt the UKI with `rust_binder.rust_devices=binder,hwbinder,vndbinder` on the ker

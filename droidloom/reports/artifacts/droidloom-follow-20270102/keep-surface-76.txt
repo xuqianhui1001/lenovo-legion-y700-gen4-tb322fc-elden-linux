@@ -1,0 +1,14 @@
+== text_input/input/protocol/contract log 74..76 ==
+7ce2594 input: a scroll carries the held modifier keys
+07c73a2 input: every key of the host keyboard reaches Android apps
+2e605e5 text input: a done without a preedit removes the last one
+92e929f ime: keep a show request until the field is editable
+841113e identity: one table for how Android's users are numbered on the host
+== held ==
+rc=1
+== key_target ==
+rc=1
+== debian ==
+rc=1
+== sensors grep ==
+rc=1

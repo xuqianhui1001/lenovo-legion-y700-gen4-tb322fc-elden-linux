@@ -1,0 +1,50 @@
+240	open	0	2027-01-02T12:38:23Z	2027-01-02T12:38:23Z	MediaProvider boot scan writes ~34 GB to the host NVMe when Android `/data` is on btrfs (10x write amplification)
+239	open	0	2027-01-02T12:31:02Z	2027-01-02T12:31:02Z	ARM64 apps ANR at launch: window never receives input events (Qianwen waits FocusEvent, Lingguang waits MotionEvent)
+238	open	0	2027-01-02T05:32:59Z	2027-01-02T05:32:59Z	[Bug] Umamusume JP stalls at startup when a portrait window reports landscape bounds
+237	open	0	2027-01-01T17:41:13Z	2027-01-01T17:41:13Z	[Bug] Vulkan pre-rotation: one frame of the whole window turns 90° and stretches on pull-to-refresh (Adreno 640)
+236	open	0	2027-01-01T17:20:27Z	2027-01-01T17:20:27Z	NVIDIA forwarding: gpu-server aborts when VRAM runs out while creating a compressed texture (Black Desert Mobile, 4 GB GPU)
+235	open	0	2027-01-01T11:09:45Z	2027-01-01T11:09:45Z	Android cell crashes on boot (servicemanager SIGABRT, /data/dalvik-cache missing) on Debian forky / kernel 7.3.11
+234	open	0	2027-01-01T04:47:37Z	2027-01-01T04:47:37Z	H.264 encoder on Qualcomm Venus uses CAVLC even for High profile
+233	open	0	2027-01-01T04:47:33Z	2027-01-01T04:47:33Z	Webcams: full-range YUV is converted as limited range
+232	open	0	2027-01-01T04:47:29Z	2027-01-01T04:47:29Z	V4L2 decoder on Qualcomm Venus: 1920x1080 becomes 1920x1088
+231	open	0	2027-01-01T04:47:24Z	2027-01-01T04:47:24Z	New windows start at scale 1: apps on a scale 3 phone are laid out too small, then created again
+230	open	0	2027-01-01T04:47:20Z	2027-01-01T04:47:20Z	An app that needs more than three seconds for its first frame is stopped and never shows (Phoc)
+229	open	0	2027-01-01T04:47:16Z	2027-01-01T04:47:16Z	On-screen keyboard does not open with text-input-v3 version 2 (Phosh)
+228	open	0	2027-01-01T02:27:39Z	2027-01-01T02:27:39Z	Host OSK hides fcitx5 IME switcher button in Android windows because zwp_text_input_v3.enable() is tied to onShowInputRequested instead of editor focus
+227	open	0	2026-12-31T17:50:07Z	2026-12-31T17:50:07Z	OSK behavior with Plasma Keyboard (also with Maliit)
+226	open	0	2026-12-31T17:24:33Z	2026-12-31T17:24:33Z	droidloom-gui: all buttons ignore clicks on compositors with multiple wl_seat globals (GPUI multi-seat bug)
+225	open	0	2026-12-31T17:22:13Z	2026-12-31T17:22:13Z	[Bug] Newly installed Android app icons appear blank until reboot or gtk-update-icon-cache refresh
+224	open	0	2026-12-31T16:09:58Z	2026-12-31T16:09:58Z	[Feature request] Support headless mode
+223	open	0	2026-12-31T15:42:54Z	2026-12-31T15:44:59Z	[Bug] Camera: FHS path check misses braun on NixOS, and PipeWire camera fallback does not rotate in portrait
+222	open	0	2026-12-31T13:18:10Z	2026-12-31T13:18:10Z	Minecraft with a mouse and 2-in-1 tablet UX: pointer capture, cursor lock, OSK and touch Back/Home
+221	closed	1	2026-12-30T20:17:35Z	2027-01-01T16:58:14Z	0.1.0-75: system_server crash-loops in BiometricService (CameraService addListenerHelper returns -38)
+220	open	1	2026-12-30T04:42:33Z	2026-12-30T04:46:41Z	Adreno 830v1: Genshin Impact tiled shadow corruption fixed by A8XX FP32 MAD delay
+219	open	0	2026-12-30T04:15:13Z	2026-12-30T04:15:13Z	Login with google or email/pass on tiktok failed
+218	closed	0	2026-12-29T16:43:32Z	2027-01-01T16:29:45Z	Numpad keys are rejected in droidloom-window-policy (missing evdev mappings in input_keys.rs)
+217	open	0	2026-12-29T11:33:38Z	2026-12-29T11:33:38Z	WeChat 8.0.81 Flutter pages (公众号) freeze: raster thread stuck in vkQueueSubmit → drmSyncobjTimelineWait (SM8750 / Adreno 830, cell Mesa 26.3.0)
+216	closed	1	2026-12-29T05:32:39Z	2026-12-29T11:11:04Z	LAN apps: forward chosen ports to Android and relay mDNS/SSDP discovery (patch included)
+215	closed	1	2026-12-29T04:49:01Z	2026-12-29T11:11:02Z	Contacts sync between Android and the host's vCard folder (patch included)
+214	closed	4	2026-12-29T04:46:45Z	2026-12-30T10:31:42Z	Touch and pointer hover never reach Android windows on Surface Pro 8 (Denial 0.7.12, runtime 74); click/scroll/keyboard work
+213	closed	2	2026-12-29T04:36:26Z	2026-12-29T11:11:00Z	Idea: telephony in the cell (calls and SMS through the host modem)
+212	open	0	2026-12-28T19:59:42Z	2026-12-28T19:59:42Z	droidloom-vulkan (NVIDIA forwarding): Unity 6 (6000.3.27f2) stalls at SurfaceView frame 2 with black screen (-force-gles works)
+211	open	1	2026-12-28T19:10:35Z	2026-12-29T22:31:09Z	Intel HD 2500 (Ivy Bridge): EGL_NOT_INITIALIZED when launching Android apps
+210	open	0	2026-12-28T19:03:18Z	2026-12-28T19:03:18Z	Vulkan Video hardware decode skipped on Intel Arc (Meteor Lake ANV): requires COINCIDE + OPTIMAL tiling (and ANV_DEBUG=video-decode)
+209	closed	1	2026-12-28T16:11:59Z	2026-12-29T11:22:33Z	Window lifecycle: Closing a window destroys Task (preventing warm resume) while leaving the app process running in background
+208	open	0	2026-12-28T16:11:58Z	2026-12-28T16:11:58Z	Input: Missing pinch-to-zoom simulation / touchpad gestures, and ACTION_SCROLL drops modifier metaState
+207	open	0	2026-12-28T16:11:56Z	2026-12-28T16:11:56Z	Input: No way to trigger Android Back (ESC has no fallback to KEYCODE_BACK, right-click is dropped, Navigation injection unimplemented)
+206	closed	2	2026-12-28T15:21:27Z	2027-01-01T16:58:11Z	PipeWire: libcamera sources without a framerate are skipped and facing can be lost
+205	closed	1	2026-12-28T04:38:01Z	2026-12-30T00:21:27Z	Firefox: on-screen keyboard does not open for page fields, or again after hiding it; the show request is dropped (patch included)
+202	closed	1	2026-12-27T10:57:55Z	2027-01-01T16:58:09Z	droidloom-gui: set Android app density per display and allow custom values
+201	open	1	2026-12-27T06:30:16Z	2026-12-29T11:11:05Z	Camera: frame conversion holds one core and limits Android apps to ~6 fps on a Pixel 5a (patch for 2-4x)
+200	closed	1	2026-12-27T04:35:16Z	2026-12-30T00:21:24Z	[Arch Linux] Migrate gcc-libs dependency to libgcc (or granular GCC library packages)
+198	closed	1	2026-12-26T17:10:47Z	2027-01-01T16:58:06Z	droidloom-gui: Home screen overlaps and list rows resize while scrolling on Ayn Thor at 960×540
+197	closed	2	2026-12-26T12:39:01Z	2026-12-29T11:10:59Z	LocalSend in Droidloom does not discover devices on the host Wi-Fi LAN
+196	closed	0	2026-12-25T22:44:12Z	2026-12-29T19:57:32Z	WhatsApp's phone number entry ignores touch: fingers carry no touchscreen device (patch included)
+195	closed	0	2026-12-25T17:14:04Z	2026-12-29T19:57:30Z	Adreno 740: Vulkan GPU hangs on 0.1.0-73 (Mesa 26.3.0 missing A740 SP_DBG_ECO_CNTL fix)
+192	closed	0	2026-12-25T02:07:21Z	2026-12-29T19:57:31Z	Generated .desktop files hardcode `/usr/bin/droidloomctl`, breaking launchers on NixOS and other non-FHS systems
+191	closed	0	2026-12-24T23:10:12Z	2026-12-29T19:57:31Z	GNOME: busy cursor keeps spinning for about 15 s after launching an Android app
+188	closed	0	2026-12-24T09:39:42Z	2026-12-29T19:57:32Z	Droidloom materializes 256 empty loop devices in the host and leaves them behind
+187	closed	0	2026-12-24T03:47:42Z	2026-12-29T19:57:29Z	[Bug] Host Wayland clipboard is wiped ~13 ms after every copy: `ClipboardBridge` empty-clip echo loop when `TrustManagerService` stays `deviceLocked=1`
+146	closed	2	2026-12-17T15:23:31Z	2026-12-30T00:21:21Z	Extend image_policy pruning to ARM64 VNDK APEXes and strip runtime-masked AOSP apps and overridden base OAT/APK payloads
+144	closed	2	2026-12-17T15:23:23Z	2026-12-30T00:21:18Z	Use read-only OverlayFS with delta EROFS layers in droidloom-gapps instead of duplicating full system_ext.img and product.img
+93	closed	1	2026-12-04T17:30:31Z	2026-12-30T00:21:30Z	Include an option for microG

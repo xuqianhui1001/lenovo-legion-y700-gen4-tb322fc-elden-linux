@@ -1,0 +1,1 @@
+121	open	1	2026-12-13T13:58:54Z		Sensors never reach the cell: no sensors HAL in the image, and no `sensors` endpoint in the device broker

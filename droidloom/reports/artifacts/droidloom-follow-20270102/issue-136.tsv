@@ -1,0 +1,1 @@
+136	closed	1	2026-12-21T16:19:13Z	2026-12-21T16:19:13Z	Apps are stopped when their window is on a hidden workspace (xdg_toplevel `suspended` treated as "sent to background")

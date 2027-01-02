@@ -84,3 +84,7 @@ droidloom/camera/scripts/webcam-74.sh "$PRISTINE_74" --build  # 另做离线交�
 [测试代码](../camera/scripts/webcam-74-test.c)直接包含各阶段真实适配器，用 `node_events` 回调检查 4 种 raw 缺速率格式、9 个对照及 location 拷贝和优先级；[结果](artifacts/camera-capture-20261228/spa.txt)为原版和仅 0002 各 0/4，仅 0001 和组合各 4/4。仅 0002 未上机。两枚补丁已在同一个上游基点[分别及顺序 git am](artifacts/camera-capture-20261228/git-am.txt)，[消息检查](artifacts/camera-capture-20261228/style.txt)通过；应用两枚后 `cargo +1.93.0 test --offline --locked -j 3 -p droidloom-devices` [29 通过、4 个上游集成测试默认忽略](artifacts/camera-capture-20261228/cargo-test.txt)。
 
 [独立干净重建](artifacts/camera-capture-20261228/rebuild.txt)与实机版逐字节一致：6,591,784 B、最高 GLIBC_2.39，`4676f1cbc2a8b49daedae102c47833b4765cc4a8d99eacbe54d6991c6b95523e`。本机候选缓存 `device/out/droidloom-camera-74/droidloom-devices` 不入库。不同工具链、构建路径等可能改变产物哈希，不能把未验证的构建直接当作在役版；[负例](artifacts/camera-rate-20261228/static.txt)确认只含 0001 的产物在连接设备前被拒绝。
+
+## 上游后续（2027-01-02 查阅）
+
+上游在 0.1.0-76 用自有实现修复并关闭了 [#206](https://github.com/denialwm/droidloom/issues/206)（2027-01-01T16:58:11Z；缺速率 raw/MJPEG 保留、声明速率的模式优先、朝向读 node info），未采用本页本地补丁；详 [上游跟读](droidloom-upstream-follow-20270102.md)。76 原生前后摄/朝向尚未上机验证；升级前先执行 `droidloom-camera.sh disable`，避免 74 专用本地兼容 wrapper 强加旧 broker。

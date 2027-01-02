@@ -1,0 +1,1 @@
+open_prs_query=query_failed_on_2027-01-02_proxy_reset

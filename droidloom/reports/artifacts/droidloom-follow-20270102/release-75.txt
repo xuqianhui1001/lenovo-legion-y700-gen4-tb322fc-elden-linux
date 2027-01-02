@@ -1,0 +1,56 @@
+Droidloom 0.1.0-75
+2026-12-29T20:42:46Z
+> [!WARNING]
+> Do not roll back to an earlier release once you have updated: you can lose your Android apps and data.
+
+Update with your package manager, or follow the
+[installation guide](https://github.com/denialwm/droidloom/blob/main/docs/INSTALL.md).
+The packages are in the [packages release](https://github.com/denialwm/droidloom/releases/tag/packages).
+
+## Changes
+
+- keymint relay: Android starts after an update that changes its modules
+- gui: move to denial-apps 88ab36c and gpui 2251892
+- contributing: clarify issue role and add security report link
+- contributing: issues, not pull requests
+- contacts: Android apps can use the host's contacts
+- packages: depend on libgcc, not gcc-libs (droidloom#200)
+- ime: keep a show request until the field is editable
+- readme: Google is optional, and not recommended
+- readme: say what is the host's job and what is Android's
+- package: support phone candidates in build so phone and release share one cache
+- gui: add guided Google Play certification registration
+- supervisor: strip bare eng incremental from QPR2 vendor build properties
+- gapps: ship EROFS overlay images instead of full partition copies
+- supervisor: delegate BPF sock_ops for QPR2 isolated_root
+- android: mark QPR2 sparse source lock build_proven
+- android: build mesa-tools for x86_64 and include wilhelm symbol maps
+- android: adapt framework Java and netd BPF ranges for QPR2
+- android: move to Android 17 QPR2, the December 2026 security level
+- microg: add optional droidloom-microg add-on and restricted signature spoofing
+- Android does not chime when the device charges
+- package-helper: select gapps_dir when migrated storage has GApps marker
+- keyguard: Android's start does not wait for trust
+- droidloomctl: turn Android's isolation on and off
+- supervisor: Android's files are read as Android sees them
+- supervisor: Android may keep files in memory with isolated_root
+- supervisor: Android's root is an ordinary user with isolated_root
+- ipc: a cell says which numbers its users have on the host
+- docs: Telegram's chats run at the screen's rate
+- android: a cell without the host's root loads network BPF programs only
+- supervisor: make two calls of Android's core services
+- supervisor: isolated_root asks for an Android without the host's root
+- Lanes: a cadence counts the time an app takes for a frame
+- mesa: HWUI gets a pipeline cache its file can take
+- alarm: make the folder of the wake alarm socket
+- alarm: droidloomd arms Android's wake alarms
+- identity: one table for how Android's users are numbered on the host
+- supervisor: mount Android's modules before Android starts
+- input: fingers come from a touchscreen Android lists
+- supervisor: leave no empty loop devices on the host
+- applications: launchers find droidloomctl on PATH and ask for no startup notice
+- mesa: the Adreno 740's SP_DBG_ECO_CNTL from Mesa 26.3.1
+- keyguard: trust hears the state again once the window manager listens
+- clipboard: a clip Android hides while locked is not an empty one
+
+

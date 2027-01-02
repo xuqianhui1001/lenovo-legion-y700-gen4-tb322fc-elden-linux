@@ -1,0 +1,22 @@
+Droidloom 0.1.0-76
+2027-01-01T16:43:52Z
+Update with your package manager, or follow the
+[installation guide](https://github.com/denialwm/droidloom/blob/main/docs/INSTALL.md).
+The packages are in the [packages release](https://github.com/denialwm/droidloom/releases/tag/packages).
+
+## Changes
+
+- keymint: enable RKP properties when host KeyMint socket is active
+- V4L2 decoder: a video plays again after its end or a seek
+- minigbm: YV12 pictures of every height reach the GPU on msm
+- binder: Android starts where the kernel cannot report frozen processes (denialwm/droidloom#221)
+- App size can be set for one screen, and to any density (denialwm/droidloom#202)
+- gui: the home screen fills a wide window, and its rows keep their place (denialwm/droidloom#198)
+- input: a scroll carries the held modifier keys
+- input: every key of the host keyboard reaches Android apps
+- text input: a done without a preedit removes the last one
+- webcams: cameras behind PipeWire's libcamera nodes reach Android
+- notifications: the desktop plays the sound, Android only says when
+- notifications: follow Denial's silent mode
+- notifications: follow Denial's Do not disturb and vibration strength
+

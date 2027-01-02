@@ -1,0 +1,357 @@
+== 74..76 log ==
+9ab5e10 Package release 76
+11b1f08 keymint: enable RKP properties when host KeyMint socket is active
+073a986 V4L2 decoder: a video plays again after its end or a seek
+aa5a813 minigbm: YV12 pictures of every height reach the GPU on msm
+94b4fb8 binder: Android starts where the kernel cannot report frozen processes (denialwm/droidloom#221)
+d8d7f37 App size can be set for one screen, and to any density (denialwm/droidloom#202)
+fefbb0e gui: the home screen fills a wide window, and its rows keep their place (denialwm/droidloom#198)
+7ce2594 input: a scroll carries the held modifier keys
+07c73a2 input: every key of the host keyboard reaches Android apps
+2e605e5 text input: a done without a preedit removes the last one
+60b6aec webcams: cameras behind PipeWire's libcamera nodes reach Android
+a0f1a05 notifications: the desktop plays the sound, Android only says when
+03feb67 notifications: follow Denial's silent mode
+6df7afb notifications: follow Denial's Do not disturb and vibration strength
+a19998f Package release 75
+6725fd3 keymint relay: Android starts after an update that changes its modules
+7bbc90f gui: move to denial-apps 88ab36c and gpui 2251892
+53fe787 contributing: clarify issue role and add security report link
+d888d5c contributing: issues, not pull requests
+fedd966 contacts: Android apps can use the host's contacts
+82d8f5b packages: depend on libgcc, not gcc-libs (droidloom#200)
+92e929f ime: keep a show request until the field is editable
+4d206dc readme: Google is optional, and not recommended
+96c86e7 readme: say what is the host's job and what is Android's
+c9bb9b7 package: support phone candidates in build so phone and release share one cache
+f416d75 gui: add guided Google Play certification registration
+caeed4a supervisor: strip bare eng incremental from QPR2 vendor build properties
+0862d2e gapps: ship EROFS overlay images instead of full partition copies
+23795ef supervisor: delegate BPF sock_ops for QPR2 isolated_root
+c828492 android: mark QPR2 sparse source lock build_proven
+e9f6d79 android: build mesa-tools for x86_64 and include wilhelm symbol maps
+1166551 android: adapt framework Java and netd BPF ranges for QPR2
+bbaa878 android: move to Android 17 QPR2, the December 2026 security level
+37e5dd5 microg: add optional droidloom-microg add-on and restricted signature spoofing
+9b903f8 Android does not chime when the device charges
+3c15b6c package-helper: select gapps_dir when migrated storage has GApps marker
+bb99591 keyguard: Android's start does not wait for trust
+2e9af6d droidloomctl: turn Android's isolation on and off
+fae0724 supervisor: Android's files are read as Android sees them
+0a112c0 supervisor: Android may keep files in memory with isolated_root
+35b2e63 supervisor: Android's root is an ordinary user with isolated_root
+a75cbf8 ipc: a cell says which numbers its users have on the host
+6476c72 docs: Telegram's chats run at the screen's rate
+b0d2dc4 android: a cell without the host's root loads network BPF programs only
+94fc1af supervisor: make two calls of Android's core services
+b86d779 supervisor: isolated_root asks for an Android without the host's root
+a0cb3fe Lanes: a cadence counts the time an app takes for a frame
+c7d02c4 mesa: HWUI gets a pipeline cache its file can take
+c818f5c alarm: make the folder of the wake alarm socket
+8eb8e3c alarm: droidloomd arms Android's wake alarms
+841113e identity: one table for how Android's users are numbered on the host
+8f52a03 supervisor: mount Android's modules before Android starts
+f27b439 input: fingers come from a touchscreen Android lists
+49794e0 supervisor: leave no empty loop devices on the host
+43cf390 applications: launchers find droidloomctl on PATH and ask for no startup notice
+466096a mesa: the Adreno 740's SP_DBG_ECO_CNTL from Mesa 26.3.1
+3b76808 keyguard: trust hears the state again once the window manager listens
+b665a2b clipboard: a clip Android hides while locked is not an empty one
+== shortstat ==
+ 295 files changed, 15941 insertions(+), 4604 deletions(-)
+== numstat ==
+2	2	.github/workflows/ship.yml
+9	8	AGENTS.md
+21	1	Android.bp
+69	0	CONTRIBUTING.md
+12	0	Cargo.lock
+1	0	Cargo.toml
+29	1	README.md
+11	0	THIRD_PARTY.md
+128	0	android/alarm/include/droidloom/alarm.h
+44	0	android/alarm/tests/host_alarms.cpp
+161	75	android/aosp-patches/0001-netbpfload-tolerate-shared-kernel-bpf-ids.patch
+47	47	android/aosp-patches/0002-audio-default-only-service.patch
+13	62	android/aosp-patches/0003-connectivity-offline-rcu.patch
+5	5	android/aosp-patches/0004-libmeminfo-offline-gpu-accounting.patch
+9	9	android/aosp-patches/0006-netd-cell-kernel-policy.patch
+17	19	android/aosp-patches/0007-minigbm-amdgpu-platform.patch
+128	32	android/aosp-patches/0009-netd-bpf-pid-namespace.patch
+55	52	android/aosp-patches/0010-minigbm-dma-heap-images.patch
+1	4	android/aosp-patches/0021-keymint-host-socket-channel.patch
+5	5	android/aosp-patches/0021-minigbm-vram-images.patch
+3	1	android/aosp-patches/0023-egl-multifile-cache-value-size.patch
+5	5	android/aosp-patches/0029-angle-save-program-without-waiting.patch
+84	83	android/aosp-patches/0030-angle-qcom-motion-estimation.patch
+2	2	android/aosp-patches/0031-angle-version-after-blank-lines.patch
+8	8	android/aosp-patches/0032-angle-log-validation-errors.patch
+35	35	android/aosp-patches/0033-angle-qcom-framebuffer-fetch-noncoherent.patch
+3	3	android/aosp-patches/0034-angle-keep-every-color-attachment.patch
+8	8	android/aosp-patches/0035-angle-motion-vector-scale.patch
+1	1	android/aosp-patches/0038-wificond-parcelable-library.patch
+1	1	android/aosp-patches/0039-health-loop-no-wake-alarm.patch
+2	2	android/aosp-patches/0040-installd-ignore-shared-folders.patch
+3	1	android/aosp-patches/0041-soong-analysis-memory-limit.patch
+2	2	android/aosp-patches/0043-minigbm-msm-cached-coherent.patch
+1	1	android/aosp-patches/0044-health-example-declare-interface.patch
+14	15	android/aosp-patches/0045-minigbm-xe-dg2.patch
+11	11	android/aosp-patches/0047-installd-set-app-data-aside.patch
+19	0	android/aosp-patches/0048-mesa-freedreno-a740-sp-dbg-eco.patch
+109	0	android/aosp-patches/0050-apexd-take-host-mounted-modules.patch
+65	0	android/aosp-patches/0051-mesa-hwui-pipeline-cache-size.patch
+43	0	android/aosp-patches/0052-build-notices-without-soong-api.patch
+29	0	android/aosp-patches/0053-monet-without-strict-deps.patch
+51	0	android/aosp-patches/0054-connectivity-bpf-kernel-7-3.patch
+268	0	android/aosp-patches/0055-contacts-provider-from-the-host.patch
+21	0	android/aosp-patches/0056-minigbm-msm-yv12-chroma-rows.patch
+1	1	android/apex-compat/0001-droidloom-classpath-projection.patch
+18	7	android/apex-compat/README.md
+21	20	android/audio/0001-host-buffered-playback.patch
+3	23	android/authentication/droidloom-authentication-service/src/main.rs
+3	3	android/binder-compat/0004-droidloom-servicemanager-registrations.patch
+45	0	android/binder-compat/0005-droidloom-freeze-notification-optional.patch
+6	1	android/binder-compat/README.md
+1	1	android/device/droidloom_arm64/AndroidProducts.mk
+1	1	android/device/droidloom_arm64/BoardConfig.mk
+1	1	android/device/droidloom_x86_64/AndroidProducts.mk
+1	1	android/device/droidloom_x86_64/BoardConfig.mk
+9	9	android/framework/0001-droidloom-bottom-navigation-insets.patch
+4	1	android/framework/0002-droidloom-routed-touch-configuration.patch
+7	5	android/framework/0003-droidloom-launch-resolution.patch
+29	23	android/framework/0004-droidloom-window-policy.patch
+23	23	android/framework/0005-droidloom-authoritative-tasks.patch
+35	15	android/framework/0006-droidloom-direct-host-channels.patch
+4	2	android/framework/0007-droidloom-detected-vulkan-capabilities.patch
+3	6	android/framework/0008-droidloom-skip-absent-virtualization.patch
+2	5	android/framework/0009-droidloom-host-fingerprint-enrollment.patch
+6	5	android/framework/0010-droidloom-host-keyboard-notification.patch
+4	4	android/framework/0011-droidloom-no-boot-brightness-override.patch
+4	4	android/framework/0012-droidloom-host-wake-alarms.patch
+3	3	android/framework/0013-droidloom-host-owns-low-battery.patch
+14	11	android/framework/0014-droidloom-non-wakeup-widget-alarms.patch
+3	3	android/framework/0015-droidloom-host-credential-confirmation.patch
+19	19	android/framework/0016-droidloom-keep-app-data.patch
+16	16	android/framework/0017-droidloom-client-windowing-mode.patch
+99	0	android/framework/0018-droidloom-host-armed-timers.patch
+247	0	android/framework/0019-droidloom-microg-signature-spoofing.patch
+9	1	android/framework/README.md
+411	0	android/framework/droidloom-contacts/src/com/android/providers/contacts/HostContacts.java
+212	0	android/framework/droidloom-contacts/src/com/android/providers/contacts/HostContactsActivity.java
+7	2	android/framework/droidloom-ime/src/com/android/droidloom/ime/EditorVisibility.java
+26	4	android/framework/droidloom-ime/tests/com/android/droidloom/ime/EditorVisibilityTest.java
+1	0	android/framework/droidloom-systemui/AndroidManifest.xml
+57	0	android/framework/droidloom-systemui/src/com/android/systemui/BiometricCallbacks.java
+0	39	android/framework/droidloom-systemui/src/com/android/systemui/StatusBarCallbacks.java
+3	0	android/framework/droidloom-systemui/src/com/android/systemui/SystemUIService.java
+2	2	android/framework/droidloom-systemui/src/com/android/systemui/biometrics/HostCredential.java
+4	4	android/framework/droidloom-systemui/src/com/android/systemui/biometrics/HostFingerprint.java
+14	1	android/framework/droidloom-systemui/src/com/android/systemui/clipboard/ClipboardBridge.java
+32	0	android/framework/droidloom-systemui/src/com/android/systemui/compat/EmptyBiometricEvents.java
+2	3	android/framework/droidloom-systemui/src/com/android/systemui/compat/EmptyKeyguard.java
+8	8	android/framework/droidloom-systemui/src/com/android/systemui/compat/EmptyStatusBar.java
+27	6	android/framework/droidloom-systemui/src/com/android/systemui/keyguard/KeyguardService.java
+69	9	android/framework/droidloom-systemui/src/com/android/systemui/notifications/NotificationBridge.java
+63	0	android/framework/droidloom-systemui/src/com/android/systemui/notifications/NotificationVibration.java
+8	3	android/framework/droidloom-systemui/tests/CallbacksProbe.java
+6	3	android/framework/droidloom-window-policy/java/com/android/server/policy/DroidloomHostChannels.java
+4	3	android/framework/droidloom-window-policy/java/com/android/server/policy/DroidloomWindowManagerPolicy.java
+7	7	android/framework/droidloom-window-policy/java/com/android/server/wm/DroidloomCredential.java
+10	8	android/framework/droidloom-window-policy/java/com/android/server/wm/DroidloomFrameworkControl.java
+3	2	android/framework/droidloom-window-policy/java/com/android/server/wm/DroidloomTaskBackend.java
+17	10	android/framework/droidloom-window-policy/jni/DroidloomInput.cpp
+2	1	android/framework/droidloom-window-policy/jni/DroidloomInput.h
+33	38	android/framework/droidloom-window-policy/src/framework_ffi.rs
+176	26	android/framework/droidloom-window-policy/src/input.rs
+28	3	android/framework/droidloom-window-policy/src/input_ffi.rs
+166	5	android/framework/droidloom-window-policy/src/input_keys.rs
+9	2	android/framework/droidloom-window-policy/src/lib.rs
+1	1	android/framework/host-channels/src/com/android/droidloom/runtime/HostChannel.java
+1	1	android/hardware/composer/aidl-lock.json
+40	1	android/init-compat/0001-droidloom-cell-namespace.patch
+35	36	android/inputflinger/0001-application-token-targeted-injection.patch
+6	6	android/inputflinger/0002-droidloom-targeted-injection-binder.patch
+3	1	android/inputflinger/0003-droidloom-window-policy.patch
+5	5	android/inputflinger/0004-droidloom-native-input.patch
+3	1	android/inputflinger/0005-droidloom-vulkan-probe.patch
+20	20	android/inputflinger/0006-droidloom-host-controllers.patch
+4	4	android/inputflinger/0007-droidloom-host-stylus.patch
+33	27	android/inputflinger/0008-droidloom-side-by-side-activities.patch
+52	0	android/inputflinger/0009-droidloom-host-touchscreen.patch
+22	6	android/inputflinger/README.md
+329	250	android/manifest/m2-sparse-source-lock.json
+18	0	android/manifest/microg-lock.json
+16	16	android/manifest/source-lock-x86_64.json
+16	16	android/manifest/source-lock.json
+40	45	android/media/droidloom-v4l2-c2/V4l2Decoder.cpp
+3	0	android/media/droidloom-v4l2-c2/V4l2Decoder.h
+15	0	android/mesa/README.md
+8	2	android/mesa/tests/yv12_import.rs
+6	3	android/power/droidloom-power/src/relay.rs
+362	362	android/surfaceflinger/0001-droidloom-direct-denial-render-surface.patch
+14	10	android/surfaceflinger/0002-droidloom-task-input-token.patch
+8	8	android/surfaceflinger/0003-droidloom-headless-bootstrap.patch
+22	19	android/surfaceflinger/0004-droidloom-opaque-content.patch
+16	16	android/surfaceflinger/0005-droidloom-retained-task-composition.patch
+3	3	android/surfaceflinger/0006-droidloom-late-task-registration.patch
+27	27	android/surfaceflinger/0007-droidloom-wayland-layers.patch
+18	17	android/surfaceflinger/0008-droidloom-release-fences.patch
+22	14	android/surfaceflinger/0009-droidloom-cpu-placement.patch
+17	4	android/surfaceflinger/0010-droidloom-task-backpressure-background.patch
+2	2	android/surfaceflinger/0011-droidloom-async-layer-commits.patch
+1	1	android/surfaceflinger/0012-droidloom-async-imports.patch
+16	16	android/surfaceflinger/0013-droidloom-lazy-render-targets.patch
+13	13	android/surfaceflinger/0014-droidloom-task-work-gate.patch
+2	2	android/surfaceflinger/0015-droidloom-scene-batches.patch
+27	21	android/surfaceflinger/0016-droidloom-frame-timing.patch
+53	43	android/surfaceflinger/0017-droidloom-bufferless-bootstrap.patch
+80	78	android/surfaceflinger/0018-droidloom-import-retention.patch
+5	5	android/surfaceflinger/0019-droidloom-initial-task-geometry.patch
+3	3	android/surfaceflinger/0020-droidloom-hidden-task-liveness.patch
+5	5	android/surfaceflinger/0021-droidloom-release-backlog-diagnostics.patch
+22	17	android/surfaceflinger/0022-droidloom-early-durations-follow-late.patch
+7	7	android/surfaceflinger/0023-droidloom-read-switches-once.patch
+12	12	android/surfaceflinger/0024-droidloom-gpu-wakeup-follows-task-composition.patch
+4	4	android/surfaceflinger/0028-droidloom-gray-task-backing.patch
+2	2	android/surfaceflinger/0029-droidloom-host-buffer-stage.patch
+9	9	android/surfaceflinger/0030-droidloom-see-through-tasks.patch
+9	8	android/surfaceflinger/0031-droidloom-layer-damage.patch
+4	4	android/surfaceflinger/0032-droidloom-frame-lanes.patch
+89	66	android/surfaceflinger/0033-droidloom-blast-frame-lanes.patch
+37	19	android/surfaceflinger/0037-droidloom-lane-end-reasons.patch
+10	7	android/surfaceflinger/0038-droidloom-video-frame-lanes.patch
+7	7	android/surfaceflinger/0039-droidloom-dequeue-stall-report.patch
+4	4	android/surfaceflinger/0040-droidloom-lane-start-backlog.patch
+41	30	android/surfaceflinger/0041-droidloom-render-engine-on-demand.patch
+2	2	android/surfaceflinger/0042-droidloom-idle-composition-targets.patch
+12	3	android/surfaceflinger/0043-droidloom-frame-statistics-off.patch
+3	3	android/surfaceflinger/0044-droidloom-hidden-task-imports.patch
+10	10	android/surfaceflinger/0045-droidloom-lanes-carry-composed-frames.patch
+19	19	android/surfaceflinger/0046-droidloom-lanes-start-at-once.patch
+5	5	android/surfaceflinger/0047-droidloom-lane-vsync.patch
+7	7	android/surfaceflinger/0048-droidloom-lane-present-times.patch
+40	38	android/surfaceflinger/0049-droidloom-widget-frame-lanes.patch
+193	0	android/surfaceflinger/0050-droidloom-tracked-snapshots.patch
+57	17	docs/BUILDING.md
+70	27	docs/INSTALL.md
+19	6	docs/architecture.md
+2	3	docs/audio-integration-proposal.md
+179	36	docs/contracts/runtime-layout-v1.md
+6	4	docs/contracts/text-input-v1.md
+36	1	docs/desktop-integration.md
+0	2	docs/latency-opportunities.md
+1	1	docs/native-app-integration.md
+4	4	docs/threat-model-v2.md
+12	11	graphics/droidloom-denial-endpoint/src/lib.rs
+356	0	graphics/droidloom-denial-ipc/src/identity.rs
+5	38	graphics/droidloom-denial-ipc/src/lib.rs
+44	14	graphics/droidloom-input-protocol/src/lib.rs
+1	0	graphics/droidloom-wayland/Cargo.toml
+2	23	graphics/droidloom-wayland/src/clipboard/mod.rs
+4	4	graphics/droidloom-wayland/src/clock.rs
+20	5	graphics/droidloom-wayland/src/input.rs
+179	85	graphics/droidloom-wayland/src/layers.rs
+159	25	graphics/droidloom-wayland/src/links.rs
+36	36	graphics/droidloom-wayland/src/main.rs
+5	3	graphics/droidloom-wayland/src/media/mod.rs
+1	1	graphics/droidloom-wayland/src/media/tests.rs
+51	43	graphics/droidloom-wayland/src/notifications/mod.rs
+106	0	graphics/droidloom-wayland/src/notifications/policy.rs
+51	1	graphics/droidloom-wayland/src/notifications/tests.rs
+14	3	graphics/droidloom-wayland/src/push/mod.rs
+49	25	graphics/droidloom-wayland/src/text_input.rs
+4	0	graphics/droidloom-wayland/src/widgets.rs
+303	612	gui/Cargo.lock
+2	0	gui/Cargo.toml
+8	4	gui/README.md
+2	2	gui/SOURCE_LOCK.json
+1	1	gui/packaging/arch/PKGBUILD.in
+175	0	gui/src/displays.rs
+151	13	gui/src/droidloom.rs
+2	0	gui/src/main.rs
+757	115	gui/src/window.rs
+2	1	install.sh
+12	0	packaging/arch/60-droidloom-microg.hook
+1	0	packaging/arch/90-droidloom-installed.hook
+1	1	packaging/arch/PKGBUILD.in
+1	1	packaging/arch/version.json
+13	40	packaging/cell-spec-arm64.json
+13	40	packaging/cell-spec-x86_64-u1000.json
+13	0	packaging/compat/netbpfload.rc
+0	4	packaging/environment.d/60-droidloom.conf
+8	1	packaging/nixos/module.nix
+5	1	packaging/nixos/package.nix
+1	1	packaging/systemd/user/droidloom-devices.service
+2	1	packaging/systemd/user/droidloom-devices.socket
+8	2	runtime/droidloom-applications/src/lib.rs
+1	1	runtime/droidloom-audio-protocol/src/lib.rs
+22	61	runtime/droidloom-audio/src/main.rs
+268	37	runtime/droidloom-contracts/src/gapps.rs
+2	2	runtime/droidloom-contracts/src/lib.rs
+2	2	runtime/droidloom-contracts/tests/repository_contracts.rs
+50	0	runtime/droidloom-device-protocol/src/lib.rs
+3	1	runtime/droidloom-devices/Cargo.toml
+262	0	runtime/droidloom-devices/src/contacts.rs
+86	59	runtime/droidloom-devices/src/main.rs
+39	4	runtime/droidloom-devices/src/webcam.rs
+50	31	runtime/droidloom-devices/src/webcam/pipewire.c
+247	1	runtime/droidloom-devices/src/webcam/pipewire.rs
+14	0	runtime/droidloom-host-contacts/Cargo.toml
+283	0	runtime/droidloom-host-contacts/src/lib.rs
+1	0	runtime/droidloom-package-support/Cargo.toml
+485	73	runtime/droidloom-package-support/src/main.rs
+1	0	runtime/droidloom-supervisor/Cargo.toml
+1	1	runtime/droidloom-supervisor/examples/cpu-placement-probe.rs
+91	0	runtime/droidloom-supervisor/src/android_files.rs
+600	0	runtime/droidloom-supervisor/src/apex.rs
+2	20	runtime/droidloom-supervisor/src/apk.rs
+16	1	runtime/droidloom-supervisor/src/app_list.rs
+31	2	runtime/droidloom-supervisor/src/app_properties.rs
+4	6	runtime/droidloom-supervisor/src/authentication.rs
+133	14	runtime/droidloom-supervisor/src/bin/droidloomctl.rs
+43	49	runtime/droidloom-supervisor/src/control.rs
+9	3	runtime/droidloom-supervisor/src/cpu_floor.rs
+29	2	runtime/droidloom-supervisor/src/cpu_placement.rs
+556	216	runtime/droidloom-supervisor/src/development.rs
+19	5	runtime/droidloom-supervisor/src/development_network.rs
+2	10	runtime/droidloom-supervisor/src/diagnostics.rs
+134	5	runtime/droidloom-supervisor/src/filesystem_guard.rs
+4	2	runtime/droidloom-supervisor/src/fprintd_relay.rs
+5	3	runtime/droidloom-supervisor/src/framework_control.rs
+2	10	runtime/droidloom-supervisor/src/games_driver.rs
+184	30	runtime/droidloom-supervisor/src/gapps.rs
+10	1	runtime/droidloom-supervisor/src/google_registration.rs
+852	0	runtime/droidloom-supervisor/src/host_calls.rs
+14	14	runtime/droidloom-supervisor/src/host_lock.rs
+2	10	runtime/droidloom-supervisor/src/hwui_renderer.rs
+710	0	runtime/droidloom-supervisor/src/isolated_root.rs
+35	5	runtime/droidloom-supervisor/src/keymint_relay.rs
+90	7	runtime/droidloom-supervisor/src/lib.rs
+35	12	runtime/droidloom-supervisor/src/linux_plan.rs
+108	0	runtime/droidloom-supervisor/src/loop_devices.rs
+40	14	runtime/droidloom-supervisor/src/package_cache.rs
+5	5	runtime/droidloom-supervisor/src/power_relay.rs
+2	10	runtime/droidloom-supervisor/src/time_zone.rs
+6	9	runtime/droidloom-supervisor/src/ui_mode.rs
+269	0	runtime/droidloom-supervisor/src/wake_alarms.rs
+41	0	tools/droidloom-gapps/src/archive.rs
+122	37	tools/droidloom-gapps/src/erofs.rs
+10	5	tools/droidloom-gapps/src/ext4.rs
+336	10	tools/droidloom-gapps/src/import.rs
+228	29	tools/droidloom-gapps/src/main.rs
+56	21	tools/droidloom-gapps/src/package.rs
+8	0	tools/droidloom-inspect.rs
+34	4	tools/droidloom-package/src/distros.rs
+365	68	tools/droidloom-package/src/gapps.rs
+22	3	tools/droidloom-package/src/main.rs
+46	26	tools/droidloom-package/src/shipping.rs
+2	2	tools/droidloom-soong-core-smoke
+28	3	tools/droidloom-source/src/lib.rs
+5	3	tools/droidloom-systemui-stubs
+108	18	tools/droidloom-update/src/android.rs
+38	16	tools/droidloom-update/src/assemble.rs
+13	1	tools/droidloom-update/src/bundle.rs
+101	50	tools/droidloom-update/src/image_policy.rs
+7	6	tools/droidloom-update/src/main.rs
+5	1	tools/droidloom-update/src/package.rs
+9	7	tools/droidloom-update/src/system_server.rs
+1	1	tools/droidloom-vendor-image-smoke
