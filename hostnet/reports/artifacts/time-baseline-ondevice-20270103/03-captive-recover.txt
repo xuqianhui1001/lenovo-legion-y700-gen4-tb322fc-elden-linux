@@ -1,0 +1,53 @@
+=== captive boot recovery state captured 2027-01-02T16:49:51Z
+[lock] acquired（1 pid=565931）
+2027年 01月 02日 星期六 16:49:51 UTC
+1798908591
+Timezone=Asia/Shanghai
+LocalRTC=no
+CanNTP=yes
+NTP=yes
+NTPSynchronized=yes
+TimeUSec=Sun 2027-01-03 00:49:51 CST
+RTCTimeUSec=Sun 1970-01-04 12:09:52 UTC
+Reference ID    : CA264007 (netfee.ustc.edu.cn)
+Stratum         : 3
+Ref time (UTC)  : Sat Jan 02 16:49:04 2027
+System time     : 0.000159922 seconds slow of NTP time
+Last offset     : -0.000086192 seconds
+RMS offset      : 0.000517240 seconds
+Frequency       : 5.419 ppm slow
+Residual freq   : +0.021 ppm
+Skew            : 1.340 ppm
+Root delay      : 0.039147224 seconds
+Root dispersion : 0.019470971 seconds
+Update interval : 64.8 seconds
+Leap status     : Normal
+MS Name/IP address         Stratum Poll Reach LastRx Last sample               
+===============================================================================
+^+ ipv6dns.ustc.edu.cn           2   6   377    42   -325us[ -325us] +/-   47ms
+^+ 202.38.64.18                  3   6   377   111    -20us[ -111us] +/-   53ms
+^- mx.ustc.edu.cn                3   6   377    43    +30ms[  +30ms] +/-  157ms
+^* netfee.ustc.edu.cn            2   6   377    47    +29us[  -57us] +/-   43ms
+default via 114.214.176.1 dev wlan0 proto dhcp src 114.214.186.56 metric 600 
+10.177.0.0/30 dev dlh1001 proto kernel scope link src 10.177.0.1 
+114.214.176.0/20 dev wlan0 proto kernel scope link src 114.214.186.56 metric 600 
+192.168.7.0/24 dev usb0 proto kernel scope link src 192.168.7.1 
+[time-sync] 2027年 01月 02日 星期六 16:32:55 UTC default route after ~20s
+2027-01-02T16:32:57Z chronyd version 4.9 starting (+CMDMON +REFCLOCK +RTC +PRIVDROP +SCFILTER +SIGND +NTS +SECHASH +IPV6 -DEBUG)
+2027-01-02T16:32:57Z Initial frequency -4.708 ppm
+2027-01-02T16:33:17Z chronyd exiting
+2027-01-02T16:33:22Z chronyd version 4.9 starting (+CMDMON +REFCLOCK +RTC +PRIVDROP +SCFILTER +SIGND +NTS +SECHASH +IPV6 -DEBUG)
+2027-01-02T16:33:22Z Initial frequency -4.708 ppm
+2027-01-02T16:33:42Z chronyd exiting
+2027-01-02T16:33:47Z chronyd version 4.9 starting (+CMDMON +REFCLOCK +RTC +PRIVDROP +SCFILTER +SIGND +NTS +SECHASH +IPV6 -DEBUG)
+2027-01-02T16:33:47Z Initial frequency -4.708 ppm
+2027-01-02T16:34:07Z chronyd exiting
+2027-01-02T16:34:12Z chronyd version 4.9 starting (+CMDMON +REFCLOCK +RTC +PRIVDROP +SCFILTER +SIGND +NTS +SECHASH +IPV6 -DEBUG)
+2027-01-02T16:34:12Z Initial frequency -4.708 ppm
+2027-01-02T16:34:32Z chronyd exiting
+2027-01-02T16:34:37Z chronyd version 4.9 starting (+CMDMON +REFCLOCK +RTC +PRIVDROP +SCFILTER +SIGND +NTS +SECHASH +IPV6 -DEBUG)
+2027-01-02T16:34:37Z Initial frequency -4.708 ppm
+2027-01-02T16:34:57Z chronyd exiting
+[time-sync] after step: 2027年 01月 02日 星期六 16:34:57 UTC (tries=5 ntp_ok=1)
+[time-sync] http-date rejected: status=302
+2027-01-02T16:49:52Z clock: host_epoch=1798908592 device_epoch=1798908592 delta_s=0

@@ -1,0 +1,21 @@
+[lock] acquired（1 pid=638121）
+===boot
+fe7dc6b4-49e7-4d21-b5ee-d2cededa46f0
+===netup-log
+net-up: wireless iface detected: wlan0
+net-up: wlan0 up via NM: inet 114.214.181.191
+===netup-journal
+2027-01-03T00:49:56+08:00 elden systemd[1]: Starting net-selfheal.service - HTTPS trust chain + PMTU self-heal after wlan0 is up...
+2027-01-03T00:49:56+08:00 elden systemd[1]: Starting net-up.service - Bring up WiFi via NetworkManager (repo /init skips this in openrc mode)...
+2027-01-03T00:50:16+08:00 elden net-selfheal.pre[1252]: elden: net-selfheal: wlan 未在 20 s 内拿到 IPv4，照常执行（不阻断启动）
+2027-01-03T00:50:16+08:00 elden net-selfheal.sh[8478]: [net-selfheal] ca bundle OK: 118 certs, 178673 bytes
+2027-01-03T00:50:16+08:00 elden net-selfheal.sh[8478]: [net-selfheal] done, problems=0
+2027-01-03T00:50:16+08:00 elden systemd[1]: net-selfheal.service: Deactivated successfully.
+2027-01-03T00:50:16+08:00 elden systemd[1]: Finished net-selfheal.service - HTTPS trust chain + PMTU self-heal after wlan0 is up.
+2027-01-03T00:52:18+08:00 elden systemd[1]: net-up.service: Deactivated successfully.
+2027-01-03T00:52:18+08:00 elden systemd[1]: Finished net-up.service - Bring up WiFi via NetworkManager (repo /init skips this in openrc mode).
+===netup-state
+ActiveState=inactive
+TimeoutStartUSec=infinity
+Result=success
+ExecMainStatus=0

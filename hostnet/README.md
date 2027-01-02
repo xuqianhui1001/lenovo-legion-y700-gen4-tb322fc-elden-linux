@@ -10,11 +10,13 @@
 
 ## 进度与下一步
 
+**2027-01-03 · 上机冷启验收（captive + 离线）与新阻塞。** 部署 `time-sync.sh`/`elden-time-baseline.sh` 后完成两种真实冷启：认证门户（302 + UDP/123 丢包）`time-sync` 约 142 s、5 轮后记 `http-date rejected: status=302`；完全离线约 126 s、90 s 路由等待后 1 轮 `no DNS` 短路、记 `status=none`，两场景均无 `http-date step`，`elden-time-baseline` 同秒让位，`systemctl --failed=0`，清理/联网后 chrony 自动同步且与宿主时钟差 0 s。**新发现**：离线冷启 `net-up.service` 等 IPv4 耗 2 min 22 s，把 multi-user/graphical 拖到 2 min 24 s（不在校时链上），见[上机验收](reports/time-baseline-ondevice-20270103.md)。
+
 **2027-01-03 · 单调预算与清单漂移。** `time-sync.sh` 重试 120 s 预算改读 `/proc/uptime`（缺失退回 `date +%s`），回放新增挂钟回拨 60 s 的 `jumpback`（仍 5 轮/120 s、不调 `date`）；同步发行副本并把 `MANIFEST.tsv` 里停留旧版的 `time-sync.sh` sha/大小更正，`verify.sh --offline` 从 FAIL=1 恢复 `FAIL=0`。`PASS 15`，见[离线回放](reports/time-baseline-offline-20270103.md)；仍未上机。
 
 **2027-01-02 · 启动校时拒收与时限。** 已修改 `time-sync.sh` 与[发行副本](../distro/packaging/elden-userland/files/usr/local/sbin/time-sync.sh)：仅接受 200 响应的 `Date`（302/空响应拒收），设时 rc 非 0 不再记 step，重试轮 timeout/sleep 按 120 s 剩余预算裁切。离线回放 14/14 通过并新增拒收/失败/总时限断言（`slow` 145→120 s、跳转 125→120 s），见[回放报告](reports/time-baseline-offline-20270102.md)；仍是桩回放，**未上机、未部署**。
 
-**下一步**：[现场](reports/time-baseline-captive-portal-investigation-20261219.md)仅有一次 DNS/HTTP 通而 NTP 不通的冷启；需上机部署并补认证门户（302）和完全离线两种冷启，记录两服务争锁、系统启动耗时和联网后相对可信时钟的误差。
+**下一步**：修 `net-up.sh` / `net-up.service` 完全离线等 IPv4 2 min 22 s 阻塞 boot（同步 `files/` 副本与 `MANIFEST.tsv`）；校时侧仍余 90 s 路由等待 + 15 s HTTP 兜底在 120 s 重试预算之外，以及 baseline 两件未接入 deploy 脚本。
 
 ## 目录索引
 
@@ -22,7 +24,7 @@
 |---|---|---|
 | [脚本](scripts/) | 主机网络与代理、设备网络与校时、[离线校时回放](scripts/test-time-baseline-offline.py) | 各脚本头注 |
 | `scripts/systemd/` | 宿主用户级 unit `host-net-proxy.service`（开机自启 + Bettbox 后起自愈） | 该 unit 头注安装步骤 |
-| [报告](reports/) | [启动阻塞与一次设备重启](reports/time-baseline-captive-portal-investigation-20261219.md) · [断网、跳转与锁竞争离线回放](reports/time-baseline-offline-20270101.md) · [拒收与 120 s 硬裁切](reports/time-baseline-offline-20270102.md) · [单调预算与清单漂移](reports/time-baseline-offline-20270103.md) | 区分启动耗时和脚本后台耗时 |
+| [报告](reports/) | [启动阻塞与一次设备重启](reports/time-baseline-captive-portal-investigation-20261219.md) · [断网、跳转与锁竞争离线回放](reports/time-baseline-offline-20270101.md) · [拒收与 120 s 硬裁切](reports/time-baseline-offline-20270102.md) · [单调预算与清单漂移](reports/time-baseline-offline-20270103.md) · [上机冷启验收（captive+离线）](reports/time-baseline-ondevice-20270103.md) | 区分启动耗时和脚本后台耗时 |
 | `waydroid-proxy/` | Waydroid 容器代理取证件：`blank_screen.rc`（容器默认路由注入的 init.rc 模板）+ 2 张 Play Store 截图（原 `waydroid/net/waydroid-proxy/`） | `waydroid/scripts/waydroid-proxy-setup.sh` |
 | `reference/` | 主机侧网络/代理上游或环境对照快照（暂空） | — |
 | `pitfalls/` | 本主题踩坑（网络/代理/时间类条目仍可经 `device/scripts/pitfall query` 检索） | — |

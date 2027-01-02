@@ -1,0 +1,120 @@
+=== collect 04-offline-boot at 2027-01-02T16:53:06Z
+=== identity/time/uptime
+[lock] acquired（1 pid=631905）
+2027年 01月 02日 星期六 16:52:04 UTC
+1798908724
+fe7dc6b4-49e7-4d21-b5ee-d2cededa46f0
+ 00:52:04 up 2 min,  2 users,  load average: 3.22, 1.82, 0.71
+=== failed units
+[lock] acquired（1 pid=631923）
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+=== unit state
+[lock] acquired（1 pid=631943）
+Id=time-sync.service
+ActiveState=inactive
+SubState=dead
+ActiveEnterTimestamp=Sun 2027-01-03 00:49:56 CST
+InactiveEnterTimestamp=Sun 2027-01-03 00:52:02 CST
+Type=simple
+Result=success
+ExecMainStatus=0
+
+Id=elden-time-baseline.service
+ActiveState=inactive
+SubState=dead
+ActiveEnterTimestamp=Sun 2027-01-03 00:49:56 CST
+InactiveEnterTimestamp=Sun 2027-01-03 00:49:56 CST
+Type=simple
+Result=success
+ExecMainStatus=0
+
+Id=chrony.service
+ActiveState=active
+SubState=running
+ActiveEnterTimestamp=Sun 2027-01-03 00:52:02 CST
+InactiveEnterTimestamp=Sun 2027-01-03 00:51:27 CST
+Type=notify
+Result=success
+ExecMainStatus=0
+=== timedate
+[lock] acquired（1 pid=631963）
+Timezone=Asia/Shanghai
+LocalRTC=no
+CanNTP=yes
+NTP=yes
+NTPSynchronized=no
+TimeUSec=Sun 2027-01-03 00:52:04 CST
+RTCTimeUSec=Sun 1970-01-04 12:13:07 UTC
+=== net
+[lock] acquired（1 pid=631981）
+10.177.0.0/30 dev dlh1001 proto kernel scope link src 10.177.0.1 
+192.168.7.0/24 dev usb0 proto kernel scope link src 192.168.7.1 
+fe80::/64 dev usb0 proto kernel metric 256 pref medium
+fe80::/64 dev tailscale0 proto kernel metric 256 pref medium
+fe80::/64 dev dlh1001 proto kernel metric 256 pref medium
+wlan0:wifi:unavailable:
+dlh1001:ethernet:unmanaged:
+usb0:ethernet:unmanaged:
+lo:loopback:unmanaged:
+tailscale0:tun:unmanaged:
+=== /run/time-sync.log
+[lock] acquired（1 pid=631999）
+[time-sync] 2027年 01月 02日 星期六 16:51:27 UTC default route after ~90s
+2027-01-02T16:51:27Z chronyd version 4.9 starting (+CMDMON +REFCLOCK +RTC +PRIVDROP +SCFILTER +SIGND +NTS +SECHASH +IPV6 -DEBUG)
+2027-01-02T16:51:27Z Initial frequency -5.419 ppm
+2027-01-02T16:51:47Z chronyd exiting
+[time-sync] no DNS for ntp.aliyun.com (offline) — stop retrying at try=1
+[time-sync] after step: 2027年 01月 02日 星期六 16:51:52 UTC (tries=1 ntp_ok=1)
+[time-sync] http-date rejected: status=none
+=== /run/elden-time-baseline.log
+[lock] acquired（1 pid=632024）
+2027-01-02T16:49:56Z [time-baseline] time-sync.sh 正持锁 → 立即让位 exit 0（chronyd 由对方收尾）
+=== journal boot markers
+[lock] acquired（1 pid=632048）
+2027-01-03T00:49:56+08:00 elden systemd[1]: Started time-sync.service - Set the wall clock once the network is up.
+2027-01-03T00:49:56+08:00 elden systemd[1]: Started elden-time-baseline.service - Elden time baseline self-heal (network up -> NTP on -> wait NTPSynchronized).
+2027-01-03T00:49:56+08:00 elden systemd[1]: elden-time-baseline.service: Deactivated successfully.
+2027-01-03T00:49:59+08:00 elden systemd[2358]: Startup finished in 484ms.
+2027-01-03T00:52:02+08:00 elden systemd[1]: time-sync.service: Deactivated successfully.
+=== analyze blame
+[lock] acquired（1 pid=632088）
+30.069s lxc.service
+20.105s net-selfheal.service
+17.558s ath12k-retry.service
+ 2.025s ab-mark-successful.service
+  601ms upower.service
+  538ms dev-sda17.device
+  503ms systemd-udev-trigger.service
+  495ms user@1001.service
+  489ms user@0.service
+  432ms avahi-daemon.service
+  429ms bluetooth.service
+  399ms systemd-logind.service
+  396ms lm-sensors.service
+  396ms camera-modules.service
+  387ms e2scrub_reap.service
+=== analyze critical-chain
+[lock] acquired（1 pid=632115）
+2027-01-02T16:53:10Z clock: host_epoch=1798908790 device_epoch=1798908728 delta_s=-62
+=== offline post-boot checks
+[lock] acquired（1 pid=632173）
+10.177.0.0/30 dev dlh1001 proto kernel scope link src 10.177.0.1 
+192.168.7.0/24 dev usb0 proto kernel scope link src 192.168.7.1 
+fe80::/64 dev usb0 proto kernel metric 256 pref medium
+fe80::/64 dev tailscale0 proto kernel metric 256 pref medium
+fe80::/64 dev dlh1001 proto kernel metric 256 pref medium
+wlan0:wifi:unavailable:
+dlh1001:ethernet:unmanaged:
+usb0:ethernet:unmanaged:
+lo:loopback:unmanaged:
+tailscale0:tun:unmanaged:
+[time-sync] 2027年 01月 02日 星期六 16:51:27 UTC default route after ~90s
+2027-01-02T16:51:27Z chronyd version 4.9 starting (+CMDMON +REFCLOCK +RTC +PRIVDROP +SCFILTER +SIGND +NTS +SECHASH +IPV6 -DEBUG)
+2027-01-02T16:51:27Z Initial frequency -5.419 ppm
+2027-01-02T16:51:47Z chronyd exiting
+[time-sync] no DNS for ntp.aliyun.com (offline) — stop retrying at try=1
+[time-sync] after step: 2027年 01月 02日 星期六 16:51:52 UTC (tries=1 ntp_ok=1)
+[time-sync] http-date rejected: status=none
+2027-01-02T16:49:56Z [time-baseline] time-sync.sh 正持锁 → 立即让位 exit 0（chronyd 由对方收尾）

@@ -1,0 +1,4 @@
+[lock] acquired（1 pid=417091）
+ce2aa16a131d1b4ef8573b999b9fa8b3ece68e79b6ad9cea0b659c466ab956cc  /usr/local/sbin/time-sync.sh
+91f80596457fc28c34abb51ba919c0a04d1e7754b661dead69091263a6827a3d  /usr/local/sbin/elden-time-baseline.sh
+6dee7385e0351f977cc5814e56232a0ae70ded086b5ef3bb09c27b63340d4ef9  /usr/lib/systemd/system/elden-time-baseline.service

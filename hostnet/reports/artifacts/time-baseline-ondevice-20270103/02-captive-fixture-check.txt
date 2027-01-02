@@ -1,0 +1,14 @@
+[lock] acquired（1 pid=457837）
+=== fixture active/rules/hosts
+active
+-P OUTPUT ACCEPT
+-A OUTPUT -p udp -m udp --dport 123 -j DROP
+-P OUTPUT ACCEPT
+-A OUTPUT -p udp -m udp --dport 123 -j DROP
+127.0.0.1 mirrors.ustc.edu.cn # hostnet-tb-fixture
+HTTP/1.0 302 Found
+Server: BaseHTTP/0.6 Python/3.14.11
+Date: Sat, 02 Jan 2027 16:35:02 GMT
+Location: http://captive.example/login
+Content-Length: 0
+

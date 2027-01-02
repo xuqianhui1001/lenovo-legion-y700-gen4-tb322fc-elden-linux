@@ -1,0 +1,37 @@
+=== final state 2027-01-02T16:53:32Z
+[lock] acquired（1 pid=633993）
+28d5bc6a1c273e282b4259e865e35e1f2b14861e570a5a0c3b9dc779baae7a3e  /usr/local/sbin/time-sync.sh
+9b914f6a31d851b636327bfca75819c510f747011497d5cca56cb84f9efa9b08  /usr/local/sbin/elden-time-baseline.sh
+6dee7385e0351f977cc5814e56232a0ae70ded086b5ef3bb09c27b63340d4ef9  /usr/lib/systemd/system/elden-time-baseline.service
+---
+enabled
+enabled
+not-found
+---
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+---
+ls: 无法访问 '/etc/systemd/system/hostnet-tb-fixture.service': 没有那个文件或目录
+ls: 无法访问 '/usr/local/sbin/hostnet-tb-fixture-*': 没有那个文件或目录
+---
+-P OUTPUT ACCEPT
+-P OUTPUT ACCEPT
+---
+default via 114.214.176.1 dev wlan0 proto dhcp src 114.214.181.191 metric 600 
+10.177.0.0/30 dev dlh1001 proto kernel scope link src 10.177.0.1 
+114.214.176.0/20 dev wlan0 proto kernel scope link src 114.214.181.191 metric 600 
+192.168.7.0/24 dev usb0 proto kernel scope link src 192.168.7.1 
+wlan0:wifi:connected:ustcnet
+tailscale0:tun:connected (externally):tailscale0
+p2p-dev-wlan0:wifi-p2p:disconnected:
+dlh1001:ethernet:unmanaged:
+usb0:ethernet:unmanaged:
+lo:loopback:unmanaged:
+Timezone=Asia/Shanghai
+LocalRTC=no
+CanNTP=yes
+NTP=yes
+NTPSynchronized=yes
+TimeUSec=Sun 2027-01-03 00:53:32 CST
+RTCTimeUSec=Sun 1970-01-04 12:13:32 UTC

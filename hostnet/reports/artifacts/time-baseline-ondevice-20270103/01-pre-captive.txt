@@ -1,0 +1,9 @@
+[lock] acquired（1 pid=417540）
+=== pre-captive
+default via 114.214.176.1 dev wlan0 proto dhcp src 114.214.184.125 metric 20600 
+10.177.0.0/30 dev dlh1001 proto kernel scope link src 10.177.0.1 
+114.214.176.0/20 dev wlan0 proto kernel scope link src 114.214.184.125 metric 600 
+192.168.7.0/24 dev usb0 proto kernel scope link src 192.168.7.1 
+-P OUTPUT ACCEPT
+127.0.0.1 localhost elden
+::1       localhost ip6-localhost

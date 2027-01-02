@@ -1,0 +1,38 @@
+[lock] acquired（1 pid=462984）
+===state
+1e04ce91-ef5b-4298-8193-d1935db4860e
+inactive
+not-found
+ls: 无法访问 '/etc/systemd/system/hostnet-tb-fixture.service': 没有那个文件或目录
+ls: 无法访问 '/usr/local/sbin/hostnet-tb-fixture-*': 没有那个文件或目录
+-P OUTPUT ACCEPT
+-P OUTPUT ACCEPT
+127.0.0.1 localhost elden
+::1       localhost ip6-localhost
+===tslog
+[time-sync] 2027年 01月 02日 星期六 16:32:55 UTC default route after ~20s
+2027-01-02T16:32:57Z chronyd version 4.9 starting (+CMDMON +REFCLOCK +RTC +PRIVDROP +SCFILTER +SIGND +NTS +SECHASH +IPV6 -DEBUG)
+2027-01-02T16:32:57Z Initial frequency -4.708 ppm
+2027-01-02T16:33:17Z chronyd exiting
+2027-01-02T16:33:22Z chronyd version 4.9 starting (+CMDMON +REFCLOCK +RTC +PRIVDROP +SCFILTER +SIGND +NTS +SECHASH +IPV6 -DEBUG)
+2027-01-02T16:33:22Z Initial frequency -4.708 ppm
+2027-01-02T16:33:42Z chronyd exiting
+2027-01-02T16:33:47Z chronyd version 4.9 starting (+CMDMON +REFCLOCK +RTC +PRIVDROP +SCFILTER +SIGND +NTS +SECHASH +IPV6 -DEBUG)
+2027-01-02T16:33:47Z Initial frequency -4.708 ppm
+2027-01-02T16:34:07Z chronyd exiting
+2027-01-02T16:34:12Z chronyd version 4.9 starting (+CMDMON +REFCLOCK +RTC +PRIVDROP +SCFILTER +SIGND +NTS +SECHASH +IPV6 -DEBUG)
+2027-01-02T16:34:12Z Initial frequency -4.708 ppm
+2027-01-02T16:34:32Z chronyd exiting
+2027-01-02T16:34:37Z chronyd version 4.9 starting (+CMDMON +REFCLOCK +RTC +PRIVDROP +SCFILTER +SIGND +NTS +SECHASH +IPV6 -DEBUG)
+2027-01-02T16:34:37Z Initial frequency -4.708 ppm
+2027-01-02T16:34:57Z chronyd exiting
+[time-sync] after step: 2027年 01月 02日 星期六 16:34:57 UTC (tries=5 ntp_ok=1)
+[time-sync] http-date rejected: status=302
+===baseline
+2027-01-02T16:32:35Z [time-baseline] time-sync.sh 正持锁 → 立即让位 exit 0（chronyd 由对方收尾）
+===time
+NTPSynchronized=yes
+2027年 01月 02日 星期六 16:37:40 UTC
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.

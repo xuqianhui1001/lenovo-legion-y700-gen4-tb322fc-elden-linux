@@ -1,0 +1,42 @@
+=== after offline restore, 2027-01-02T16:53:31Z
+[lock] acquired（1 pid=633926）
+2027年 01月 02日 星期六 16:53:31 UTC
+1798908811
+Timezone=Asia/Shanghai
+LocalRTC=no
+CanNTP=yes
+NTP=yes
+NTPSynchronized=yes
+TimeUSec=Sun 2027-01-03 00:53:31 CST
+RTCTimeUSec=Sun 1970-01-04 12:13:32 UTC
+Reference ID    : CA264011 (ipv6dns.ustc.edu.cn)
+Stratum         : 3
+Ref time (UTC)  : Sat Jan 02 16:53:30 2027
+System time     : 0.000731774 seconds fast of NTP time
+Last offset     : +0.000743382 seconds
+RMS offset      : 0.000743382 seconds
+Frequency       : 5.419 ppm slow
+Residual freq   : -11.610 ppm
+Skew            : 1.340 ppm
+Root delay      : 0.038664967 seconds
+Root dispersion : 0.042706698 seconds
+Update interval : 2.2 seconds
+Leap status     : Normal
+MS Name/IP address         Stratum Poll Reach LastRx Last sample               
+===============================================================================
+^+ netfee.ustc.edu.cn            2   6    17     1    -64ms[  -64ms] +/-  111ms
+^- mx.ustc.edu.cn                3   6    17     1    -30ms[  -30ms] +/-  222ms
+^+ 202.38.64.18                  3   6    17     1    -28ms[  -27ms] +/-   87ms
+^* ipv6dns.ustc.edu.cn           2   6    17     1    +92ms[  +93ms] +/-  144ms
+default via 114.214.176.1 dev wlan0 proto dhcp src 114.214.181.191 metric 600 
+10.177.0.0/30 dev dlh1001 proto kernel scope link src 10.177.0.1 
+114.214.176.0/20 dev wlan0 proto kernel scope link src 114.214.181.191 metric 600 
+192.168.7.0/24 dev usb0 proto kernel scope link src 192.168.7.1 
+[time-sync] 2027年 01月 02日 星期六 16:51:27 UTC default route after ~90s
+2027-01-02T16:51:27Z chronyd version 4.9 starting (+CMDMON +REFCLOCK +RTC +PRIVDROP +SCFILTER +SIGND +NTS +SECHASH +IPV6 -DEBUG)
+2027-01-02T16:51:27Z Initial frequency -5.419 ppm
+2027-01-02T16:51:47Z chronyd exiting
+[time-sync] no DNS for ntp.aliyun.com (offline) — stop retrying at try=1
+[time-sync] after step: 2027年 01月 02日 星期六 16:51:52 UTC (tries=1 ntp_ok=1)
+[time-sync] http-date rejected: status=none
+2027-01-02T16:53:31Z clock: host_epoch=1798908811 device_epoch=1798908811 delta_s=0

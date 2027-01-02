@@ -1,0 +1,146 @@
+=== collect 02-captive-boot at 2027-01-02T16:49:45Z
+=== identity/time/uptime
+[lock] acquired（1 pid=564153）
+2027年 01月 02日 星期六 16:49:46 UTC
+1798908586
+1e04ce91-ef5b-4298-8193-d1935db4860e
+ 00:49:46 up 16 min,  2 users,  load average: 0.11, 0.21, 0.27
+=== failed units
+[lock] acquired（1 pid=564191）
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+=== unit state
+[lock] acquired（1 pid=564235）
+Id=time-sync.service
+ActiveState=inactive
+SubState=dead
+ActiveEnterTimestamp=Sun 2027-01-03 00:32:35 CST
+InactiveEnterTimestamp=Sun 2027-01-03 00:34:57 CST
+Type=simple
+Result=success
+ExecMainStatus=0
+
+Id=elden-time-baseline.service
+ActiveState=inactive
+SubState=dead
+ActiveEnterTimestamp=Sun 2027-01-03 00:32:35 CST
+InactiveEnterTimestamp=Sun 2027-01-03 00:32:35 CST
+Type=simple
+Result=success
+ExecMainStatus=0
+
+Id=chrony.service
+ActiveState=active
+SubState=running
+ActiveEnterTimestamp=Sun 2027-01-03 00:34:57 CST
+InactiveEnterTimestamp=Sun 2027-01-03 00:32:57 CST
+Type=notify
+Result=success
+ExecMainStatus=0
+=== timedate
+[lock] acquired（1 pid=564267）
+Timezone=Asia/Shanghai
+LocalRTC=no
+CanNTP=yes
+NTP=yes
+NTPSynchronized=yes
+TimeUSec=Sun 2027-01-03 00:49:46 CST
+RTCTimeUSec=Sun 1970-01-04 12:09:47 UTC
+=== net
+[lock] acquired（1 pid=564327）
+default via 114.214.176.1 dev wlan0 proto dhcp src 114.214.186.56 metric 600 
+10.177.0.0/30 dev dlh1001 proto kernel scope link src 10.177.0.1 
+114.214.176.0/20 dev wlan0 proto kernel scope link src 114.214.186.56 metric 600 
+192.168.7.0/24 dev usb0 proto kernel scope link src 192.168.7.1 
+2001:da8:d800:43bb::/64 dev wlan0 proto ra metric 600 pref medium
+fd7a:115c:a1e0::b42e:a234 dev tailscale0 proto kernel metric 256 pref medium
+fe80::/64 dev usb0 proto kernel metric 256 pref medium
+fe80::/64 dev tailscale0 proto kernel metric 256 pref medium
+fe80::/64 dev dlh1001 proto kernel metric 256 pref medium
+fe80::/64 dev wlan0 proto kernel metric 1024 pref medium
+default via fe80::ca33:e5ff:fe8a:5d45 dev wlan0 proto ra metric 600 pref medium
+wlan0:wifi:connected:ustcnet
+tailscale0:tun:connected (externally):tailscale0
+p2p-dev-wlan0:wifi-p2p:disconnected:
+dlh1001:ethernet:unmanaged:
+usb0:ethernet:unmanaged:
+lo:loopback:unmanaged:
+=== /run/time-sync.log
+[lock] acquired（1 pid=564374）
+[time-sync] 2027年 01月 02日 星期六 16:32:55 UTC default route after ~20s
+2027-01-02T16:32:57Z chronyd version 4.9 starting (+CMDMON +REFCLOCK +RTC +PRIVDROP +SCFILTER +SIGND +NTS +SECHASH +IPV6 -DEBUG)
+2027-01-02T16:32:57Z Initial frequency -4.708 ppm
+2027-01-02T16:33:17Z chronyd exiting
+2027-01-02T16:33:22Z chronyd version 4.9 starting (+CMDMON +REFCLOCK +RTC +PRIVDROP +SCFILTER +SIGND +NTS +SECHASH +IPV6 -DEBUG)
+2027-01-02T16:33:22Z Initial frequency -4.708 ppm
+2027-01-02T16:33:42Z chronyd exiting
+2027-01-02T16:33:47Z chronyd version 4.9 starting (+CMDMON +REFCLOCK +RTC +PRIVDROP +SCFILTER +SIGND +NTS +SECHASH +IPV6 -DEBUG)
+2027-01-02T16:33:47Z Initial frequency -4.708 ppm
+2027-01-02T16:34:07Z chronyd exiting
+2027-01-02T16:34:12Z chronyd version 4.9 starting (+CMDMON +REFCLOCK +RTC +PRIVDROP +SCFILTER +SIGND +NTS +SECHASH +IPV6 -DEBUG)
+2027-01-02T16:34:12Z Initial frequency -4.708 ppm
+2027-01-02T16:34:32Z chronyd exiting
+2027-01-02T16:34:37Z chronyd version 4.9 starting (+CMDMON +REFCLOCK +RTC +PRIVDROP +SCFILTER +SIGND +NTS +SECHASH +IPV6 -DEBUG)
+2027-01-02T16:34:37Z Initial frequency -4.708 ppm
+2027-01-02T16:34:57Z chronyd exiting
+[time-sync] after step: 2027年 01月 02日 星期六 16:34:57 UTC (tries=5 ntp_ok=1)
+[time-sync] http-date rejected: status=302
+=== /run/elden-time-baseline.log
+[lock] acquired（1 pid=564421）
+2027-01-02T16:32:35Z [time-baseline] time-sync.sh 正持锁 → 立即让位 exit 0（chronyd 由对方收尾）
+=== journal boot markers
+[lock] acquired（1 pid=564492）
+2027-01-03T00:32:34+08:00 elden systemd[1]: Starting hostnet-tb-fixture.service - hostnet time-baseline captive portal fixture (temporary test fixture)...
+2027-01-03T00:32:34+08:00 elden systemd[1]: Started hostnet-tb-fixture.service - hostnet time-baseline captive portal fixture (temporary test fixture).
+2027-01-03T00:32:35+08:00 elden systemd[1]: Started time-sync.service - Set the wall clock once the network is up.
+2027-01-03T00:32:35+08:00 elden systemd[1]: Started elden-time-baseline.service - Elden time baseline self-heal (network up -> NTP on -> wait NTPSynchronized).
+2027-01-03T00:32:35+08:00 elden systemd[1]: elden-time-baseline.service: Deactivated successfully.
+2027-01-03T00:32:37+08:00 elden systemd[1668]: Startup finished in 461ms.
+2027-01-03T00:32:41+08:00 elden systemd[1324]: Startup finished in 5.573s.
+2027-01-03T00:33:05+08:00 elden systemd[1]: Reached target multi-user.target - Multi-User System.
+2027-01-03T00:33:05+08:00 elden systemd[1]: Reached target graphical.target - Graphical Interface.
+2027-01-03T00:33:07+08:00 elden systemd[1]: Startup finished in 8.815s (kernel) + 33.459s (userspace) = 42.275s.
+2027-01-03T00:34:57+08:00 elden systemd[1]: time-sync.service: Deactivated successfully.
+2027-01-03T00:35:02+08:00 elden systemd[1]: Stopping hostnet-tb-fixture.service - hostnet time-baseline captive portal fixture (temporary test fixture)...
+2027-01-03T00:35:02+08:00 elden systemd[1]: hostnet-tb-fixture.service: Deactivated successfully.
+2027-01-03T00:35:02+08:00 elden systemd[1]: Stopped hostnet-tb-fixture.service - hostnet time-baseline captive portal fixture (temporary test fixture).
+2027-01-03T00:37:40+08:00 elden systemd[16919]: Startup finished in 432ms.
+=== analyze blame
+[lock] acquired（1 pid=564734）
+30.067s lxc.service
+20.162s net-selfheal.service
+20.104s net-up.service
+17.583s ath12k-retry.service
+ 2.042s ab-mark-successful.service
+ 1.675s droidloom-cell-net.service
+  980ms upower.service
+  806ms systemd-logind.service
+  805ms udisks2.service
+  548ms user@1001.service
+  512ms dev-sda17.device
+  488ms systemd-udev-trigger.service
+  483ms droidloom-braun-camera-stub.service
+  437ms user@0.service
+  360ms NetworkManager.service
+=== analyze critical-chain
+[lock] acquired（1 pid=565103）
+The time when unit became active or started is printed after the "@" character.
+The time the unit took to start is printed after the "+" character.
+
+graphical.target @31.825s
+└─power-profiles-daemon.service @31.786s +38ms
+  └─multi-user.target @31.783s
+    └─lxc.service @1.715s +30.067s
+      └─network.target @1.713s
+        └─NetworkManager.service @1.352s +360ms
+          └─dbus.service @853ms +106ms
+            └─basic.target @811ms
+              └─sockets.target @811ms
+                └─systemd-varlink-monitord.socket @808ms +3ms
+                  └─sysinit.target @799ms
+                    └─systemd-backlight@backlight:aw99706-backlight.service @1.647s +39ms
+                      └─system-systemd\x2dbacklight.slice @1.351s
+                        └─system.slice @249ms
+                          └─-.slice @249ms
+2027-01-02T16:49:51Z clock: host_epoch=1798908591 device_epoch=1798908591 delta_s=0
