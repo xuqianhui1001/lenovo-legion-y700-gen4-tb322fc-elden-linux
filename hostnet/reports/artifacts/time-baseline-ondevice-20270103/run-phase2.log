@@ -1,0 +1,20 @@
+2027-01-02T16:49:45Z === phase2: capture captive cold-boot evidence from current boot ===
+2027-01-02T16:49:51Z clock: host_epoch=1798908591 device_epoch=1798908591 delta_s=0
+2027-01-02T16:49:52Z clock: host_epoch=1798908592 device_epoch=1798908592 delta_s=0
+2027-01-02T16:49:52Z ASSERT captive: no date step PASS
+2027-01-02T16:49:52Z ASSERT captive: baseline yielded PASS
+2027-01-02T16:49:52Z === phase2: fully offline cold boot ===
+2027-01-02T16:49:56Z [offline] reboot old_boot=1e04ce91-ef5b-4298-8193-d1935db4860e
+2027-01-02T16:51:01Z [offline] new boot_id=fe7dc6b4-49e7-4d21-b5ee-d2cededa46f0 after ~47s
+2027-01-02T16:53:06Z [offline] units settled at +114s: inactive inactive
+2027-01-02T16:53:10Z clock: host_epoch=1798908790 device_epoch=1798908728 delta_s=-62
+2027-01-02T16:53:10Z ASSERT offline: offline break logged PASS
+2027-01-02T16:53:11Z ASSERT offline: no date step PASS
+2027-01-02T16:53:11Z === phase2: restore wifi + recover NTP ===
+[lock] acquired（1 pid=632250）
+2027-01-02T16:53:21Z [offline-recover] default route up at +9s: default via 114.214.176.1 dev wlan0 proto dhcp src 114.214.181.191 metric 600 
+default via fe80::ca33:e5ff:fe8a:5d45 dev wlan0 proto ra metric 600 pref medium
+2027-01-02T16:53:31Z [offline-recover] NTPSynchronized=yes at +5s
+2027-01-02T16:53:31Z clock: host_epoch=1798908811 device_epoch=1798908811 delta_s=0
+2027-01-02T16:53:32Z === phase2: final state ===
+2027-01-02T16:53:32Z === phase2 DONE ===

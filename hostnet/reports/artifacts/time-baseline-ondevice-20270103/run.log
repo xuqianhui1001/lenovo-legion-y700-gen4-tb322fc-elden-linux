@@ -1,0 +1,23 @@
+2027-01-02T16:32:28Z === step 1: deploy scripts ===
+[lock] acquired（1 pid=417109）
+put: /usr/local/sbin/time-sync.sh sha=28d5bc6a1c273e282b4259e865e35e1f2b14861e570a5a0c3b9dc779baae7a3e size=5134
+[lock] acquired（1 pid=417175）
+put: /usr/local/sbin/elden-time-baseline.sh sha=9b914f6a31d851b636327bfca75819c510f747011497d5cca56cb84f9efa9b08 size=9408
+2027-01-02T16:32:30Z baseline unit already matches repo sha 6dee7385e0351f977cc5814e56232a0ae70ded086b5ef3bb09c27b63340d4ef9
+2027-01-02T16:32:30Z === step 2: captive portal cold boot ===
+[lock] acquired（1 pid=417290）
+[lock] acquired（1 pid=417308）
+put: /usr/local/sbin/hostnet-tb-fixture-rules.sh sha=29acce5568104421d15c96dba8a7ea97618c47a42e1f7c8add60cb219bfce44e size=617
+[lock] acquired（1 pid=417373）
+put: /usr/local/sbin/hostnet-tb-fixture-server.py sha=37fadda32a253386ff93b995aa6e63dfcdcf136bd51d3f8dc58d2ddfb215aee6 size=545
+[lock] acquired（1 pid=417451）
+put: /etc/systemd/system/hostnet-tb-fixture.service sha=20f3e6e0588536098d134f4560fcf39ce4cd765a0e16a191f54b2829b4e88fd3 size=397
+[lock] acquired（1 pid=417522）
+Created symlink '/etc/systemd/system/multi-user.target.wants/hostnet-tb-fixture.service' → '/etc/systemd/system/hostnet-tb-fixture.service'.
+enabled
+2027-01-02T16:32:34Z [captive] reboot old_boot=780817b5-d255-403c-b6c3-d72a522dd555
+2027-01-02T16:33:37Z [captive] new boot_id=1e04ce91-ef5b-4298-8193-d1935db4860e after ~47s
+2027-01-02T16:36:00Z [captive] units settled at +135s: inactive inactive
+2027-01-02T16:36:02Z cleanup fixture unit/rules/hosts
+[lock] acquired（1 pid=457859）
+Removed '/etc/systemd/system/multi-user.target.wants/hostnet-tb-fixture.service'.

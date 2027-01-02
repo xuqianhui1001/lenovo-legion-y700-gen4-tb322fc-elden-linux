@@ -1,0 +1,13 @@
+[Unit]
+Description=hostnet time-baseline captive portal fixture (temporary test fixture)
+Before=time-sync.service elden-time-baseline.service
+
+[Service]
+Type=simple
+TimeoutStopSec=3
+ExecStartPre=/usr/local/sbin/hostnet-tb-fixture-rules.sh up
+ExecStart=/usr/bin/python3 /usr/local/sbin/hostnet-tb-fixture-server.py
+ExecStopPost=/usr/local/sbin/hostnet-tb-fixture-rules.sh down
+
+[Install]
+WantedBy=multi-user.target
