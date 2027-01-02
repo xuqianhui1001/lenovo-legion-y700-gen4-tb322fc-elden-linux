@@ -78,8 +78,10 @@ Subcommands:
 
   collect [--bundle-dir DIR] [--target root@IP] [--boot-id ID] [--out-dir DIR]
           [--from-dir LOCAL_LOG_DIR] [--recovery FILE] [--no-lock]
+          [--merge-run PREV_RUN_DIR]... [--supplement-dir PREV_RAW_DIR]...
       Harvest logs from /var/tmp/dwc3-v20-hwtest/ and run automated WP3 scoring
       (emits report.md, verdict.json, cover-letter-snippet.txt).
+      --merge-run combines earlier runs (e.g. after a targeted supplemental RAM boot).
 
   cleanup [--bundle-dir DIR] [--uts UTS] [--target root@IP] [--purge-logs] [--no-lock]
       Remove systemd collector service and /lib/modules/<v20-UTS> from the tablet.
@@ -486,6 +488,10 @@ EOF
 	scp_put "$tmp_dir/$SERVICE_NAME" "$target" "/etc/systemd/system/$SERVICE_NAME"
 
 	ssh_run "$target" "chmod 0755 '$REMOTE_LIB_DIR/collector.sh' && systemctl daemon-reload && systemctl enable '$SERVICE_NAME'"
+	if [ "$cur_uts" = "$uts" ]; then
+		# Already running the v20 test kernel: restart to pick up updated collector.
+		ssh_run "$target" "systemctl restart '$SERVICE_NAME'"
+	fi
 
 	# Readback verification
 	local l_sha r_sha r_uts enabled active
@@ -511,7 +517,7 @@ EOF
 
 One-shot deployment is COMPLETE (production kernel untouched; zero partition flash).
 Whenever you are ready to start testing, run:
-  SER=<FASTBOOT_SN> kernel/usb/scripts/dwc3-v20-hwtest.sh boot
+  SER=HA2EXB0E kernel/usb/scripts/dwc3-v20-hwtest.sh boot
 
 After you finish plugging/unplugging on your own schedule and reboot back to production, run:
   kernel/usb/scripts/dwc3-v20-hwtest.sh collect
@@ -583,8 +589,9 @@ Autonomous plug/unplug checklist (any order, take your time, no SSH needed):
   6. Overlap -EBUSY    : with one port active (e.g. long edge), ALSO plug a second partner
                          into the other port (~5 s) -> unplug the FIRST (owner) port while
                          leaving the second plugged (~5 s, verifies NO live handover) ->
-                         unplug the second port (~3 s) -> re-plug the second port (~10 s,
-                         verifies clean takeover after independent detach+reattach).
+                         unplug the second port (~3 s) -> RE-PLUG THAT SAME SECOND PORT
+                         (~10 s, verifies the blocked peer itself takes over only after
+                         independent detach + reattach; do NOT plug the first port here).
 
 Optional live check (over USB or WLAN):
   kernel/usb/scripts/dwc3-v20-hwtest.sh status [--target root@<WLAN_IP>]
@@ -607,6 +614,18 @@ cmd_status() {
 	ssh_run "$target" "printf 'uname=%s\nservice=%s\n\n' \"\$(uname -r)\" \"\$(systemctl is-active '$SERVICE_NAME' 2>/dev/null || true)\"; cat '$REMOTE_LOG_DIR/latest/progress.txt' 2>/dev/null || echo 'no progress.txt yet'"
 }
 
+capture_recovery_snapshot() {
+	local target=$1 outfile=$2
+	ssh_run "$target" "
+		printf 'uts=%s\n' \"\$(uname -r)\"
+		printf 'boot_id=%s\n' \"\$(head -n 1 /proc/sys/kernel/random/boot_id)\"
+		qbootctl -a 2>/dev/null || true
+		grep -o 'androidboot.slot_suffix=[^ ]*' /proc/cmdline || true
+		printf 'pstore_count=%s\n' \"\$(find /sys/fs/pstore -mindepth 1 2>/dev/null | wc -l)\"
+		printf 'battery=%s\n' \"\$(cat /sys/class/power_supply/qcom-battmgr-bat/capacity 2>/dev/null || echo na)\"
+	" > "$outfile"
+}
+
 cmd_collect() {
 	local bundle_dir="$DEFAULT_BUNDLE_DIR"
 	local target="${TAB:-root@192.168.7.1}"
@@ -616,6 +635,8 @@ cmd_collect() {
 	local recovery_file=""
 	local expected_uts=""
 	local no_lock=0
+	local merge_runs=()
+	local supplement_dirs=()
 
 	while [ $# -gt 0 ]; do
 		case "$1" in
@@ -626,10 +647,22 @@ cmd_collect() {
 			--from-dir) from_dir=$2; shift 2 ;;
 			--recovery) recovery_file=$2; shift 2 ;;
 			--expected-uts) expected_uts=$2; shift 2 ;;
+			--merge-run) merge_runs+=("$2"); shift 2 ;;
+			--supplement-dir) supplement_dirs+=("$2"); shift 2 ;;
 			--no-lock) no_lock=1; shift ;;
 			-h|--help) usage; exit 0 ;;
 			*) die "unknown collect arg: $1" ;;
 		esac
+	done
+
+	for mr in "${merge_runs[@]}"; do
+		if [ -d "$mr/raw" ]; then
+			supplement_dirs+=("$mr/raw")
+		elif [ -d "$mr" ]; then
+			supplement_dirs+=("$mr")
+		else
+			die "--merge-run directory not found: $mr"
+		fi
 	done
 
 	if [ -z "$expected_uts" ] && [ -f "$bundle_dir/manifest.json" ]; then
@@ -646,6 +679,12 @@ cmd_collect() {
 		[ -d "$from_dir" ] || die "--from-dir not found: $from_dir"
 		raw_dir="$from_dir"
 		log "offline evaluation from $raw_dir"
+		if [ -z "$recovery_file" ] && ssh_run "$target" 'true' >/dev/null 2>&1; then
+			acquire_lock_if_needed "$no_lock"
+			recovery_file="$out_dir/recovery.txt"
+			capture_recovery_snapshot "$target" "$recovery_file"
+			log "captured post-reboot snapshot: $recovery_file"
+		fi
 	else
 		acquire_lock_if_needed "$no_lock"
 		raw_dir="$out_dir/raw"
@@ -661,14 +700,7 @@ cmd_collect() {
 
 		# Capture current host/device recovery snapshot
 		recovery_file="$out_dir/recovery.txt"
-		ssh_run "$target" "
-			printf 'uts=%s\n' \"\$(uname -r)\"
-			printf 'boot_id=%s\n' \"\$(head -n 1 /proc/sys/kernel/random/boot_id)\"
-			qbootctl -a 2>/dev/null || true
-			grep -o 'androidboot.slot_suffix=[^ ]*' /proc/cmdline || true
-			printf 'pstore_count=%s\n' \"\$(find /sys/fs/pstore -mindepth 1 2>/dev/null | wc -l)\"
-			printf 'battery=%s\n' \"\$(cat /sys/class/power_supply/qcom-battmgr-bat/capacity 2>/dev/null || echo na)\"
-		" > "$recovery_file"
+		capture_recovery_snapshot "$target" "$recovery_file"
 		log "captured post-reboot snapshot: $recovery_file"
 	fi
 
@@ -680,6 +712,10 @@ cmd_collect() {
 	)
 	[ -n "$expected_uts" ] && eval_args+=(--expected-uts "$expected_uts")
 	[ -n "$recovery_file" ] && [ -f "$recovery_file" ] && eval_args+=(--recovery "$recovery_file")
+	for sd in "${supplement_dirs[@]}"; do
+		[ -d "$sd" ] || die "supplement dir not found: $sd"
+		eval_args+=(--supplement-dir "$sd")
+	done
 
 	set +e
 	python3 "$EVAL_PY" "${eval_args[@]}"

@@ -77,3 +77,18 @@ kernel/usb/scripts/dwc3-v20-hwtest.sh collect
 ```bash
 kernel/usb/scripts/dwc3-v20-hwtest.sh cleanup
 ```
+
+### 补测合并（可选）
+
+如果一次测试只剩个别项（例如 `C5c_no_live_handover` 的“被阻塞口独立拔出后重新插入并接管”），可再做一次简短的 RAM 启动补测，重启回生产核后用一次命令把前一次运行结果与本次补测合并：
+
+```bash
+# 1) 再次 RAM 启动 v20 测试核
+SER=HA2EXB0E kernel/usb/scripts/dwc3-v20-hwtest.sh boot
+# 2) 补做缺失动作后，插回长边 NCM 线并重启回生产核
+ssh root@192.168.7.1 'sync; systemctl reboot'
+# 3) 回收最新一次日志并与原有 run 合并判据（会自动叠加来源与 Session Provenance 表）
+kernel/usb/scripts/dwc3-v20-hwtest.sh collect --merge-run device/out/dwc3-v20-hwtest/runs/<之前的run目录>
+```
+
+合并仅接受本次（supplement）自身 `V0_identity` 与 `C6_stability` 均为 PASS 的会话，且报告会逐项标注证据来自 primary 还是 supplement。

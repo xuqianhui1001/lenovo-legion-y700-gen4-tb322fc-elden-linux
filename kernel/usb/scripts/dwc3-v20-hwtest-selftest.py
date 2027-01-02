@@ -79,10 +79,12 @@ def write_synthetic_run(
     run_dir: Path,
     *,
     uts: str = TEST_UTS,
+    boot_id: str = TEST_BOOT_ID,
     include_c2s: bool = True,
     ebusy_ret: int = -16,
     disturb_overlap: bool = False,
     accidental_handover: bool = False,
+    peer_reattach: bool = True,
     inject_oops: bool = False,
     second_boot_id: bool = False,
     with_recovery: bool = True,
@@ -91,7 +93,7 @@ def write_synthetic_run(
     (run_dir / "baseline.txt").write_text(
         f"uts={uts}\n"
         f"expected_uts={TEST_UTS}\n"
-        f"boot_id={TEST_BOOT_ID}\n"
+        f"boot_id={boot_id}\n"
         "mux_chip=muxchip0\n"
         "switch=a600000.usb-role-switch waiting_for_supplier=0 role=device\n"
         "switch=usb-hs-mux-port0-role-switch waiting_for_supplier=0 role=na\n"
@@ -104,35 +106,35 @@ def write_synthetic_run(
 
     rows = [
         # 1. C1-L: Long-edge device
-        make_row(1000, 30.0, "out low", "host [device]", 1, "host [device]", 0, "configured", "high-speed"),
-        make_row(1002, 32.0, "out low", "host [device]", 1, "host [device]", 0, "configured", "high-speed"),
+        make_row(1000, 30.0, "out low", "host [device]", 1, "host [device]", 0, "configured", "high-speed", boot_id=boot_id),
+        make_row(1002, 32.0, "out low", "host [device]", 1, "host [device]", 0, "configured", "high-speed", boot_id=boot_id),
         # Clean detach
-        make_row(1005, 35.0, "out low", "host [device]", 0, "host [device]", 0, "not attached", "UNKNOWN"),
+        make_row(1005, 35.0, "out low", "host [device]", 0, "host [device]", 0, "not attached", "UNKNOWN", boot_id=boot_id),
         # 2. C1-S: Short-edge device (also completes SWAP-L2S!)
-        make_row(1008, 38.0, "out high", "host [device]", 0, "host [device]", 1, "configured", "high-speed"),
-        make_row(1010, 40.0, "out high", "host [device]", 0, "host [device]", 1, "configured", "high-speed"),
+        make_row(1008, 38.0, "out high", "host [device]", 0, "host [device]", 1, "configured", "high-speed", boot_id=boot_id),
+        make_row(1010, 40.0, "out high", "host [device]", 0, "host [device]", 1, "configured", "high-speed", boot_id=boot_id),
         # Clean detach
-        make_row(1013, 43.0, "out high", "host [device]", 0, "host [device]", 0, "not attached", "UNKNOWN"),
+        make_row(1013, 43.0, "out high", "host [device]", 0, "host [device]", 0, "not attached", "UNKNOWN", boot_id=boot_id),
         # 3. C2-L: Long-edge host (also completes SWAP-S2L!)
-        make_row(1016, 46.0, "out low", "[host] device", 1, "host [device]", 0, "not attached", "UNKNOWN", "host", "2-1(0781:5583@5000)"),
-        make_row(1018, 48.0, "out low", "[host] device", 1, "host [device]", 0, "not attached", "UNKNOWN", "host", "2-1(0781:5583@5000)"),
+        make_row(1016, 46.0, "out low", "[host] device", 1, "host [device]", 0, "not attached", "UNKNOWN", "host", "2-1(0781:5583@5000)", boot_id=boot_id),
+        make_row(1018, 48.0, "out low", "[host] device", 1, "host [device]", 0, "not attached", "UNKNOWN", "host", "2-1(0781:5583@5000)", boot_id=boot_id),
         # Clean detach
-        make_row(1021, 51.0, "out low", "host [device]", 0, "host [device]", 0, "not attached", "UNKNOWN"),
+        make_row(1021, 51.0, "out low", "host [device]", 0, "host [device]", 0, "not attached", "UNKNOWN", boot_id=boot_id),
     ]
 
     if include_c2s:
         rows.extend([
             # 4. C2-S: Short-edge host
-            make_row(1024, 54.0, "out high", "host [device]", 0, "[host] device", 1, "not attached", "UNKNOWN", "host", "1-1(0781:5583@480)"),
-            make_row(1026, 56.0, "out high", "host [device]", 0, "[host] device", 1, "not attached", "UNKNOWN", "host", "1-1(0781:5583@480)"),
+            make_row(1024, 54.0, "out high", "host [device]", 0, "[host] device", 1, "not attached", "UNKNOWN", "host", "1-1(0781:5583@480)", boot_id=boot_id),
+            make_row(1026, 56.0, "out high", "host [device]", 0, "[host] device", 1, "not attached", "UNKNOWN", "host", "1-1(0781:5583@480)", boot_id=boot_id),
             # Clean detach
-            make_row(1029, 59.0, "out high", "host [device]", 0, "host [device]", 0, "not attached", "UNKNOWN"),
+            make_row(1029, 59.0, "out high", "host [device]", 0, "host [device]", 0, "not attached", "UNKNOWN", boot_id=boot_id),
         ])
 
     # 5. Overlap scenario: port0 active device -> port1 plugs in (overlap) -> port0 unplugs (no live handover!) ->
     #    port1 unplugs -> port1 re-plugs and cleanly takes over!
     rows.extend([
-        make_row(1032, 62.0, "out low", "host [device]", 1, "host [device]", 0, "configured", "high-speed"),
+        make_row(1032, 62.0, "out low", "host [device]", 1, "host [device]", 0, "configured", "high-speed", boot_id=boot_id),
         # Overlap window (both partners=1)
         make_row(
             1035, 65.0,
@@ -140,6 +142,7 @@ def write_synthetic_run(
             "host [device]", 1, "host [device]", 1,
             "not attached" if disturb_overlap else "configured",
             "high-speed",
+            boot_id=boot_id,
         ),
         make_row(
             1037, 67.0,
@@ -147,6 +150,7 @@ def write_synthetic_run(
             "host [device]", 1, "host [device]", 1,
             "not attached" if disturb_overlap else "configured",
             "high-speed",
+            boot_id=boot_id,
         ),
         # Owner (port0) unplugs while blocked peer (port1) remains attached:
         make_row(
@@ -155,6 +159,7 @@ def write_synthetic_run(
             "host [device]", 0, "host [device]", 1,
             "configured" if accidental_handover else "not attached",
             "high-speed" if accidental_handover else "UNKNOWN",
+            boot_id=boot_id,
         ),
         make_row(
             1042, 72.0,
@@ -162,16 +167,29 @@ def write_synthetic_run(
             "host [device]", 0, "host [device]", 1,
             "configured" if accidental_handover else "not attached",
             "high-speed" if accidental_handover else "UNKNOWN",
+            boot_id=boot_id,
         ),
         # Blocked peer (port1) independently detaches:
-        make_row(1045, 75.0, "out low", "host [device]", 0, "host [device]", 0, "not attached", "UNKNOWN"),
-        # Peer (port1) reattaches and cleanly takes over:
-        make_row(
-            1048, 78.0, "out high", "host [device]", 0, "host [device]", 1,
-            "configured", "high-speed",
-            boot_id="99999999-9999-9999-9999-999999999999" if second_boot_id else TEST_BOOT_ID,
-        ),
+        make_row(1045, 75.0, "out low", "host [device]", 0, "host [device]", 0, "not attached", "UNKNOWN", boot_id=boot_id),
     ])
+    if peer_reattach:
+        # Peer (port1) reattaches and cleanly takes over:
+        rows.append(
+            make_row(
+                1048, 78.0, "out high", "host [device]", 0, "host [device]", 1,
+                "configured", "high-speed",
+                boot_id="99999999-9999-9999-9999-999999999999" if second_boot_id else boot_id,
+            )
+        )
+    else:
+        # Owner (port0) reattaches instead of the blocked peer (matches a real run missing C5c)
+        rows.append(
+            make_row(
+                1048, 78.0, "out low", "host [device]", 1, "host [device]", 0,
+                "configured", "high-speed",
+                boot_id="99999999-9999-9999-9999-999999999999" if second_boot_id else boot_id,
+            )
+        )
 
     (run_dir / "watch.tsv").write_text(WATCH_HEADER + "".join(rows), encoding="utf-8")
 
@@ -454,7 +472,79 @@ def test_evaluator_matrix():
         assert_eq(res_boot.returncode != 0, True, "boot without SER must fail")
         assert "SER" in res_boot.stdout
 
-    print("PASS evaluator matrix & host CLI integration (10/10 cases)")
+        # Case 11: Primary missing C5c + trusted supplement PASS C5c -> merged PASS 13/13
+        d_prim = root / "merge_primary"
+        rec_prim = write_synthetic_run(d_prim, boot_id="boot-primary-1", peer_reattach=False)
+        d_sup = root / "merge_supplement"
+        write_synthetic_run(d_sup, boot_id="boot-supplement-2", peer_reattach=True, with_recovery=False)
+        out_merge = root / "merge_out"
+        out_merge.mkdir()
+        res_merge = subprocess.run(
+            [
+                sys.executable, str(EVAL_PY), str(d_prim),
+                "--expected-uts", TEST_UTS,
+                "--recovery", str(rec_prim),
+                "--supplement-dir", str(d_sup),
+                "--json-out", str(out_merge / "verdict.json"),
+                "--report-out", str(out_merge / "report.md"),
+                "--cover-out", str(out_merge / "cover.txt"),
+            ],
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+        )
+        assert_eq(res_merge.returncode, 0, "merge PASS rc")
+        vm = json.loads((out_merge / "verdict.json").read_text())
+        assert_eq(vm["overall"], "PASS", "merged overall PASS")
+        assert_eq(vm["required_passed"], 13, "merged 13/13")
+        assert_eq(vm["merged_checks"], ["C5c_no_live_handover"], "only C5c merged")
+        assert_eq(len(vm["sessions"]), 2, "2 sessions recorded")
+        assert "supplement:boot-supplement-2" in vm["checks"]["C5c_no_live_handover"]["source_session"]
+        assert "Session Provenance" in (out_merge / "report.md").read_text()
+        assert "BLOCKED" not in (out_merge / "cover.txt").read_text()
+
+        # Case 12: Supplement with kernel Oops is ignored (stays INCOMPLETE 12/13)
+        d_sup_bad = root / "merge_supplement_oops"
+        write_synthetic_run(d_sup_bad, boot_id="boot-supplement-bad", peer_reattach=True, inject_oops=True, with_recovery=False)
+        out_bad = root / "merge_out_bad"
+        out_bad.mkdir()
+        res_bad = subprocess.run(
+            [
+                sys.executable, str(EVAL_PY), str(d_prim),
+                "--expected-uts", TEST_UTS,
+                "--recovery", str(rec_prim),
+                "--supplement-dir", str(d_sup_bad),
+                "--json-out", str(out_bad / "verdict.json"),
+                "--report-out", str(out_bad / "report.md"),
+                "--cover-out", str(out_bad / "cover.txt"),
+            ],
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+        )
+        assert_eq(res_bad.returncode, 2, "bad supplement stays INCOMPLETE rc=2")
+        vb = json.loads((out_bad / "verdict.json").read_text())
+        assert_eq(vb["overall"], "INCOMPLETE", "bad supplement ignored")
+        assert_eq(vb["checks"]["C5c_no_live_handover"]["status"], "MISSING", "C5c still MISSING")
+        assert len(vb["ignored_supplements"]) == 1
+
+        # Case 13: Host CLI `collect --merge-run PREV_RUN_DIR` resolves PREV_RUN_DIR/raw
+        prev_run = root / "cli_prev_run"
+        write_synthetic_run(prev_run / "raw", boot_id="boot-prev-1", peer_reattach=False)
+        d_latest = root / "cli_latest_raw"
+        rec_latest = write_synthetic_run(d_latest, boot_id="boot-latest-2", peer_reattach=True)
+        out_cli_merge = root / "cli_merge_out"
+        res_cm = subprocess.run(
+            [
+                "bash", str(HOST_SH), "collect",
+                "--from-dir", str(d_latest),
+                "--recovery", str(rec_latest),
+                "--expected-uts", TEST_UTS,
+                "--merge-run", str(prev_run),
+                "--out-dir", str(out_cli_merge),
+            ],
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=True,
+        )
+        assert "PASS" in res_cm.stdout
+        assert_eq((out_cli_merge / "verdict.json").is_file(), True, "CLI merge emitted verdict.json")
+
+    print("PASS evaluator matrix & host CLI integration (13/13 cases)")
 
 
 def main() -> int:

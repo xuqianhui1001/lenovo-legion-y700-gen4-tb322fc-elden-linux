@@ -255,7 +255,7 @@ def active_single_port(row: dict[str, Any], usb_enums: list[tuple[float, str]]) 
     return (None, None)
 
 
-def evaluate(
+def _evaluate_single(
     log_dir: Path,
     expected_uts: str = "",
     recovery_path: Path | None = None,
@@ -781,6 +781,16 @@ def evaluate(
         "failed_checks": failed_keys,
         "missing_checks": missing_keys,
         "checks": checks,
+        "session": {
+            "boot_id": watch_boots[0] if len(watch_boots) == 1 else (baseline["boot_id"] or ",".join(watch_boots)),
+            "uts": uts,
+            "rows": len(watch),
+            "duration_s": round(watch[-1]["uptime"] - watch[0]["uptime"], 2) if len(watch) >= 2 else 0.0,
+            "usb_enum_lines": len(dmesg["usb_enums"]),
+            "overall": overall,
+            "required_passed": sum(1 for s in statuses if s == "PASS"),
+            "required_total": len(required_keys),
+        },
         "kprobe_summary": {
             "total_events": len(kprobes),
             "groups": len(kp_groups),
@@ -795,22 +805,116 @@ def evaluate(
     }
 
 
+def evaluate(
+    log_dir: Path,
+    expected_uts: str = "",
+    recovery_path: Path | None = None,
+    supplement_dirs: list[Path] | None = None,
+) -> dict[str, Any]:
+    verdict = _evaluate_single(log_dir, expected_uts=expected_uts, recovery_path=recovery_path)
+    primary_session = {"role": "primary", **verdict["session"]}
+    sessions = [primary_session]
+    merged_checks: list[str] = []
+    ignored_supplements: list[str] = []
+
+    for idx, sup_dir in enumerate(supplement_dirs or [], 1):
+        sup = _evaluate_single(sup_dir, expected_uts=expected_uts, recovery_path=None)
+        sup_session = {"role": f"supplement-{idx}", **sup["session"]}
+        sup_boot = sup["session"]["boot_id"]
+        # Only trust a supplement session whose own identity and stability are clean.
+        if (
+            sup["checks"].get("V0_identity", {}).get("status") == "PASS"
+            and sup["checks"].get("C6_stability", {}).get("status") == "PASS"
+        ):
+            sup_session["trusted"] = True
+            for key, info in sup["checks"].items():
+                if key == "C7_production_recovery":
+                    continue
+                cur = verdict["checks"].get(key, {})
+                if cur.get("status") == "MISSING" and info["status"] == "PASS":
+                    merged = dict(info)
+                    merged["source_session"] = f"supplement:{sup_boot}"
+                    verdict["checks"][key] = merged
+                    merged_checks.append(key)
+        else:
+            sup_session["trusted"] = False
+            ignored_supplements.append(
+                f"supplement-{idx} (boot_id={sup_boot}) ignored: "
+                f"V0={sup['checks'].get('V0_identity', {}).get('status')} "
+                f"C6={sup['checks'].get('C6_stability', {}).get('status')}"
+            )
+        sessions.append(sup_session)
+
+    # Recompute overall verdict after any trusted merges
+    required_keys = [k for k, v in verdict["checks"].items() if not (k == "C7_production_recovery" and v["status"] == "SKIPPED")]
+    statuses = [verdict["checks"][k]["status"] for k in required_keys]
+    if "FAIL" in statuses:
+        verdict["overall"] = "FAIL"
+    elif "MISSING" in statuses:
+        verdict["overall"] = "INCOMPLETE"
+    else:
+        verdict["overall"] = "PASS"
+    verdict["required_passed"] = sum(1 for s in statuses if s == "PASS")
+    verdict["required_total"] = len(required_keys)
+    verdict["failed_checks"] = [k for k in required_keys if verdict["checks"][k]["status"] == "FAIL"]
+    verdict["missing_checks"] = [k for k in required_keys if verdict["checks"][k]["status"] == "MISSING"]
+    verdict["sessions"] = sessions
+    verdict["merged_checks"] = merged_checks
+    verdict["ignored_supplements"] = ignored_supplements
+    return verdict
+
+
 def render_report(verdict: dict[str, Any]) -> str:
+    sessions = verdict.get("sessions") or []
     lines = [
         f"# dwc3 v20 WP3 Hardware Test Report — **{verdict['overall']}** "
         f"({verdict['required_passed']}/{verdict['required_total']})",
         "",
-        "## Acceptance Matrix",
-        "",
-        "| Check | Verdict | Detail |",
-        "|---|---|---|",
     ]
+    if len(sessions) > 1:
+        lines.extend(
+            [
+                "## Session Provenance",
+                "",
+                "| Session | boot_id | uts | rows | span | passed | trusted |",
+                "|---|---|---|---|---|---|---|",
+            ]
+        )
+        for s in sessions:
+            trusted = "yes" if s.get("trusted", s.get("role") == "primary") else "NO"
+            lines.append(
+                f"| {s['role']} | `{s['boot_id']}` | `{s['uts']}` | {s['rows']} | {s['duration_s']} s | "
+                f"{s['required_passed']}/{s['required_total']} | {trusted} |"
+            )
+        if verdict.get("merged_checks"):
+            lines.extend(
+                [
+                    "",
+                    "Merged checks from trusted supplemental single-boot session(s): "
+                    + ", ".join(f"`{k}`" for k in verdict["merged_checks"]),
+                ]
+            )
+        for ign in verdict.get("ignored_supplements") or []:
+            lines.append(f"- IGNORED: {ign}")
+        lines.append("")
+
+    lines.extend(
+        [
+            "## Acceptance Matrix",
+            "",
+            "| Check | Verdict | Source | Detail |",
+            "|---|---|---|---|",
+        ]
+    )
     for key, info in verdict["checks"].items():
         badge = {"PASS": "PASS", "FAIL": "FAIL", "MISSING": "MISSING", "SKIPPED": "SKIPPED"}.get(
             info["status"], info["status"]
         )
+        source = info.get("source_session", "primary")
+        if source.startswith("supplement:"):
+            source = f"supplement (`{source.split(':', 1)[1][:8]}…`)"
         detail = info["detail"].replace("|", "\\|")
-        lines.append(f"| `{key}` | **{badge}** | {detail} |")
+        lines.append(f"| `{key}` | **{badge}** | {source} | {detail} |")
 
     ws = verdict["watch_summary"]
     ks = verdict["kprobe_summary"]
@@ -887,9 +991,16 @@ def main() -> int:
     ap.add_argument("--json-out", type=Path, default=None, help="Write structured verdict JSON here")
     ap.add_argument("--report-out", type=Path, default=None, help="Write Markdown report here")
     ap.add_argument("--cover-out", type=Path, default=None, help="Write cover-letter testing snippet here")
+    ap.add_argument("--supplement-dir", action="append", type=Path, default=[],
+                    help="Earlier single-boot run raw dir to merge MISSING checks (repeatable)")
     args = ap.parse_args()
 
-    verdict = evaluate(args.log_dir, expected_uts=args.expected_uts, recovery_path=args.recovery)
+    verdict = evaluate(
+        args.log_dir,
+        expected_uts=args.expected_uts,
+        recovery_path=args.recovery,
+        supplement_dirs=args.supplement_dir,
+    )
     report = render_report(verdict)
     snippet = render_cover_snippet(verdict)
 

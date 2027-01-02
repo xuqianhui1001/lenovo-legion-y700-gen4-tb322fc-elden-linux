@@ -67,9 +67,14 @@ COV_SWAP_S2L=0
 COV_OVERLAP=0
 COV_EBUSY=0
 COV_EBUSY_CNT=0
+COV_REATTACH=0
+COV_LIVE_HANDOVER=0
 COV_PANIC_OOPS=0
 LAST_ACTIVE_PORT=""
 SAW_DETACH_SINCE_ACTIVE=0
+BLOCKED_PEER=""
+LAST_BLOCKED_PEER=""
+SAW_BLOCKED_DETACH=0
 
 ev() {
 	printf '[%s] [up=%s] %s\n' "$(date -Is 2>/dev/null || date)" "$(awk '{print $1}' "$PROC_ROOT/uptime" 2>/dev/null || printf '0')" "$*" >> "$OUT/events.log"
@@ -305,6 +310,8 @@ write_progress() {
 		printf '%s SWAP-S2L  Sequential swap Short -> detached -> Long\n' "$(mark_flag "$COV_SWAP_S2L")"
 		printf '%s OVERLAP   Dual-partner overlap seen (both port0 & port1 attached)\n' "$(mark_flag "$COV_OVERLAP")"
 		printf '%s EBUSY     usb_hs_mux_set_role returned -EBUSY (-16) (count=%s)\n' "$(mark_flag "$COV_EBUSY")" "$COV_EBUSY_CNT"
+		printf '%s REATTACH  Blocked peer detached then independently reattached and took over\n' "$(mark_flag "$COV_REATTACH")"
+		printf '%s NO-LIVE-HO Waiting peer did not auto-takeover on owner unplug\n' "$(mark_flag "$((1 - COV_LIVE_HANDOVER))")"
 		printf '%s STABILITY Zero panic/Oops/BUG so far (vblank_suppressed=%s)\n' "$(mark_flag "$((1 - COV_PANIC_OOPS))")" "$VBLANK_SUPPRESSED"
 	} > "$OUT/progress.txt.tmp"
 	mv -f "$OUT/progress.txt.tmp" "$OUT/progress.txt"
@@ -335,6 +342,8 @@ write_progress() {
     "overlap_seen": $COV_OVERLAP,
     "ebusy_seen": $COV_EBUSY,
     "ebusy_count": $COV_EBUSY_CNT,
+    "reattach_takeover_seen": $COV_REATTACH,
+    "live_handover_seen": $COV_LIVE_HANDOVER,
     "panic_or_oops_seen": $COV_PANIC_OOPS,
     "vblank_suppressed": $VBLANK_SUPPRESSED
   }
@@ -464,7 +473,19 @@ while :; do
 	_cur_active=""
 	if [ "$p0p" = "1" ] && [ "$p1p" = "1" ]; then
 		COV_OVERLAP=1
+		if [ "$LAST_ACTIVE_PORT" = "port0" ]; then
+			BLOCKED_PEER="port1"
+		elif [ "$LAST_ACTIVE_PORT" = "port1" ]; then
+			BLOCKED_PEER="port0"
+		fi
 	elif [ "$p0p" = "1" ] && [ "$p1p" = "0" ]; then
+		if [ "$BLOCKED_PEER" = "port0" ] && [ "$LAST_ACTIVE_PORT" != "port0" ]; then
+			# Owner unplugged while blocked peer port0 stayed: check no live handover
+			LAST_BLOCKED_PEER="port0"
+			if [ "$gp" = "out low" ]; then COV_LIVE_HANDOVER=1; fi
+		elif [ "$LAST_BLOCKED_PEER" = "port0" ] && [ "$SAW_BLOCKED_DETACH" = "1" ]; then
+			COV_REATTACH=1
+		fi
 		case "$p0r" in
 			*"[device]"*)
 				if [ "$gp" = "out low" ] && [ "$us" = "configured" ]; then
@@ -480,6 +501,12 @@ while :; do
 				;;
 		esac
 	elif [ "$p1p" = "1" ] && [ "$p0p" = "0" ]; then
+		if [ "$BLOCKED_PEER" = "port1" ] && [ "$LAST_ACTIVE_PORT" != "port1" ]; then
+			LAST_BLOCKED_PEER="port1"
+			if [ "$gp" = "out high" ]; then COV_LIVE_HANDOVER=1; fi
+		elif [ "$LAST_BLOCKED_PEER" = "port1" ] && [ "$SAW_BLOCKED_DETACH" = "1" ]; then
+			COV_REATTACH=1
+		fi
 		case "$p1r" in
 			*"[device]"*)
 				if [ "$gp" = "out high" ] && [ "$us" = "configured" ]; then
@@ -495,6 +522,11 @@ while :; do
 				;;
 		esac
 	elif [ "$p0p" = "0" ] && [ "$p1p" = "0" ]; then
+		if [ -n "$BLOCKED_PEER" ]; then
+			LAST_BLOCKED_PEER="$BLOCKED_PEER"
+			SAW_BLOCKED_DETACH=1
+			BLOCKED_PEER=""
+		fi
 		if [ -n "$LAST_ACTIVE_PORT" ]; then
 			SAW_DETACH_SINCE_ACTIVE=1
 		fi
