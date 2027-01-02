@@ -11,7 +11,8 @@
 #
 # 用法（默认全链模式）：
 #   bash device/scripts/qemu-full-chain-smoke.sh [--keep] [IMAGE] [INITRD]   （BOOT_WAIT=150 秒上限）
-#   IMAGE   默认 device/out/vk188-bootfiles/Image（vk188 sysfbfb）
+#   IMAGE   默认 device/out/vk188-bootfiles/Image（旧 vk188 件已清除；默认件不在盘上时会报错并列出
+#           device/out/ 下现有 Image 候选，请用位置参数显式传入当前可用 Image）
 #   INITRD  默认 device/out/initramfs-slim.cpio.gz（thin initrd，QEMU 无 UDC/无 linux17，够判据）
 #   --keep  保留本次独立工作区；从输出的 serial.log 取证。QFC_TMPDIR 指定已存在的父目录（默认 /tmp）。
 #
@@ -67,7 +68,8 @@ while [ $# -gt 0 ]; do
 		*) POSITIONAL+=("$1"); shift ;;
 	esac
 done
-IMAGE=${POSITIONAL[0]:-$ROOT/device/out/vk188-bootfiles/Image}
+DEFAULT_IMAGE=$ROOT/device/out/vk188-bootfiles/Image
+IMAGE=${POSITIONAL[0]:-$DEFAULT_IMAGE}
 INITRD=${POSITIONAL[1]:-$ROOT/device/out/initramfs-slim.cpio.gz}
 
 if [ "$MENU_QMP" = 0 ]; then
@@ -75,7 +77,20 @@ if [ "$MENU_QMP" = 0 ]; then
 		echo "--artifacts/--menu-cfg/--arm/--menu-timeout 仅用于 --menu-qmp" >&2; exit 2; }
 fi
 
-[ -f "$IMAGE" ] || { echo "缺 $IMAGE" >&2; exit 2; }
+if [ ! -f "$IMAGE" ] && [ -z "${POSITIONAL[0]:-}" ]; then
+	echo "缺默认 IMAGE：$DEFAULT_IMAGE（旧 vk188 件已清除）" >&2
+	echo "请用位置参数显式传入当前可用 Image：" >&2
+	echo "  bash device/scripts/qemu-full-chain-smoke.sh --menu-qmp <IMAGE> [INITRD]" >&2
+	echo "device/out/ 下现有 Image 候选（按 mtime 倒序，最多 5 条）：" >&2
+	_imgs=$(find "$ROOT/device/out" -maxdepth 4 -type f -name Image -printf '%T@\t%p\n' 2>/dev/null | sort -rn | head -5 | cut -f2-)
+	if [ -n "$_imgs" ]; then
+		printf '%s\n' "$_imgs" | while IFS= read -r _p; do echo "  $_p" >&2; done
+	else
+		echo "  （未找到：请先在主机侧构建/指定 Image）" >&2
+	fi
+	exit 2
+fi
+[ -f "$IMAGE" ] || { echo "缺 $IMAGE（位置参数 IMAGE 不存在）" >&2; exit 2; }
 [ -f "$INITRD" ] || { echo "缺 $INITRD" >&2; exit 2; }
 [ -f "$BIOS" ] || { echo "缺 $BIOS（apt install qemu-efi-aarch64）" >&2; exit 2; }
 command -v mkfs.vfat >/dev/null || { echo "缺 mkfs.vfat（dosfstools）" >&2; exit 2; }

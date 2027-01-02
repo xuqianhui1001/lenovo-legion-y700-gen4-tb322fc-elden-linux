@@ -1,5 +1,10 @@
 # UEFI/GRUB 双系统菜单夹具草案（QEMU 预演轨 + 真机 HIL 轨，2026-12-26）
 
+> **状态（2027-01-02 更新）**：P0-1..P0-4 已落地并验收，Q-1..Q-6 QEMU/QMP 全绿；证据与读数见
+> [uefi-grub-menu-fixture-20261231.md](../../reports/uefi-grub-menu-fixture-20261231.md) 与
+> [uefi-housekeeping-20270102.md](../../reports/uefi-housekeeping-20270102.md)（默认 IMAGE 提示改动后复验）。
+> HIL 真机仍未执行。本文件保留为设计与判据依据，文内 P0/Q 的「待做/未执行（草案）」为当时基线，不再逐项改写。
+
 > 性质：**host-only 草案**。本轮未碰设备（无 ssh/adb/fastboot/device-ctl）、未改既有脚本/报告、未 git add/commit/push；
 > 仅新建本草案文件。状态口径沿用仓内四词：**已上机 / 未上机 / 未证实 / 未解**；所有 HIL 用例显式标 **HIL 未执行**。
 > 上游依据：`device/reports/fixture-test-platform-plan-20261226.md`（下称 PLAN-F）、

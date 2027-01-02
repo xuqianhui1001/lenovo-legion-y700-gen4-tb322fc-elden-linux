@@ -7,7 +7,7 @@
 
 ## 进度与下一步
 
-**2027-01-02 · 引导链。** [补丁台账](versions/patches-uefi-status.tsv)本地补登 7 个目录，覆盖 119/119；[全链烟测](../device/scripts/qemu-full-chain-smoke.sh)缺镜像时提示显式指定，不再依赖旧 vk188。[脚本自检](grub-esp/scripts/selftest-uefi-scripts.sh) 35/35，不是重跑全链。
+**2027-01-02 · 引导链。** [补丁台账](versions/patches-uefi-status.tsv)本地补登 7 个目录，覆盖 119/119；[全链烟测](../device/scripts/qemu-full-chain-smoke.sh)缺镜像时提示显式指定，不再依赖旧 vk188；改动后复验默认全链 4/4、菜单 QMP Q-1..Q-6 全绿（L2 主机轨，见[家务报告](reports/uefi-housekeeping-20270102.md)）。[脚本自检](grub-esp/scripts/selftest-uefi-scripts.sh) 35/35。
 
 - **菜单**：[GRUB 夹具](reports/uefi-grub-menu-fixture-20261231.md)已有 QEMU 正反对照。下一步用真实按键和屏幕核选项、超时与实际去向；缺实物夹具。`recovery_b` 和 BCB 持久部署另需确认、备份、回滚和读回。
 - **保留区**：[p71 实机已复现 initrd 覆盖 ramoops](reports/pstore-mu-uefi-initrd-overlap-repro-20261231.md)，不能代签菜单或内核修订。[Mu 问题草稿](drafts/pstore-mu-uefi-initrd-overlap-20261231/ISSUE-DRAFT.md)已补 2027-01-02 查重/通道/频率证据与预检（FAIL=0 WARN=5，receipt 4h 有效期内）；仍未外发，待用户核对并按发送时点重跑门禁。

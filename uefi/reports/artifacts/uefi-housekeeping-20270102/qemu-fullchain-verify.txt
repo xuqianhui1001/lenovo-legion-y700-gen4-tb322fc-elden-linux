@@ -1,0 +1,15 @@
+# 2027-01-02T16:10Z 主机离线复验（device/scripts/qemu-full-chain-smoke.sh 默认 IMAGE 提示改动后）
+# 命令：
+# bash device/scripts/qemu-full-chain-smoke.sh \
+#   device/out/gtk4-row-vk218-20261231T061644Z/Image device/out/initramfs-slim.cpio.gz
+[qemu] 用时 12 s（上限 150s）
+PASS: J1 Linux version（内核真跑起来）
+PASS: J2 EFI-stub 交接（非 -kernel 直装）
+PASS: J3 initramfs 执行到 /init
+PASS: J4 ramfb fbcon 有后端（simpledrm）
+== FULL-CHAIN PASS (4/4)
+
+# 命令：
+# bash device/scripts/qemu-full-chain-smoke.sh --menu-qmp --artifacts /tmp/qfc-verify-menu-20270102 \
+#   device/out/gtk4-row-vk218-20261231T061644Z/Image device/out/initramfs-slim.cpio.gz
+# 结果见同目录 qemu-menu-summary.txt（result=PASS，Q-1..Q-6 全绿，residual_procs=0）
