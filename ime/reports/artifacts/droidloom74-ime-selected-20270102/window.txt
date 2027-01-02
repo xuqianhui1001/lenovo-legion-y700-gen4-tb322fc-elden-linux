@@ -1,0 +1,62 @@
+2027-01-02T15:55:26Z lease=foreground owner=elden:droidloom74-ime-ro
+2027-01-02T15:55:26Z env DEVICE_LOCK_HELD=1 SERIAL=HA2EXB0E
+who| 本机平板（TB322FC/elden）
+who|   ssh 目标 : root@192.168.7.1（USB-NCM；不通先 sudo kernel/usb/scripts/ncm-host-up.sh）
+who|   状态     : 在线（Linux）  内核=7.4.0-rc6-debug-vk189-suspend-rustbinder-g0c176e8fd5eb  host=elden
+who|   active槽 : _b ✓ Linux 槽（dtbo_b 假件）—— fastboot boot 安全
+who| adb 侧（⚠ 这些都不是本机平板，禁止任何写操作）
+who|   无 adb 命令
+who_gate=OK
+2027-01-02T15:55:27Z pre_rc=0
+pre| HOST=elden
+pre| UTS=7.4.0-rc6-debug-vk189-suspend-rustbinder-g0c176e8fd5eb
+pre| DT_OK=1
+pre| BOOT_SHA=17a5bfb504625278
+pre| ROOT=/dev/sda17
+pre| SLOT=Active slot: _b
+pre| DSI_DPMS=Off
+pre| BL_COUNT=1
+pre| BL_POWER=4
+pre_gate=OK
+2027-01-02T15:55:27Z adb_query_rc=0
+adb_stderr_lines=1
+cell| ADB_COMM_COUNT=1
+cell| ADB_LISTEN_5037_LOOPBACK=1
+cell| ADB_LISTEN_5037_OTHER=0
+cell| ADB_LISTEN_OWNER_ADB=1
+cell| ADB_DEVICES_TOTAL=1
+cell| ADB_TARGET_MATCH=1
+cell| ADB_TARGET_STATE=device
+cell| ADB_TARGET_TRANSPORT=1
+cell| ANDROID_RELEASE=17
+cell| ANDROID_SDK=37
+cell| DEFAULT_INPUT_METHOD=com.android.droidloom.ime/.HostInputMethod
+cell| IME_LIST_BEGIN
+cell| org.fossify.keyboard/.services.SimpleKeyboardIME
+cell| com.android.droidloom.ime/.HostInputMethod
+cell| IME_LIST_END
+cell| DUMP_FILTER_BEGIN
+cell|   UserId=0
+cell|   mSelectedImeId=com.android.droidloom.ime/.HostInputMethod
+cell|   mCurImeId=com.android.droidloom.ime/.HostInputMethod
+cell|   mCurImeId=com.android.droidloom.ime/.HostInputMethod
+cell| DUMP_FILTER_END
+cell| ADB_GATE=OK
+parser_rc=0
+parser_stdout=[{"user":0,"selected":"com.android.droidloom.ime/.HostInputMethod","current":"com.android.droidloom.ime/.HostInputMethod"}]
+2027-01-02T15:55:27Z post_rc=0
+post| HOST=elden
+post| UTS=7.4.0-rc6-debug-vk189-suspend-rustbinder-g0c176e8fd5eb
+post| DT_OK=1
+post| BOOT_SHA=17a5bfb504625278
+post| ROOT=/dev/sda17
+post| SLOT=Active slot: _b
+post| DSI_DPMS=Off
+post| BL_COUNT=1
+post| BL_POWER=4
+post_same_boot=1
+post_gate=OK
+volatile_host_command_log_removed=1
+2027-01-02T15:55:27Z result=COMPLETE
+run_rc=0
+2027-01-02T23:55:27+08:00 leased=0 free=1 leases=0 queue=0

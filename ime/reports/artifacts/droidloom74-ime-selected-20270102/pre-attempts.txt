@@ -1,0 +1,7 @@
+2027-01-02 UTC; pilot attempts before the completed read-only window (same task owner)
+15:54:50Z lease elden:droidloom74-ime-ro y700 exclusive foreground; env DEVICE_LOCK_HELD=1 SERIAL=HA2EXB0E
+15:54:50Z who TB322FC/elden host=elden Linux _b upstream adb excluded (无 adb 命令)
+15:54:50Z stopped before preflight/cell query: local who-gate expected literal "Linux _b" but device-ctl who prints "在线（Linux）" and "active槽 : _b"; local script bug, lease released (status leased=0 free=1)
+15:55:00Z lease elden:droidloom74-ime-ro y700 exclusive foreground; who+pre gates OK (UTS/DT/ROOT/slot/boot_sha/Off/4)
+15:55:00Z cell adb service check: ADB_COMM_COUNT=1 LISTEN_LOOPBACK=1 LISTEN_OTHER=0 OWNER_ADB=1
+15:55:00Z stopped before parsing devices-l: local client read 4-hex length without leading OKAY for host:devices-l -> ValueError; no cell shell executed, lease released (status leased=0 free=1)

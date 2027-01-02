@@ -5,9 +5,9 @@
 
 ## 进度与下一步
 
-**2027-01-02 · 先分清默认、选中与实输。** [生产只读前置](reports/input-preflight-device-20270102.md)：在役 Stevia 与本地 overlay 一致，不是 !350 试验件。Droidloom 74 的 IME 投影声明 1 条，传感器 0 条；四项功能均未签收。[同日现连 cell 只读核查](reports/droidloom74-ime-prod-readonly-20270102.md)：默认 HostInputMethod，可用 2 项；当前选中字段和中文实输未证实。
+**2027-01-02 · 先分清默认、选中与实输。** [生产只读前置](reports/input-preflight-device-20270102.md)：在役 Stevia 与本地 overlay 一致，不是 !350 试验件。Droidloom 74 的 IME 投影声明 1 条，传感器 0 条；四项功能均未签收。[同日现连 cell 只读核查](reports/droidloom74-ime-prod-readonly-20270102.md)：默认 HostInputMethod，可用 2 项；当前选中字段和中文实输未证实。[同日选中/当前只读窗](reports/droidloom74-ime-selected-20270102.md)：cell 为 Android 17/SDK 37，`mSelectedImeId` 与 `mCurImeId` 均为 `HostInputMethod`（与默认一致），解析器单窗读全；中文候选/上屏/退格/焦点仍待独立交互窗。
 
-- **Droidloom 74**：本地脱敏解析器按 Android 17 的 `mSelectedImeId` 与 `mCurImeId` 分读选中和当前绑定，离线合成用例 19/19。下一次只读窗口在真实 cell 核对两字段，再单独交互验中文候选、上屏、退格和焦点切换。
+- **Droidloom 74**：字段级选中与当前绑定已核实。下一步另开交互窗，用非私密测试串验中文候选、提交上屏、退格和焦点切换，并回收 IME 状态。
 - **桌面**：真手指复查 0.59 数字键盘返回、语音键、收起后重弹；测 [Stevia #57](stevia-formal-ime/reports/stevia-formal-ime-57-comment-20261222.md) D-Bus 往返延迟与连续输入。[#120 外接键盘](reports/stevia-120-decision-20270101.md)仅有五组验收设计，未立项。
 
 ## 目录
