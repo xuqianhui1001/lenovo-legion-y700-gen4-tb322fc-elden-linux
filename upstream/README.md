@@ -4,6 +4,8 @@
 
 ## 进度与下一步
 
+**2027-01-03 · 补登 libssc D 当前-main 测试补丁。** `sensors-userspace/patches/libssc-sync-wait-20270102/tests-common-wait.patch`（sha256 `28382be2b98a80a0e865a47667caf38d0ca72d6c3296dc249e44594f992c8643`）与[边界/原生回归报告](../sensors-userspace/reports/libssc-sync-wait-boundary-20270102.md)登记进清单 `sensors-libssc-sync-wait` 行；`--validate` rows=50 OK，退役检查 `registered=202 unregistered=0 retirable=8`（rc=0），自检 10/10。备稿仍未署名/未投递/未上机。
+
 **2027-01-03 · 归并 1/1 回信隔离树证据。** 核完 `mail/replies-20270101` 相对主线的 7 个提交并合入：保留三封定稿（pstore v2 / DWC3 v19 暂缓合入、AW99706 v2 评审）与 `SEND.conf`、预检/复核快照及[隔离树决定记录](../kernel/upstream/reports/replies-decision-20270101.md)，主线既有 README 结构与重复的 linux-fbdev 订阅行不回流；定稿与实发副本 sha256 一致（AW99706 亦与公开稿一致）。生产实发账与三封不重发结论不变，批准台账所引展示版 `81500ffa8f`/记录 `5bce6ac18c` 保持可达；隔离 worktree 与分支已删。[kernel/upstream 进度](../kernel/upstream/README.md)已更新，layout 回归 9/9 OK。
 
 **2027-01-03 · 只读邮件线程回查。** `mailctl` 近 7 天查 Krzysztof 回信，确认 MDSS v9 1/3 于 2027-01-02T08:51:32Z 收到 `Reviewed-by`（仅 1/3，同 MID 两副本）；同日 DWC3 v19 回信已另入账。本轮无新需回帖或重发项，已登记到 [m8-mdss v9 报告](../kernel/display/reports/m8-mdss-v9-krzk-reviewed-by-20270102.md) 与系列 SENT/README。查信可用 `python3 kernel/upstream/scripts/mailctl.py query --from krzk@kernel.org --days 7 --json`；非零退出不判无信。
