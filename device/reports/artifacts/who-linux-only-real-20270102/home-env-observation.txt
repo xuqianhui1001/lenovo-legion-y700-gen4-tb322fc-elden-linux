@@ -1,0 +1,5 @@
+# utc=2027-01-02T15:58:19Z empty_home=/tmp/who-empty-home.RFWwho
+dev-lease: HA2EXB0E -> device:who-strict-hostkey (exclusive)
+who=linux_b
+rc=0
+# after=2027-01-02T15:58:20Z

@@ -1,0 +1,4 @@
+aa7479e9573b5bfdc0ed3370f500366f4a47eadc8e2b3bcd9e2278aa9c34d051  device/scripts/device-ctl
+88ea15359a413a4de5efcb92bbabf2656145771840ca7510f7370a367f5ed9c8  device/scripts/test-who-linux-only.py
+53ab3ad4e9d64eb49bd08bb848d30b183b3be3e3eed1f0c9a04b855d887c55b1  device/scripts/test-who-supervisor.py
+3f005c4c2b1a7c108c0a80d22f31401b7bdcaff2363b3de4699e18e487b8b19b  device/patches/who-linux-only/0001-device-ctl-who-linux-only.patch

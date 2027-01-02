@@ -9,7 +9,9 @@
 
 **2027-01-02 · 设备调度。** [who --linux-only](patches/who-linux-only/0001-device-ctl-who-linux-only.patch)已在本地接入 [device-ctl](scripts/device-ctl)，只查指定 SSH 目标，不回退到 adb 或 fastboot。[限定首读](scripts/test-who-linux-only.py) 32/32、[中断与后代退出](scripts/test-who-supervisor.py) 3/3、[调度](scripts/test-hw-scheduler.py) 46/46、[队列](scripts/test-hw-queue.py) 4/4 均为宿主隔离测试。旧报告的“仅验补丁副本”是前一阶段。
 
-**下一步：生产只读首窗 0/1。** 按[首窗清单](reports/hw-scheduler-decision-20270102.md#首个实机小窗的上线清单非执行指令)先验证跨入口冻结和超时退出，再持租约、桥锁核同机 Linux `_b`。同一启动内记录身份、熄屏 Off/4、远端残留、进程退出与释放；回执不明不重放。此项只验调度器，不阻塞其他真机任务。
+**2027-01-02 · 真机限定首读组件。** 在 `dev-lease` 独占与仓内桥锁下，真实只读 `who --linux-only` 返回 `who=linux_b`；无锁、漏传 `TAB`、替代目标均固定拒绝。持锁窗口内桥锁、`device-lock.sh --status` 与竞争 `dev-lease run` 均互斥，退出后租约和桥锁归零。见[真机组件验证](reports/who-linux-only-real-20270102.md)。仅为组件验证，生产首窗仍 0/1。
+
+**下一步：生产只读首窗 0/1。** 按[首窗清单](reports/hw-scheduler-decision-20270102.md#首个实机小窗的上线清单非执行指令)仍需板侧原子独占领取、续持与到期冻结，故障后全局隔离实测，以及同包 J1–4 QEMU 与独立恢复路径；满足前不接真机首窗。同一启动内记录身份、熄屏 Off/4、远端残留、进程退出与释放；回执不明不重放。此项只验调度器，不阻塞其他真机任务。
 
 ## 目录
 

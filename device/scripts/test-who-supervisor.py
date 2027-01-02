@@ -95,7 +95,10 @@ def host():
             path = HERE.parents[1] / 'patches/who-linux-only' / name
         check(path.resolve() == path and path.is_file(), 'fixture path')
         if name != 'test':
-            check(digest(path) == INPUTS[name], 'host input drift')
+            allowed = {INPUTS[name]}
+            if name == 'device-ctl':
+                allowed.add(APPLIED)
+            check(digest(path) in allowed, 'host input drift')
         cmd.extend(['--ro-bind', str(path), '/in/' + name])
     os.closerange(3, os.sysconf('SC_OPEN_MAX'))
     os.execve(cmd[0], [*cmd, 'python3', '-IBS', str(TEST), *namespaces()], {})
@@ -110,15 +113,21 @@ def prepare(host_ns):
           and not any(Path('/dev').iterdir()) and set(p.name for p in Path('/usr/bin').iterdir()) == set(TOOLS)
           and not any(shutil.which(n) for n in CLIENTS), 'unexpected guest access')
     Path('/dev/null').touch(mode=0o600, exist_ok=False)  # private scratch file, not a device
+    source = digest(Path('/in/device-ctl'))
+    check(source in (INPUTS['device-ctl'], APPLIED), 'guest input drift')
     CTL.parent.mkdir(parents=True)
     for name, expected in INPUTS.items():
         path = Path('/in', name)
         if name != PATCH:
             path = shutil.copyfile(path, CTL.with_name(name))
-        check(digest(path) == expected, 'guest input drift')
+        if name == 'device-ctl':
+            check(digest(path) in (expected, APPLIED), 'guest input drift')
+        else:
+            check(digest(path) == expected, 'guest input drift')
     CTL.chmod(0o700)
-    sp.run(['patch', '--batch', '--fuzz=0', '-p1', '-N', '-i', '/in/' + PATCH], check=True,
-           stdin=sp.DEVNULL, stdout=sp.DEVNULL, timeout=5)
+    if source == INPUTS['device-ctl']:
+        sp.run(['patch', '--batch', '--fuzz=0', '-p1', '-N', '-i', '/in/' + PATCH], check=True,
+               stdin=sp.DEVNULL, stdout=sp.DEVNULL, timeout=5)
     check(digest(CTL) == APPLIED, 'applied drift')
     sp.run(['bash', '-n', str(CTL)], check=True, timeout=5)
     for name in CLIENTS:
@@ -127,7 +136,7 @@ def prepare(host_ns):
         stub.chmod(0o700)
     print('namespaces=pid,net,user,mnt env=clean host_devices=0 real_clients=0', flush=True)
     for name, expected in INPUTS.items():
-        print(name, expected)
+        print(name, source if name == 'device-ctl' else expected)
     print('applied', APPLIED, flush=True)
 
 

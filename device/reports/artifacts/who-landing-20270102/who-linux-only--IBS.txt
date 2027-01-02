@@ -1,0 +1,4 @@
+patch 3f005c4c2b1a7c108c0a80d22f31401b7bdcaff2363b3de4699e18e487b8b19b applied aa7479e9573b5bfdc0ed3370f500366f4a47eadc8e2b3bcd9e2278aa9c34d051
+old option ignored: online adb=1; offline fastboot=2 adb=1; legacy unchanged=2
+timeout=8.020s
+limited ssh-only=14 no-client=18 adb=0 fastboot=0 leftover=0 reverse=exact worktree=applied

@@ -1,0 +1,21 @@
+# start=2027-01-02T15:58:09Z
+holder_wait_loops=1
+## dev-lease status --json
+{"ts":"2027-01-02T23:58:10+08:00","kind":"dev-lease","budget":1,"leased":1,"free":0,"leases":[{"id":"1798905489964321541-30899","owner":"device:lock-window-probe","pid":"30899","serial":"HA2EXB0E","ageSec":1,"ttl":7200,"state":"held","mode":"exclusive","resources":[],"run":true}],"queue":[]}
+## flock bridge
+bridge=busy rc=1
+## device-lock.sh --status
+BUSY (/tmp/elden-device-root_192_168_7_1.lock)
+holder pid=4148539 cmd=bash integrity/evidence/cell-e9-p0b-20270102/scripts/run-window.sh
+status_rc=0
+## competing dev-lease run
+dev-lease: HA2EXB0E held device:lock-window-probe (exclusive, pid=30899)
+competing_rc=3
+## who --linux-only clean env
+who=lock-error
+who_clean_rc=1
+holder_rc=0
+## after release
+dev-lease: 无占用
+bridge=free
+# end=2027-01-02T15:58:15Z

@@ -148,8 +148,10 @@ def guest(host_ns):
     for name, expected in BASE.items():
         path = CTL.parent / name
         shutil.copyfile('/in/' + name, path)
-        check(digest(path) == expected, 'base drift')
+        allowed = {BASE['device-ctl'], APPLIED} if name == 'device-ctl' else {expected}
+        check(digest(path) in allowed, 'base drift')
     CTL.chmod(0o700)
+    landed = digest(CTL) == APPLIED
     for file in (BRIDGE, Path('/work/other')):
         file.touch(mode=0o600, exist_ok=False)
     for name in ('ssh', 'scp', 'adb', 'fastboot'):
@@ -157,8 +159,10 @@ def guest(host_ns):
         stub = Path('/mock', name)
         stub.write_text(f'#!/bin/sh\nexec python3 -IBS /in/test client {name} "$@"\n')
         stub.chmod(0o700)
+    if landed:
+        apply(reverse=True)  # prove the landed worktree copy still reverses to exact base
     originals = [invoke(case, LIMITED, rc, legacy=True) for case, rc in [('online', 0), ('offline', 1)]]
-    apply()
+    apply()  # forward cleanly to exact applied bytes
     for i, (case, rc) in enumerate([('online', 0), ('offline', 1)]):
         check(invoke(case, ['who'], rc, legacy=True) == originals[i], 'ordinary who changed')
     print('old option ignored: online adb=1; offline fastboot=2 adb=1; legacy unchanged=2')
@@ -183,9 +187,12 @@ def guest(host_ns):
     for bridge in ('flag', 'missing', 'wrong'):
         invoke('lock', LIMITED, 1, 'lock-error', bridge=bridge)
     check(not Path('/work/logs').exists(), 'unexpected device log')
-    apply(reverse=True)
+    if landed:
+        check(digest(CTL) == APPLIED, 'worktree copy drift')
+    else:
+        apply(reverse=True)
     print(f'limited ssh-only={3 + len(malformed)} no-client={len(bad_args) + 10} adb=0 fastboot=0'
-          ' leftover=0 reverse=exact')
+          f' leftover=0 reverse=exact worktree={"applied" if landed else "base"}')
 
 
 def host():

@@ -1,0 +1,4 @@
+aa7479e9573b5bfdc0ed3370f500366f4a47eadc8e2b3bcd9e2278aa9c34d051  device/scripts/device-ctl
+cb5f43152c4eae50a8aafff4be384ae49b2026028c397caabd418eaf7d20c39c  device/scripts/lib-device-lock.sh
+98fdf5f7d7ddd7d2570bcb0d598dfc8a796050860ba52a123c3379b642788960  device/scripts/lib-ssh.sh
+3f005c4c2b1a7c108c0a80d22f31401b7bdcaff2363b3de4699e18e487b8b19b  device/patches/who-linux-only/0001-device-ctl-who-linux-only.patch

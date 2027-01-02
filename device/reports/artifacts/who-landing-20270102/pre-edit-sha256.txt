@@ -1,0 +1,3 @@
+f7a434f52f681a3a0e832b6607eaab6040adddad95e8e3e7a966ec229ddf1598  device/scripts/device-ctl
+d6a6910b30db13ae3a6949138144c4d7255c0fe2cf6a17f12cfc1a651a36c618  device/scripts/test-who-linux-only.py
+dc9b14fceb08379218c6e400d26c39c9413a029fd3cebc18b3c0cd37d8fc486e  device/scripts/test-who-supervisor.py

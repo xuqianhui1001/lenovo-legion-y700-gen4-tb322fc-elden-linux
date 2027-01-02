@@ -1,0 +1,9 @@
+test_batch_does_not_require_board_locks_or_an_empty_board (__main__.HardwareQueue.test_batch_does_not_require_board_locks_or_an_empty_board) ... ok
+test_each_selected_card_must_meet_its_own_requirements (__main__.HardwareQueue.test_each_selected_card_must_meet_its_own_requirements) ... ok
+test_inventory_uses_marker_but_explicit_selection_uses_ids (__main__.HardwareQueue.test_inventory_uses_marker_but_explicit_selection_uses_ids) ... ok
+test_labels_and_free_text_do_not_control_selection (__main__.HardwareQueue.test_labels_and_free_text_do_not_control_selection) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK

@@ -1,0 +1,51 @@
+test_board_release_unknown (__main__.Scheduler.test_board_release_unknown) ... ok
+test_board_renewal_unconfirmed_before_who (__main__.Scheduler.test_board_renewal_unconfirmed_before_who) ... ok
+test_busy_then_two_serial_windows_no_lock_during_sleep (__main__.Scheduler.test_busy_then_two_serial_windows_no_lock_during_sleep) ... ok
+test_clean_measure_does_not_hide_failed_cleanup (__main__.Scheduler.test_clean_measure_does_not_hide_failed_cleanup) ... ok
+test_concurrent_tick_kill_and_restart (__main__.Scheduler.test_concurrent_tick_kill_and_restart) ... ok
+test_critical_and_bridge_contention_backoff (__main__.Scheduler.test_critical_and_bridge_contention_backoff) ... ok
+test_detached_cli_chain_and_quiet_poll (__main__.Scheduler.test_detached_cli_chain_and_quiet_poll) ... ok
+test_drain_respects_remaining_busy_delay_over_earlier_window (__main__.Scheduler.test_drain_respects_remaining_busy_delay_over_earlier_window) ... ok
+test_drain_wakes_for_earliest_window_not_fixed_backoff (__main__.Scheduler.test_drain_wakes_for_earliest_window_not_fixed_backoff) ... ok
+test_failed_init_leaves_no_partial_schema (__main__.Scheduler.test_failed_init_leaves_no_partial_schema) ... ok
+test_future_reservation_uses_its_own_expiry (__main__.Scheduler.test_future_reservation_uses_its_own_expiry) ... ok
+test_h09_timeout_cleanup65_pins_survive (__main__.Scheduler.test_h09_timeout_cleanup65_pins_survive) ... ok
+test_incomplete_off4 (__main__.Scheduler.test_incomplete_off4) ... ok
+test_incremental_review_atomic_ack_no_blind_watermark (__main__.Scheduler.test_incremental_review_atomic_ack_no_blind_watermark) ... ok
+test_journal_failure_quarantines_before_next_job (__main__.Scheduler.test_journal_failure_quarantines_before_next_job) ... ok
+test_leaked_child_alone_prevents_next_job (__main__.Scheduler.test_leaked_child_alone_prevents_next_job) ... ok
+test_legacy_partial_init_never_reports_an_empty_inbox (__main__.Scheduler.test_legacy_partial_init_never_reports_an_empty_inbox) ... ok
+test_lock_missing_before_measure (__main__.Scheduler.test_lock_missing_before_measure) ... ok
+test_lost_contact (__main__.Scheduler.test_lost_contact) ... ok
+test_no_live_or_implicit_state_or_unreviewed_reserve (__main__.Scheduler.test_no_live_or_implicit_state_or_unreviewed_reserve) ... ok
+test_pause_cancel_expiry_budget_and_future (__main__.Scheduler.test_pause_cancel_expiry_budget_and_future) ... ok
+test_priority_bounded_by_age_and_batch_limit (__main__.Scheduler.test_priority_bounded_by_age_and_batch_limit) ... ok
+test_private_locks_no_symlink (__main__.Scheduler.test_private_locks_no_symlink) ... ok
+test_quarantine_alert_before_old_receipts (__main__.Scheduler.test_quarantine_alert_before_old_receipts) ... ok
+test_race_after_claim_spends_window_without_touching_device (__main__.Scheduler.test_race_after_claim_spends_window_without_touching_device) ... ok
+test_receipt_missing_or_sensitive (__main__.Scheduler.test_receipt_missing_or_sensitive) ... ok
+test_refuse_untrusted_plan_even_with_matching_hash (__main__.Scheduler.test_refuse_untrusted_plan_even_with_matching_hash) ... ok
+test_rename_at_closeout (__main__.Scheduler.test_rename_at_closeout) ... ok
+test_rename_before_commit_without_dup (__main__.Scheduler.test_rename_before_commit_without_dup) ... ok
+test_rename_before_measure (__main__.Scheduler.test_rename_before_measure) ... ok
+test_rename_during_original_probe (__main__.Scheduler.test_rename_during_original_probe) ... ok
+test_rename_in_measure (__main__.Scheduler.test_rename_in_measure) ... ok
+test_rename_on_claim (__main__.Scheduler.test_rename_on_claim) ... ok
+test_rename_preserves_timeout_and_cleanup (__main__.Scheduler.test_rename_preserves_timeout_and_cleanup) ... ok
+test_requires_exactly_one_control_row (__main__.Scheduler.test_requires_exactly_one_control_row) ... ok
+test_residual (__main__.Scheduler.test_residual) ... ok
+test_revocation_during_baseline_only_allows_closeout (__main__.Scheduler.test_revocation_during_baseline_only_allows_closeout) ... ok
+test_same_inode_but_no_longer_exclusive (__main__.Scheduler.test_same_inode_but_no_longer_exclusive) ... ok
+test_semantic_failure_is_local_to_the_window (__main__.Scheduler.test_semantic_failure_is_local_to_the_window) ... ok
+test_sigterm_and_restart (__main__.Scheduler.test_sigterm_and_restart) ... ok
+test_structural_preview_is_never_permission (__main__.Scheduler.test_structural_preview_is_never_permission) ... ok
+test_timeout_elapsed_not_just_rc (__main__.Scheduler.test_timeout_elapsed_not_just_rc) ... ok
+test_under_lock_recheck_before_who (__main__.Scheduler.test_under_lock_recheck_before_who) ... ok
+test_unverified_gates_and_material_change (__main__.Scheduler.test_unverified_gates_and_material_change) ... ok
+test_wrong_boot_after_test (__main__.Scheduler.test_wrong_boot_after_test) ... ok
+test_wrong_slot_no_later_action (__main__.Scheduler.test_wrong_slot_no_later_action) ... ok
+
+----------------------------------------------------------------------
+Ran 46 tests in 16.865s
+
+OK
