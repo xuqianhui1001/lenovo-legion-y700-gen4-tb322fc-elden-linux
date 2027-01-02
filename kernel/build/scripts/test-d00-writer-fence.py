@@ -17,7 +17,7 @@ D, T, check = I.D, I.T, I.check
 GUARD = P('/tmp/d00-guard.test000001')
 SEAL = GUARD / 'seal'
 ENV = {'PATH': '/mock:/usr/bin', 'LC_ALL': 'C'}
-PIN = 'a9954f2e747763688ecbdde518d88d7b9e7fa14087787dbd2ae2f84918325bf0'
+PIN = 'e48d9056909a936753bb763ed732a666e9e53d53c79d6adaa568549fcee69d3e'
 
 
 def inputs():

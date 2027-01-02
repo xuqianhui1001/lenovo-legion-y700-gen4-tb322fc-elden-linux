@@ -26,6 +26,7 @@ PATCH = B + 'patches/daily-d02/window.patch'
 LAUNCH = S + 'launch-daily-d02.py'
 EXTRA = 'distro/packaging/elden-userland/extra/'
 DISPLAY = 'kernel/display/scripts/'
+REF = 'a1725fe7e0f6'  # historical pack before the authorized identity relocation
 # Keys are filenames in the launcher's D02 manifest, not a staging list.
 SUPPORT = {
     'hooks.sh': S + 'd02-hooks.sh', 'd02-aux.sh': S + 'd02-aux.sh',
@@ -47,7 +48,11 @@ SOURCES = sorted({BASE, DIFF, FIX + 'probe.sh', FIX + 'hooks.sh', EARLY + 'H09/p
                   OLD + 'inputs.sha256', OLD + 'guard.sh.txt', OLD + 'sensor.sh.txt', PATCH, LAUNCH,
                   *SUPPORT.values()})
 # SHA256 of sorted '<sha256>  <repo-relative path>\n' rows, including consumers.
-PIN = 'c9f34228fb3e6bda0a60b137c37aaf12cf40efbe22aad6b41761013f312a8e55'
+# HISTORICAL_PIN covers REF byte-for-byte; PIN is the current reviewed pack with
+# the authorized repository_root() relocation in identity.py.
+HISTORICAL_PIN = 'c9f34228fb3e6bda0a60b137c37aaf12cf40efbe22aad6b41761013f312a8e55'
+PIN = '97eaf01f2ba377effffc3da56fb91c9fa434be371afda706d7fd33f9f28cc0e3'
+HAPTICD_BUILD_SHA256 = 'aca55cb143fd0506991e8031fe059b8213f8fc7f5a3e08fa0eef34d645a47bf3'
 REFERENCE = '551c1dca9d626c3f274f1110fcf47d18b57cbc4a8670a9833eae47aa9ec85299'
 ENV = {'PATH': '/usr/bin:/bin', 'LC_ALL': 'C', 'GIT_NO_LAZY_FETCH': '1',
        'GIT_NO_REPLACE_OBJECTS': '1', 'GIT_TERMINAL_PROMPT': '0'}
@@ -150,8 +155,11 @@ def inspect(src, historical, window):
                    b'not a sandbox rehearsal', b"ENV.get('D02_RECOVER') == 'offline-only'", b'Round(1).resume()'):
         need(marker in window, 'window contract changed')
     need(b'/in/mock.py operator' in src[SUPPORT['d02-dpms-window.sh']], 'reassess operator')
-    need(b"Path(__file__).resolve().parents[3] / 'device/backup'" in src[SUPPORT['identity.py']],
-         'reassess identity lookup')
+    identity = src[SUPPORT['identity.py']]
+    need(b'def repository_root' in identity and b"env.get('REPO_ROOT')" in identity and
+         b"root / 'device/backup'" in identity and
+         b"kernel/wifi-bt/scripts/elden-bt-identity.py" in identity and
+         b'parents[3]' not in identity, 'reassess identity lookup')
     need(b"['--check', 'D02'], ['--rehearse', 'D02']" in src[LAUNCH] and
          b"'ENV', 'D02_RECOVER'" in src[LAUNCH], 'reassess launch and recovery modes')
     rows = {}
@@ -161,7 +169,7 @@ def inspect(src, historical, window):
             continue
         path = SUPPORT[name]
         status = {'identity.py': 'source only: repo-relative private lookup',
-                  'hapticd': 'source only: needs reviewed AArch64 build',
+                  'hapticd': 'source only: reproducible AArch64 build matches MANIFEST',
                   'd02-dpms-window.sh': 'sandbox only: mock operator',
                   'hooks.sh': 'sandbox only: uninstrumented'}.get(name, 'tracked source')
         digest = sha(src[path])
@@ -171,13 +179,16 @@ def inspect(src, historical, window):
         if path.startswith(FIX):
             status, digest = 'vk218 substitution', sha(historical['D01/' + name])
         rows[name] = dict(source=path, status=status, review_sha256=digest)
+        if name == 'hapticd':
+            rows[name]['build_sha256'] = HAPTICD_BUILD_SHA256
     return rows
 
 
 def build(src, work):
     need(sorted(src) == SOURCES, 'unexpected source set')
     hashes = {n: sha(src[n]) for n in SOURCES}
-    need(sha(''.join(f'{h}  {n}\n' for n, h in hashes.items()).encode()) == PIN, 'source pin drift')
+    need(sha(''.join(f'{h}  {n}\n' for n, h in hashes.items()).encode()) == PIN,
+         'source pin drift')
     old, window, ref = reconstruct(src, work)
     inventory = inspect(src, old, window)
     texts = {'H09/window.sh': window, 'D00/probe.sh': old['D00/probe.sh'],

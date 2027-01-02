@@ -8,7 +8,7 @@
 
 **2027-01-02 · 日用先验恢复，再验功能。** vk218 [旧批 D01 三次起返](build/reports/artifacts/daily-elden-20261231T090126Z/D01/result.md)通过，但[日用仅签收 15/22](build/reports/daily-d02-window-20270101.md)。换执行器后另开 RUN，不续填旧表。
 
-1. **离线准备。** 本地已将 D00 和 D02 的窗口与清单分开，解决了[H09 输入冲突](build/reports/daily-h09-review-20270102.md)，两项前检各 1/1；补了槽位命令退出码检查和复制后的身份程序定位。还要补 D02 实机探针、交叉构建 hapticd，验证失联后的[独立恢复](build/reports/daily-d00-window-20270102.md)；本机进程退场不证明对端已恢复。
+1. **离线准备。** D00 和 D02 的窗口与清单已分开，解决了[H09 输入冲突](build/reports/daily-h09-review-20270102.md)，两项前检各 1/1；槽位命令退出码检查和复制后的身份程序定位已补，hapticd 交叉构建与身份迁址已纳入[H09 审阅 v2](build/reports/daily-h09-review-v2-20270102.md)。还剩 D02 非桩探针与真实操作者绑定、失联后的[独立恢复实证](build/reports/daily-d00-window-20270102.md)；本机进程退场不证明对端已恢复。
 2. **同一候选上机。** 重新固定 H09、镜像和整套模块，同包 QEMU 通过后按[验收表](build/drafts/vk214-daily-acceptance.md)走 D00 生产基线与恢复 **0/4** → D01 独立 RAM 起返 **0/3** → [D02](daily-next/display-input/README.md) 灭亮 **0/20**、渲染、亮度和实体触控。随后验 [D03 音频与双马达](daily-next/audio-haptics/README.md)、[D04 双无线](wifi-bt/reports/vk218-bt-peri-20261231.md)、D05 电源温控和双口 USB/DP、[D06 双摄与 Iris](daily-next/media/README.md)、[D07 传感器](daily-next/platform/README.md)与 Binder/存储、[D08 真挂起五轮](daily-next/suspend/README.md)，再做 R00 独立复核。D09 性能另计。
 
 | 独立工作 | 已知结果与下一步 |

@@ -1,0 +1,33 @@
+OFFLINE ONLY; no device, lease, scheduler, real SSH or new RUN.
+
+hapticd cross-build (two fresh temp dirs, same recipe):
+  aarch64-linux-gnu-gcc -static -O2 -Wall -Wextra -o <dir>/h kernel/haptics/scripts/elden-hapticd.c
+  aarch64-linux-gnu-strip <dir>/h
+  sha256sum <dir1>/h <dir2>/h device/out/hapticd/elden-hapticd
+  -> aca55cb143fd0506991e8031fe059b8213f8fc7f5a3e08fa0eef34d645a47bf3 (all 3, cmp equal)
+  MANIFEST.tsv line: /usr/local/bin/elden-hapticd elf aca55cb143fd0506991e8031fe059b8213f8fc7f5a3e08fa0eef34d645a47bf3 729312 755
+
+H09 review v2:
+  python3 -IB kernel/build/scripts/prepare-daily-h09-review.py h09-review-local02
+  device/out/h09-review-local02/review.json sha256 c1d1152502fdc36b115650056c03df16cc907af461ebcba98f610bb66b06fd91
+  source_pin 97eaf01f2ba377effffc3da56fb91c9fa434be371afda706d7fd33f9f28cc0e3
+  historical_pin (REF a1725fe7e0f6) c9f34228fb3e6bda0a60b137c37aaf12cf40efbe22aad6b41761013f312a8e55
+  d02_required/identity.py 07c50ca06aa2ac7ca09c56f835c48e6be045c5e564063eadd0cb240e6ee4230e
+  d02_required/hapticd build_sha256 aca55cb143fd0506991e8031fe059b8213f8fc7f5a3e08fa0eef34d645a47bf3
+
+Python review/gate regressions:
+  python3 -IB  kernel/build/scripts/test-daily-h09-review.py  -> 10 tests OK
+  python3 -IOB kernel/build/scripts/test-daily-h09-review.py  -> 10 tests OK
+  python3 -IB  kernel/build/scripts/test-d00-h09-unify.py      -> same-h09 D00=1 D02=1 conflict=0
+  python3 -IB  kernel/build/scripts/test-daily-d02-identity.py -> identity-root source=1 copied=1 explicit=1 invalid=3
+  python3 -IB  kernel/build/scripts/test-d00-sensor-slot.py    -> 2/2 pass
+  python3 -IB  kernel/build/scripts/test-d00-sensor-remove-slot.py -> remove-slot=37 rc=65 query=1 preserved=3
+  python3 -IB  kernel/build/scripts/test-d00-writer-fence.py   -> inputs pin e48d9056...
+  python3 -IB  kernel/build/scripts/test-d00-stage-admission.py -> 3/3 pass
+  python3 -IB  kernel/build/scripts/test-d00-inflight.py       -> pass
+  python3 -IB  kernel/build/scripts/test-daily-d00.py          -> pass
+
+Pin resync reason: device commit 49e5af74a3 changed device-ctl and lib-device-lock.sh
+(quarantine entry guard) after the previous 18-input pin a9954f2e; new pin covers
+those two authorized changes. test-d00-stage-admission's pin for test-d00-writer-fence.py
+updated accordingly.
