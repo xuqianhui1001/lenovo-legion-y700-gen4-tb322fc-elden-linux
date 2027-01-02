@@ -33,3 +33,10 @@ CONFIG_FTRACE=y
 CONFIG_KPROBES=y
 CONFIG_KRETPROBES=y
 CONFIG_KPROBE_EVENTS=y
+
+# Commercial SM8750 Secure Boot guard: upstream 7.5 sm8750.dtsi added
+# watchdog@16410000 (qcom,kpss-wdt), whose MMIO read triggers an immediate
+# TZ/XPU PSHOLD hard reset on Lenovo Y700 Gen4. Also match proven vk189/v19
+# arm64 BTI setting.
+# CONFIG_QCOM_WDT is not set
+# CONFIG_ARM64_BTI_KERNEL is not set
