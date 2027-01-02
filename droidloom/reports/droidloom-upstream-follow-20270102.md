@@ -116,5 +116,5 @@ cargo test --locked -p droidloom-wayland --bin droidloom-wayland text_input::tes
 | `issue-*.tsv`、`comment-206.txt`、`involves-us.tsv`、`issues-since-1228.tsv`、`recent-comments.tsv` | 关注 issue 状态、#206 收口评论、涉我方列表、12-28 后 issue 扫描 |
 | `keep-surface-76.txt` | `held`/`key_target`/debian/sensors grep 与 74..76 相关文件日志 |
 | `preflight-76.txt`、`preflight-76-diffstat.txt` | 0002/0003 对干净 76 树的 check/apply 与 diffstat |
-| `test-76-text-input.log`、`test-76-wayland-all.log` | 打补丁 76 的 `text_input::tests` 12/12 与全 wayland 单测 143 passed / 0 failed / 2 ignored |
+| `test-76-text-input.txt`、`test-76-wayland-all.txt` | 打补丁 76 的 `text_input::tests` 12/12 与全 wayland 单测 143 passed / 0 failed / 2 ignored |
 | `packages-assets.tsv`、`aarch64-74-76-assets.tsv`、`runtime-76-pkginfo.txt`、`image-76-pkginfo.txt`、`runtime-76-bins.txt` | packages release 资产、aarch64 74–76 件与 SHA、76 runtime/image `.PKGINFO`（image 的 `depend = droidloom-base=0.1.0-75`）、9 件 GLIBC/sha |

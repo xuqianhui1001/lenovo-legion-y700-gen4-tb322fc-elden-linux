@@ -1,0 +1,167 @@
+warning: methods `test_text` and `test_publish` are never used
+   --> graphics/droidloom-wayland/src/clipboard/mod.rs:112:12
+    |
+110 | impl Clipboard {
+    | -------------- methods in this implementation
+111 |     #[cfg(test)]
+112 |     pub fn test_text(&self) -> Option<&str> {
+    |            ^^^^^^^^^
+...
+118 |     pub fn test_publish(&mut self, text: &str) {
+    |            ^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `droidloom-wayland` (bin "droidloom-wayland" test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.36s
+     Running unittests src/main.rs (target/debug/deps/droidloom_wayland-b95e3dcca3da73e2)
+
+running 145 tests
+test activation::tests::latest_destination_wins_over_late_token_replies ... ok
+test activation::tests::new_task_waits_for_its_first_commit_and_coalesces_duplicate_launchers ... ok
+test activation::tests::closing_and_reconnecting_invalidate_outstanding_and_unmapped_tokens ... ok
+test controllers::tests::host_controllers ... ignored, reads the host's input devices
+test colour::tests::dataspaces_name_their_colour ... ok
+test colour::tests::video_matrices_follow_the_dataspace ... ok
+test controllers::tests::requests_match_the_kernel_macros ... ok
+test density::tests::an_output_of_its_own_wins_over_every_output ... ok
+test density::tests::nothing_set_takes_the_default ... ok
+test clipboard::tests::superseded_transfer_and_special_files_never_publish ... ok
+test clipboard::tests::replacing_queued_clipboard_work_keeps_only_latest ... ok
+test fence_wakeup::tests::other_registration_failures_propagate_and_can_retry ... ok
+test clipboard::wire::tests::partial_and_oversized_payloads_fail_without_publishing ... ok
+test density::tests::out_of_range_leaves_android_alone ... ok
+test fence_wakeup::tests::unsupported_registration_is_not_retried_on_every_frame ... ok
+test frame_timeline::tests::epoch_aborts_old_work_and_requires_a_fresh_grant ... ok
+test frame_timeline::tests::expired_and_regressing_grants_never_relabel_or_burst ... ok
+test frame_timeline::tests::portable_mode_has_no_grant_dependency_and_exact_loss_pauses ... ok
+test clipboard::tests::native_text_html_and_file_urls_preserve_content_and_names ... ok
+test frame_timeline::tests::unchanged_work_and_configure_discards_have_terminal_accounting ... ok
+test gpu_layouts::tests::every_render_node_answers ... ignored, needs the host's GPUs
+test frame_timeline::tests::absent_extension_keeps_ordinary_surface_commits ... ok
+test frame_timeline::tests::a_disarmed_timeline_shows_frames_at_once_and_drops_its_offer ... ok
+test imports::tests::async_imports_complete_out_of_order_with_their_original_identities ... ok
+test imports::tests::legacy_import_resumes_requests_only_after_its_own_callback ... ok
+test frame_timeline::tests::scene_and_composed_feedback_share_idempotent_teardown_accounting ... ok
+test imports::tests::retiring_a_stream_drops_every_pending_import_resource ... ok
+test fence_wakeup::tests::reuse_clears_old_notifications_but_preserves_immediate_new_ones ... ok
+test frame_timeline::tests::wire_grants_keep_their_identity_and_target_precedes_the_surface_commit ... ok
+test input::tests::disconnect_replays_power_on_the_new_connection_and_has_no_idle_write_wakeup ... ok
+test input::tests::cancel_after_two_completed_down_records_retires_all_contacts_and_mouse ... ok
+test input::tests::controllers_and_their_focus_are_handed_over_again_on_each_connection ... ok
+test input::tests::handoff_transfers_the_writer_and_does_not_retain_a_composer_duplicate ... ok
+test input::tests::fractional_scale_pointer_ids_and_original_incarnations_survive_focus_changes ... ok
+test input::tests::power_off_retires_contacts_and_pointer_then_accepts_a_fresh_down ... ok
+test input::tests::duplicate_and_invalid_downs_disconnect_without_phantom_contacts_then_recover ... ok
+test input::tests::scroll_is_scaled_to_buffer_pixels_and_keeps_its_notches ... ok
+test input::tests::stylus_frames_are_scaled_and_cancelled_where_android_shows_the_pen ... ok
+test input::tests::route_retirement_cancels_shared_display_routes_and_pointer_but_not_other_displays ... ok
+test input_time::tests::each_stream_is_non_decreasing ... ok
+test input_time::tests::foreign_clocks_and_early_boot_fall_back_to_receipt ... ok
+test input_time::tests::full_times_pair_with_their_events_in_order ... ok
+test input_time::tests::millisecond_times_extend_to_nanoseconds_before_receipt ... ok
+test input_time::tests::full_times_replace_milliseconds ... ok
+test input_time::tests::times_unwrap_across_the_32_bit_millisecond_boundary ... ok
+test keep_running::tests::only_a_listed_app_away_from_denial_keeps_running ... ok
+test keyboard_layout::tests::a_layout_android_lacks_types_as_us_and_no_name_gives_nothing ... ok
+test keyboard_layout::tests::each_group_takes_its_layout_in_either_name_form ... ok
+test keyboard_layout::tests::options_are_not_layouts ... ok
+test keyboard_layout::tests::variants_choose_the_layout ... ok
+test keys::tests::a_remapped_caps_lock_is_escape ... ok
+test keys::tests::a_virtual_keyboards_backspace_is_backspace ... ok
+test keys::tests::printable_keys_keep_their_raw_code ... ok
+test layers::tests::a_frame_counts_from_when_its_app_finishes_it ... ok
+test layers::tests::a_frame_for_every_refresh_goes_before_its_app_finishes_it ... ok
+test layers::tests::an_app_out_of_buffers_is_not_held_to_the_rate_its_waits_impose ... ok
+test layers::tests::an_app_with_a_buffer_left_keeps_its_own_rate ... ok
+test layers::tests::composed_backing_requires_proven_opaque_coverage_of_the_entire_task ... ok
+test input::tests::backpressure_keeps_fifo_order_and_wakes_for_writability_only_while_queued ... ok
+test layers::tests::lane_frames_wait_for_their_desired_present_time ... ok
+test layers::tests::lane_frames_wait_behind_a_frame_sent_to_surfaceflinger ... ok
+test layers::tests::lane_layout_uses_parked_scene_when_commit_is_waiting ... ok
+test layers::tests::root_backing_preserves_task_aspect_through_resize_and_rotation ... ok
+test input::tests::capability_or_seat_retirement_orders_cancel_after_queued_downs ... ok
+test layers::tests::rotating_producer_buffers_preserves_wayland_geometry ... ok
+test layers::tests::solid_buffer_transitions_restore_the_correct_viewport_source ... ok
+test layers::tests::untimed_frames_keep_the_apps_whole_number_of_refreshes ... ok
+test layers::update_tests::damage_counts_only_against_the_read_the_view_shows_in_place ... ok
+test links::tests::a_card_from_android_names_no_file ... ok
+test input::tests::overflow_cancels_the_connection_and_stale_handoffs_cannot_rebind_it ... ok
+test layers::update_tests::geometry_changes_commit_without_replacing_the_read_identity ... ok
+test links::tests::contacts_are_told_from_web_links ... ok
+test layers::update_tests::reused_allocation_with_a_new_ticket_still_attaches_damages_and_commits ... ok
+test layers::update_tests::replacement_scene_keeps_old_roles_alive_until_synchronized_state_applies ... ok
+test links::tests::only_web_addresses_are_opened ... ok
+test layers::update_tests::unsuccessful_update_does_not_cache_uncommitted_geometry_or_content ... ok
+test links::tests::a_link_reaches_the_wayland_loop ... ok
+test media::tests::bus_names_follow_the_package ... ok
+test layers::update_tests::color_and_buffer_solid_transitions_commit_and_hiding_invalidates_both_kinds ... ok
+test output_power_test::monitor_failure_keeps_internal_display_running_and_destroys_control_once ... ok
+test output_power_test::output_removal_before_failed_event_ignores_the_late_failure ... ok
+test push::tests::prefers_phonewave_distributor ... ok
+test readiness::tests::bounded_request_turn_preserves_import_resume_and_cross_window_config ... ok
+test notifications::tests::rejects_unbounded_or_invalid_frames ... ok
+test output_power_test::unsupported_power_control_or_unknown_mode_does_not_mean_screen_off ... ok
+test readiness::tests::disconnect_schedules_request_drain_without_another_write ... ok
+test readiness::tests::error_readiness_schedules_owner_but_never_drains_an_unsignalled_eventfd ... ok
+test readiness::tests::removing_a_window_cancels_queued_work_and_all_fallback_watches ... ok
+test readiness::tests::unrelated_wakeups_cannot_postpone_the_release_fallback ... ok
+test resize::tests::burst_replaces_intermediate_sizes_and_keeps_windows_independent ... ok
+test resize::tests::close_cancels_resize_before_allocation_and_removal_cancels_wakeup ... ok
+test resize::tests::return_to_applied_geometry_skips_pool_but_preserves_final_persistence ... ok
+test resize::tests::scale_and_initial_configure_order_produce_one_final_geometry ... ok
+test resize::tests::scale_updates_preserve_pending_size_and_scale_only_uses_applied_size ... ok
+test resize::tests::unspecified_axes_inherit_pending_size_before_applied_size ... ok
+test scroll::tests::a_notch_is_64_dp_at_the_task_density ... ok
+test scroll::tests::a_touchpad_moves_content_as_far_as_the_fingers ... ok
+test scroll::tests::a_wheel_notch_down_is_one_android_notch_down ... ok
+test scroll::tests::events_of_one_frame_add_up ... ok
+test tablet::tests::hover_has_distance_and_contact_has_pressure ... ok
+test tablet::tests::tilt_is_hundredths_of_a_degree_within_the_horizon ... ok
+test tests::an_output_scale_comes_from_its_logical_size ... ok
+test tests::android_canvas_uses_oriented_physical_output_pixels ... ok
+test tests::clipboard_deadline_wakes_even_without_socket_traffic ... ok
+test tests::contact_retirement_clears_shared_task_routes_pointer_and_deferred_touches ... ok
+test tests::display_power_sleeps_only_when_all_outputs_are_known_off ... ok
+test tests::fractional_scale_rejects_invalid_or_oversized_dimensions ... ok
+test tests::fractional_scale_rounds_logical_dimensions_to_physical_pixels ... ok
+test tests::idle_wait_has_no_periodic_timer ... ok
+test tests::presentation_timing_uses_host_values_and_refresh_fallback ... ok
+test tests::refresh_tracks_surface_membership_presentation_moves_and_mode_changes ... ok
+test tests::touch_drag_releases_at_latest_position_independently_per_finger ... ok
+test tests::touch_tap_releases_at_down_position_without_motion ... ok
+test text_input::tests::android_editor_purposes_capitalization_and_password_privacy ... ok
+test text_input::tests::android_enter_actions_distinguish_search_submit_and_chat_newline ... ok
+test layers::update_tests::animated_peer_sends_no_requests_for_unchanged_buffer_or_solid_children ... ok
+test text_input::tests::a_done_alone_removes_the_preedit_once ... ok
+test clipboard::tests::a_source_writing_the_image_before_the_text_does_not_stall ... ok
+test text_input::tests::showing_an_existing_editor_does_not_reenable_it ... ok
+test text_input::tests::another_editor_does_not_inherit_a_preedit ... ok
+test text_input::tests::dismissal_is_session_bound_idempotent_and_does_not_submit_text ... ok
+test text_input::tests::edits_are_committed_as_one_session_bound_transaction ... ok
+test titles::tests::relative_or_missing_homes_fall_back_to_the_package ... ok
+test text_input::tests::t38_withholds_disable_while_entered_and_holds_state ... ok
+test widgets::tests::base64_decoder_round_trips_and_rejects_malformed ... ok
+test text_input::tests::surrounding_text_updates_keep_in_flight_edits_within_the_same_lifecycle ... ok
+test widgets::tests::decodes_native_endian_sizes_pairs ... ok
+test widgets::tests::parses_provider_package_from_kind ... ok
+test widgets::tests::scale_and_dpi_math_matches_denial_logical_units ... ok
+test notifications::tests::transient_notices_reach_the_host_as_transient ... ok
+test notifications::tests::the_host_sounds_for_what_android_would_sound_for ... ok
+test notifications::tests::launcher_activity_names_the_droidloom_desktop_entry_and_groups_cross ... ok
+test layers::update_tests::changing_layer_ids_reuses_a_bounded_pool_and_hidden_views_do_not_resurrect ... ok
+test notifications::tests::deltas_require_sync_and_stale_removal_cannot_delete_newer_versions ... ok
+test text_input::tests::fragmented_editor_records_wait_for_the_complete_message ... ok
+test controllers::tests::only_event_nodes_that_are_controllers_open_and_removal_is_reported_once ... ok
+test titles::tests::titles_come_from_the_catalog_entry_of_the_package ... ok
+test text_input::tests::old_done_or_changed_android_editor_never_receives_text ... ok
+test text_input::tests::submit_action_is_forwarded_in_done_transaction ... ok
+test clipboard::wire::tests::text_html_and_binary_round_trip_with_bounded_chunks ... ok
+test readiness::tests::kernel_readiness_selects_one_window_among_idle_streams ... ok
+test push::tests::roundtrips_android_push_over_private_dbus ... ok
+test media::tests::android_sessions_become_mpris_players ... ok
+test widgets::tests::writes_manifest_and_preview_atomically_with_0600_mode ... ok
+test notifications::tests::dbus_and_android_socket_lifecycle ... ok
+
+test result: ok. 143 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 1.20s
+

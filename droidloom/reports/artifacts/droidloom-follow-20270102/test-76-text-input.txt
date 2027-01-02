@@ -1,0 +1,213 @@
+info: syncing channel updates for 1.93.0-x86_64-unknown-linux-gnu
+info: latest update on 2026-01-22 for version 1.93.0 (254b59607 2026-01-19)
+info: downloading 5 components
+warn: the missing active toolchain `1.93.0-x86_64-unknown-linux-gnu` has been auto-installed
+warn: this might cause rustup commands to take longer time to finish than expected
+info: you may opt out with `RUSTUP_AUTO_INSTALL=0` or `rustup set auto-install disable`
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.24
+   Compiling libc v0.2.188
+   Compiling cfg-if v1.0.4
+   Compiling rustix v1.1.4
+   Compiling bitflags v2.13.1
+   Compiling linux-raw-sys v0.12.1
+   Compiling autocfg v1.5.1
+   Compiling serde_core v1.0.229
+   Compiling serde v1.0.229
+   Compiling pkg-config v0.3.33
+   Compiling smallvec v1.15.2
+   Compiling find-msvc-tools v0.1.9
+   Compiling shlex v2.0.1
+   Compiling log v0.4.33
+   Compiling crossbeam-utils v0.8.22
+   Compiling pin-project-lite v0.2.17
+   Compiling stable_deref_trait v1.2.1
+   Compiling memchr v2.8.3
+   Compiling downcast-rs v1.2.1
+   Compiling thiserror v2.0.19
+   Compiling scoped-tls v1.0.1
+   Compiling winnow v1.0.4
+   Compiling parking v2.2.1
+   Compiling hashbrown v0.17.1
+   Compiling fastrand v2.5.0
+   Compiling equivalent v1.0.2
+   Compiling libloading v0.8.9
+   Compiling futures-core v0.3.33
+   Compiling wayland-client v0.31.14
+   Compiling toml_datetime v1.1.1+spec-1.1.0
+   Compiling version_check v0.9.5
+   Compiling futures-io v0.3.33
+   Compiling drm-sys v0.8.1
+   Compiling cc v1.3.0
+   Compiling dlib v0.5.3
+   Compiling litemap v0.8.2
+   Compiling writeable v0.6.3
+   Compiling rustix v0.38.44
+   Compiling icu_normalizer_data v2.1.1
+   Compiling endi v1.1.1
+   Compiling drm-fourcc v2.2.0
+   Compiling linux-raw-sys v0.9.4
+   Compiling futures-lite v2.6.1
+   Compiling icu_properties_data v2.1.2
+   Compiling typenum v1.20.1
+   Compiling zmij v1.0.23
+   Compiling once_cell v1.21.4
+   Compiling linux-raw-sys v0.4.15
+   Compiling slab v0.4.12
+   Compiling serde_json v1.0.151
+   Compiling async-task v4.7.1
+   Compiling getrandom v0.4.3
+   Compiling xcursor v0.3.10
+   Compiling atomic-waker v1.1.2
+   Compiling gbm-sys v0.4.0
+   Compiling generic-array v0.14.7
+   Compiling itoa v1.0.18
+   Compiling memoffset v0.9.1
+   Compiling async-io v2.6.0
+   Compiling arrayref v0.3.9
+   Compiling cursor-icon v1.2.0
+   Compiling strict-num v0.1.1
+   Compiling ttf-parser v0.25.1
+   Compiling piper v0.2.5
+   Compiling concurrent-queue v2.5.0
+   Compiling tracing-core v0.1.36
+   Compiling quick-xml v0.39.4
+   Compiling utf8_iter v1.0.4
+   Compiling wayland-sys v0.31.11
+   Compiling smithay-client-toolkit v0.20.0
+   Compiling ab_glyph_rasterizer v0.1.10
+   Compiling ash v0.38.0+1.3.281
+   Compiling arrayvec v0.7.9
+   Compiling hex v0.4.3
+   Compiling indexmap v2.14.0
+   Compiling event-listener v5.4.1
+   Compiling cpufeatures v0.2.17
+   Compiling percent-encoding v2.3.2
+   Compiling ordered-stream v0.2.0
+   Compiling droidloom-host-contacts v0.1.0 (/home/xuqianhui/y700-elden/droidloom/reports/artifacts/droidloom-follow-20270102/preflight-76/src/runtime/droidloom-host-contacts)
+   Compiling droidloom-input-protocol v0.1.0 (/home/xuqianhui/y700-elden/droidloom/reports/artifacts/droidloom-follow-20270102/preflight-76/src/graphics/droidloom-input-protocol)
+   Compiling form_urlencoded v1.2.2
+   Compiling event-listener-strategy v0.5.4
+   Compiling async-channel v2.5.0
+   Compiling async-lock v3.4.2
+   Compiling async-broadcast v0.7.2
+   Compiling syn v2.0.119
+   Compiling syn v3.0.2
+   Compiling blocking v1.6.2
+   Compiling async-executor v1.14.0
+   Compiling toml_parser v1.1.2+spec-1.1.0
+   Compiling wayland-backend v0.3.15
+   Compiling errno v0.3.14
+   Compiling droidloom-cpu-placement v0.1.0 (/home/xuqianhui/y700-elden/droidloom/reports/artifacts/droidloom-follow-20270102/preflight-76/src/runtime/droidloom-cpu-placement)
+   Compiling memmap2 v0.9.11
+   Compiling wayland-scanner v0.31.10
+   Compiling signal-hook-registry v1.4.8
+   Compiling toml_edit v0.25.13+spec-1.1.0
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling digest v0.10.7
+   Compiling droidloom-timing v0.1.0 (/home/xuqianhui/y700-elden/droidloom/reports/artifacts/droidloom-follow-20270102/preflight-76/src/runtime/droidloom-timing)
+   Compiling sha2 v0.10.9
+   Compiling proc-macro-crate v3.5.0
+   Compiling owned_ttf_parser v0.25.1
+   Compiling uuid v1.24.0
+   Compiling ab_glyph v0.2.32
+   Compiling serde_derive v1.0.229
+   Compiling thiserror-impl v2.0.19
+   Compiling async-trait v0.1.91
+   Compiling serde_repr v0.1.21
+   Compiling droidloom-surface-bridge v0.1.0 (/home/xuqianhui/y700-elden/droidloom/reports/artifacts/droidloom-follow-20270102/preflight-76/src/graphics/droidloom-surface-bridge)
+   Compiling synstructure v0.13.2
+   Compiling zerovec-derive v0.11.3
+   Compiling bytemuck_derive v1.11.0
+   Compiling displaydoc v0.2.5
+   Compiling enumflags2_derive v0.7.12
+   Compiling tracing-attributes v0.1.31
+   Compiling async-recursion v1.1.1
+   Compiling zerofrom-derive v0.1.7
+   Compiling yoke-derive v0.8.2
+   Compiling zvariant_utils v3.5.0
+   Compiling enumflags2 v0.7.12
+   Compiling droidloom-transport v0.1.0 (/home/xuqianhui/y700-elden/droidloom/reports/artifacts/droidloom-follow-20270102/preflight-76/src/graphics/droidloom-transport)
+   Compiling droidloom-contracts v0.1.0 (/home/xuqianhui/y700-elden/droidloom/reports/artifacts/droidloom-follow-20270102/preflight-76/src/runtime/droidloom-contracts)
+   Compiling polling v3.11.0
+   Compiling drm-ffi v0.9.1
+   Compiling tempfile v3.27.0
+   Compiling zerofrom v0.1.7
+   Compiling bytemuck v1.25.2
+   Compiling tracing v0.1.44
+   Compiling yoke v0.8.2
+   Compiling droidloom-window-policy v0.1.0 (/home/xuqianhui/y700-elden/droidloom/reports/artifacts/droidloom-follow-20270102/preflight-76/src/runtime/droidloom-window-policy)
+   Compiling zerovec v0.11.6
+   Compiling zerotrie v0.2.4
+   Compiling droidloom-denial-protocol v0.1.0 (/home/xuqianhui/y700-elden/droidloom/reports/artifacts/droidloom-follow-20270102/preflight-76/src/graphics/droidloom-denial-protocol)
+   Compiling drm v0.14.1
+   Compiling xkeysym v0.2.1
+   Compiling tiny-skia-path v0.12.0
+   Compiling zvariant_derive v5.13.1
+   Compiling async-signal v0.2.14
+   Compiling async-process v2.5.0
+   Compiling droidloom-denial-ipc v0.1.0 (/home/xuqianhui/y700-elden/droidloom/reports/artifacts/droidloom-follow-20270102/preflight-76/src/graphics/droidloom-denial-ipc)
+   Compiling tinystr v0.8.3
+   Compiling potential_utf v0.1.5
+   Compiling icu_collections v2.1.1
+   Compiling icu_locale_core v2.1.1
+   Compiling xkbcommon v0.8.0
+   Compiling tiny-skia v0.12.0
+   Compiling zvariant v5.13.1
+   Compiling wayland-server v0.31.13
+   Compiling wayland-csd-frame v0.3.0
+   Compiling droidloom-syncobj v0.1.0 (/home/xuqianhui/y700-elden/droidloom/reports/artifacts/droidloom-follow-20270102/preflight-76/src/graphics/droidloom-syncobj)
+   Compiling icu_provider v2.1.1
+   Compiling droidloom-denial-endpoint v0.1.0 (/home/xuqianhui/y700-elden/droidloom/reports/artifacts/droidloom-follow-20270102/preflight-76/src/graphics/droidloom-denial-endpoint)
+   Compiling icu_properties v2.1.2
+   Compiling icu_normalizer v2.1.1
+   Compiling wayland-cursor v0.31.14
+   Compiling wayland-protocols v0.32.13
+   Compiling gbm v0.18.0
+   Compiling idna_adapter v1.2.1
+   Compiling zbus_names v4.3.4
+   Compiling idna v1.1.0
+   Compiling url v2.5.8
+   Compiling zbus_macros v5.18.0
+   Compiling zbus v5.18.0
+   Compiling wayland-protocols-experimental v20250721.0.1
+   Compiling wayland-protocols-wlr v0.3.12
+   Compiling wayland-protocols-misc v0.3.12
+   Compiling sctk-adwaita v0.11.1
+   Compiling droidloom-wayland v0.1.0 (/home/xuqianhui/y700-elden/droidloom/reports/artifacts/droidloom-follow-20270102/preflight-76/src/graphics/droidloom-wayland)
+warning: methods `test_text` and `test_publish` are never used
+   --> graphics/droidloom-wayland/src/clipboard/mod.rs:112:12
+    |
+110 | impl Clipboard {
+    | -------------- methods in this implementation
+111 |     #[cfg(test)]
+112 |     pub fn test_text(&self) -> Option<&str> {
+    |            ^^^^^^^^^
+...
+118 |     pub fn test_publish(&mut self, text: &str) {
+    |            ^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `droidloom-wayland` (bin "droidloom-wayland" test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.26s
+     Running unittests src/main.rs (target/debug/deps/droidloom_wayland-b95e3dcca3da73e2)
+
+running 12 tests
+test text_input::tests::android_enter_actions_distinguish_search_submit_and_chat_newline ... ok
+test text_input::tests::android_editor_purposes_capitalization_and_password_privacy ... ok
+test text_input::tests::showing_an_existing_editor_does_not_reenable_it ... ok
+test text_input::tests::another_editor_does_not_inherit_a_preedit ... ok
+test text_input::tests::edits_are_committed_as_one_session_bound_transaction ... ok
+test text_input::tests::dismissal_is_session_bound_idempotent_and_does_not_submit_text ... ok
+test text_input::tests::a_done_alone_removes_the_preedit_once ... ok
+test text_input::tests::old_done_or_changed_android_editor_never_receives_text ... ok
+test text_input::tests::fragmented_editor_records_wait_for_the_complete_message ... ok
+test text_input::tests::submit_action_is_forwarded_in_done_transaction ... ok
+test text_input::tests::t38_withholds_disable_while_entered_and_holds_state ... ok
+test text_input::tests::surrounding_text_updates_keep_in_flight_edits_within_the_same_lifecycle ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 133 filtered out; finished in 0.00s
+
