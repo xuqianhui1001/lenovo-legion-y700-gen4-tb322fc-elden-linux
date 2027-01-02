@@ -113,9 +113,10 @@ say "step1 rc=$rc1"
 # 2) LUN0（super/userdata/metadata/lenovoraw/lenovocust）——★护栏版 XML（2026-12-18）：
 #    原厂 rawprogram_save_persist_unsparse0.xml + patch0.xml 会写 gpt_main0/gpt_backup0 并把
 #    userdata last_lba 改成盘尾（12-18 事故吞并 linux17 的根因）。现在 LUN0 canonical 表是
-#    device/assets/gpt-denial-limbus64/（最小安卓集 + denial 386.11 GiB + pstoreblk）；
+#    device/assets/gpt-dual18/（18 项双系统：super 22 GiB / userdata 256.75 GiB /
+#    linux17 193 GiB @73277435..123871226 / rawdump / pstoredump / pstoreblk）；
 #    make-stock-guarded-xml.py 剥掉 GPT program 与全部 patch0，并保证剩余每条数据写入都只落在
-#    非受保护区（绝不碰 denial/pstoreblk）⇒ 原厂数据照刷、GPT 不动。
+#    非受保护区（绝不碰 linux17/pstoreblk）⇒ 原厂数据照刷、GPT 不动。
 say "--- step2: guarded rawprogram0 (no GPT write, no patch0) + userdata writes"
 GUARD_DIR=$O/guarded-$TS
 GUARD_PY=$HOME/y700-elden/Android/scripts/make-stock-guarded-xml.py

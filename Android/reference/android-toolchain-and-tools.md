@@ -30,7 +30,7 @@
 | `device/scripts/tools/avbtool.py` | AVB（`info_image` / `add_hash_footer` / `verify_image` 等；按报告实测不需 pycryptodome） |
 | `Android/scripts/extract-avbpubkey.py` | 从 AVB 镜像提 public key blob（大端 header；自签链/公钥对账） |
 | `device/scripts/sign-boot-b.sh`、`build-vbmeta-b.sh`、`build-locked-chain.sh` | b 槽自签（`bootslot-b/avb.key`）、vbmeta 构建、locked 链 testkey 重签（需原厂 key 时注意历史丢失说明） |
-| `Android/scripts/android-ksu-avb-build.py`、`android-ksu-flash.sh` | KernelSU LKM 修补 `init_boot` + 自洽 `vbmeta_a`（纯主机）；刷机脚本含 GPT 护栏（现盘 18 项 vs canonical 可能 DRIFT，见 `route-plan-20261220-zuxos.md` §0.2） |
+| `Android/scripts/android-ksu-avb-build.py`、`android-ksu-flash.sh` | KernelSU LKM 修补 `init_boot` + 自洽 `vbmeta_a`（纯主机）；刷机脚本含 18 项双轨 GPT 护栏（§2b 期望值；canonical 见 `device/assets/gpt-dual18/`） |
 
 > `super` 写盘铁律：**逻辑分区必须按真实 LP extents 映射**（15 段 extents 等），不能按连续 LBA 写；写后要用真实 extents 挂载验证（2026-12-25 报告）。
 
@@ -43,7 +43,7 @@
 | `Android/scripts/android-assets-extract-20261119.py`、`android-apk-pkgname.py` | 资产提取 / APK 包名解析 |
 | `Android/scripts/android-launcher-db-check.py`、`android-launcher-db-trim.py` | launcher DB 检查/裁剪 |
 | `Android/scripts/android-ext4-slim-test.py`、`android-min-build.sh`、`android-slim-v2-plan.sh` | 最小化线刷包：解包/debloat/mkfs/重建（`android-min-build.sh` 需 root mount/loop，stage 可重入） |
-| `Android/scripts/android-linux-coexist-check.py` | Android/Linux 共存分区契约（纯主机读 LUN0 GPT 主表：`super`/`userdata`/`linux17` 区间、不重叠、无旧 `linux`/`elden-super`/`elden-data` 单分区） |
+| `Android/scripts/android-linux-coexist-check.py` | Android/Linux 共存分区契约（纯主机读 LUN0 GPT 主表：18 项双轨表中 `super`/`metadata`/`pstoreblk`/`userdata`/`linux17` 关键区间、不重叠、无旧 `linux`/`elden-super`/`elden-data` 单分区） |
 
 ## 3. 槽 / GPT / ABL / fastboot 入口（设备侧）
 
@@ -58,7 +58,7 @@
 | `Android/scripts/fix-ab-mark-successful.sh` | 回 Linux 后把 `boot_b` 置 successful |
 | `Android/scripts/gpt-dump.sh`、`linux-gpt-dump.sh` | 4096 B 扇区 GPT dump（写前备份） |
 | `device/scripts/linux-gpt-apply.sh` | 写 GPT 双表（`--gpt`/`--backup`/`--dry-run`/`--apply`；写前 CRC/互指/entries 一致、写后读回） |
-| `Android/scripts/gpt-surgery-tb322fc.py`、`gpt-minimal-build.py`、`gpt-audit-tb322fc.py`、`gpt-preflight.py`、`elden-gpt-guard.py`、`make-stock-guarded-xml.py` | GPT 生成/审计/护栏（注意现盘 18 项与旧 canonical 差异，见 `route-plan-20261220-zuxos.md` §0.2） |
+| `Android/scripts/gpt-surgery-tb322fc.py`、`gpt-minimal-build.py`、`gpt-audit-tb322fc.py`、`gpt-preflight.py`、`elden-gpt-guard.py`、`make-stock-guarded-xml.py` | GPT 生成/审计/护栏；`elden-gpt-guard.py` 的 canonical 自 2027-01-02 起 = 18 项双轨表（`device/assets/gpt-dual18/`） |
 | `device/scripts/gpt-slot-flip-active.py`、`gpt-slot-swap-guids.py`、`recover-lun4-slotguid.sh` | `fastboot --set-active` 半完成态/`ValidateSlotGuids` 掉 fastboot 的修复工具（只改属性/搬 type GUID；写盘仍走 `linux-gpt-apply.sh`） |
 | `Android/scripts/t2-stock-lun45.sh` | **STALE / 最高危**：原厂全量线刷 LUN4+LUN0（会吞 `linux17`，历史事故见 `device/reports/android-linux-destroyed-20261218.md`；再启用须先 `rawprogram-preflight.py`+全 LUN dump） |
 | `device/scripts/flash-b.sh`、`flash-recovery.sh`、`hide-android-partitions.sh` | b 槽/`recovery_b`/隐藏 Android 分区等小入口 |

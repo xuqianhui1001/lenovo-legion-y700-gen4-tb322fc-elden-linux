@@ -26,7 +26,7 @@
 
 | LUN | 设备 | 分区数 | 合计占用 | 性质 | 源 |
 |---|---|---|---|---|---|
-| **0** | `/dev/sda` | **18** | 472.0 GiB | 用户数据 + Android 容器（`super`/`userdata`）+ 身份/元数据 + Linux 根 `linux17` + `eldenesp` | GPT-MINIMAL §1 |
+| **0** | `/dev/sda` | **18** | 472.0 GiB | 用户数据 + Android 容器（`super`/`userdata`）+ 身份/元数据 + Linux 根 `linux17` + `pstoreblk` | 2027-01-02 现场读回 |
 | **1** | — | 5 | ~4 MiB | `xbl_a` 引导 LUN（**与 a 槽绑定**） | GPT-MINIMAL §1/§2.4 |
 | **2** | — | 5 | ~4 MiB | `xbl_b` 引导 LUN（**与 b 槽绑定**） | GPT-MINIMAL §1/§2.4 |
 | **3** | — | 3 | 1.2 MiB | `cdt` / `ddr` / `ALIGN_TO_128K_1` | GPT-MINIMAL §2.5 |
@@ -57,10 +57,10 @@
 | `vbmeta_system_a` / `vbmeta_system_b` | 各 64 KiB | Android system 的 AVB 链节点（**不带槽后缀描述符**） | 官方件 fingerprint = `ZUXOS_1.5.10.259_260611_PRC` |
 | `metadata` | 64 MiB | Android 加密/apex 元数据（init 第二阶段用） | 「双清」会格式化它 |
 | `rawdump` | 256 MiB | Android ramdump 落盘 | — |
-| `pstoredump` | 128 MiB | Android pstore 落盘（Linux 用 ramoops 保留内存，不用此分区） | `327-…` #695 实测前 64 MiB 无可打印字符 |
+| `pstoredump` | 120 MiB | Android pstore 落盘（Linux 用 ramoops 保留内存，不用此分区） | `327-…` #695 实测前 64 MiB 无可打印字符 |
 | `userdata` | 256.75 GiB | Android `/data`（`fastboot -w` 只擦它 + `metadata`） | **边界见 §3.2** |
-| `linux17` | 192.0 GiB（§3.3 实测）/ 契约表写 193.00 GiB（§1.7） | **Linux 根**（ext4，`/dev/sda17`，`boot_b` cmdline `elden_root=LABEL=linux`） | 口径差见 §3.2 |
-| `eldenesp` | 512 MiB | ESP（EFI System，`/dev/sda18`，idx17；2026-11-08 尾部空闲区纯追加） | 内装 GRUB/Loader/`\boot\boot.img` 等（现役件只读 DEVICE §1.1） |
+| `linux17` | 193.00 GiB | **Linux 根**（ext4，`/dev/sda17`，`boot_b` cmdline `elden_root=LABEL=linux`） | 2027-01-02 现场读回 `73277435..123871226` |
+| `pstoreblk` | 8 MiB（2048 扇区） | Linux pstore/blk | idx17，`5970344..5972391`，位于 `pstoredump` 与 `userdata` 之间 |
 
 **必留/可回收口径**：`misc`/`devinfo`/`persist`/`proinfo`/`lenovolock`/`lenovoraw`/`ssd`/`keystore`/`frp` 必留；`boot_a`/`dtbo_a`/`recovery_a` 属 A/B 回退槽保留（回退价值 > 1 GiB）。GPT-MINIMAL 的 `minimal-v1` 是**另一套方案**（LUN0 18→10 项、单 `linux` 472 GiB 覆盖原 `super` 起点）——**与当前 18 项双系统布局不并存**，走那套前先读 `GPT-MINIMAL-DESIGN.md` §4 P2（`linux` 覆盖 `super` ⇒ Android a 槽不再可起）。
 
@@ -68,14 +68,17 @@
 
 | 段 | LBA 区间 | 大小 | 源 |
 |---|---|---|---|
-| `super` | `90504 .. 5857671` | 22.00 GiB | DEVICE §1.7 |
-| `vbmeta_system_a/b`、`metadata`、`rawdump`、`pstoredump` | `5857672 .. 5972391` | ~0.5 GiB | DEVICE §1.7 |
-| `userdata` | `5972392 .. 73277434` | 256.75 GiB | DEVICE §1.7 / §2.5 |
-| `linux17` | `73277435 .. 123609082`（§2.5/§3.3 实测，192.0 GiB；2026-10-31 删 `linux18` 后并回） | — | DEVICE §2.5 / §3.3 |
-| `eldenesp`（idx17） | `123609088 .. 123740159` | 512 MiB | DEVICE §2.5 |
-| 主表 / 备表 | 主表 `LBA0..5`；`backup_lba`（U2 = `123871231`）起 6 LBA | — | DEVICE §2.5 |
+| `super` | `90504 .. 5857671` | 22.00 GiB | 2027-01-02 现场读回 |
+| `vbmeta_system_a/b` | `5857672 .. 5857703` | 128 KiB | 同上 |
+| `metadata` | `5857704 .. 5874087` | 64 MiB | 同上 |
+| `rawdump` | `5874088 .. 5939623` | 256 MiB | 同上 |
+| `pstoredump` | `5939624 .. 5970343` | 120 MiB | 同上 |
+| `pstoreblk`（idx17） | `5970344 .. 5972391` | 8 MiB | 同上 |
+| `userdata` | `5972392 .. 73277434` | 256.75 GiB | 同上 |
+| `linux17` | `73277435 .. 123871226` | 193.00 GiB | 同上 |
+| 主表 / 备表 | 主表 `LBA0..5`；`backup_lba`（U2 = `123871231`）起 6 LBA | — | 同上 |
 
-> **口径差（已登记，写前必须现 dump）**：DEVICE §1.7 契约表把 `linux17` 写到 `..123871226`（193.00 GiB），而 §2.5/§3.3 实测是 `..123609082`（192.0 GiB，之后接 `eldenesp`）；`Android/android-aslot-redeploy-20261225.md` §2.2 又记「`linux17` 193 GiB」。⇒ 以 `scripts/gpt-surgery-tb322fc.py list` 与现 dump 为准；**`userdata` 止于 73277434、`linux17` 起于 73277435` 这条边界两边一致**。
+> **canonical（2027-01-02 定）**：`device/assets/gpt-dual18/`（主表 sha256 `d903f4bb…01fc6`、备表 `bd68a833…46766`）取自当时在线 Linux b 槽的 LUN0 主/备表逐字节读回；18 项、无 `denial`/`eldenesp`，`linux17` 到 `123871226`。12-25 备份与现读回仅差 `vbmeta_system_a` 的 A/B 属性字节（entry byte6，切槽/ABL 写 success 位），护栏按静态布局比对、对该差异只提示。写盘前仍以本轮现 dump 为准。
 
 ### 3.3 `userdata` / `linux17` 边界与三次毁根史
 
@@ -240,4 +243,4 @@ python3 scripts/rawprogram-preflight.py <pkgdir>
 
 - **未上机**：`scripts/eldroid-bootctl` 的 `--no-unbootable`+回读 与 `scripts/slot-attr.py` 写序改造（2026-11-18 起）；`mark-successful b` 把 `boot_b` 写成 `0x7c` 是否无害；`android-v3-bringup-walkthrough.sh` S1 缺的「复位 `boot_a` 属性」补丁。
 - **未证实**：`vendor_a` 3 个 debug 块（强制 adb/`vendor.usb.use_gadget_hal=0`/`ro.adb.secure=0`）长期保留是否有副作用；crash log 里 `vendor.qti.qvirt-service_rs` 缺 `liblogger.dylib.so` 是否原厂既有；a 槽恢复后「ABL 选 recovery_a」属无证据命题（`334-…` 已按 #703 收紧）。
-- **未解**：`linux17` 192/193 GiB 边界口径差（§3.2，现 dump 为准）；`audio-share-client` 是否自身忽略 SIGTERM（`954-…`）；暖复位后立刻 `fastboot boot` 崩坏的残留未解释项（`286-…`，无 pstore 记录）。
+- **未解**：`audio-share-client` 是否自身忽略 SIGTERM（`954-…`）；暖复位后立刻 `fastboot boot` 崩坏的残留未解释项（`286-…`，无 pstore 记录）。

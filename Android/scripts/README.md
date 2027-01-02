@@ -35,7 +35,7 @@
 | `android-min-build.sh` | 「最小安卓全量线刷包」构建器：stage 化（`extract`/`debloat`/`mkfs`/`report`/`all`），需 root（mount/属主保真） | `Android/scripts/android-min-build.sh` | 工具（构建，需 root） |
 | `android-ksu-avb-build.py` | 造 KernelSU(LKM) 修补 `init_boot` + 自洽 `vbmeta_a`（ksud boot-patch → 剥/重加 AVB footer → 重建 vbmeta → 自检），纯主机侧 | `Android/scripts/android-ksu-avb-build.py` | 工具（构建） |
 | `android-ksu-flash.sh` | 刷/回退 KSU `init_boot_a`+`vbmeta_a`（默认 dry-run，`--apply` 才执行；`--backup-only` 先 EDL 只读备份；只动名字带 `_a` 的两个分区） | `Android/scripts/android-ksu-flash.sh` | 推荐入口（写设备须 `--apply` + 备份） |
-| `android-linux-coexist-check.py` | 安卓/Linux「共存分区契约」核对：LBA 段逐字节比对 + 两两不重叠 + 禁旧单分区 + super 镜像不越界 | `Android/scripts/android-linux-coexist-check.py` | 推荐入口（只读写前门） |
+| `android-linux-coexist-check.py` | 安卓/Linux「共存分区契约」核对（18 项双轨）：关键 LBA 段比对 + 两两不重叠 + 禁旧单分区 + super 镜像不越界 | `Android/scripts/android-linux-coexist-check.py` | 推荐入口（只读写前门） |
 | `c0-android-evidence.sh` | C0 真 Android 对照取证采集器（adb + 设备侧 `su -c` 单条）：身份属性/DRM/传感器/分区与包清单 | `Android/scripts/c0-android-evidence.sh` | 历史工具（覆盖 a 槽前一次性取证） |
 | `dev-super-relabel.sh` | 设备侧 POSIX sh：把 `super` 分区零搬移转成 Linux 分区（只改 GPT 类型码+名字，可逆；默认 dry-run，`--apply` 须显式 `SN=`） | `Android/scripts/dev-super-relabel.sh` | 历史工具（设备侧） |
 
@@ -53,7 +53,7 @@
 | `linux-gpt-apply.sh` | 把一对 GPT 表写进指定 LUN：默认 dry-run，`--apply` 写；带写前快照复验 + 写后逐字节读回 | `device/scripts/linux-gpt-apply.sh` | 推荐入口（唯一写表路径） |
 | `gpt-preflight.py` | 写前 GPT 快照复验：CRC/主备一致/重名拒/几何快照（`check`/`snapshot`），纯离线可跑 | `Android/scripts/gpt-preflight.py` | 推荐入口（写前门） |
 | `gpt-audit-tb322fc.py` | 设备 GPT dump 与官方 259 包逐字节对账（CRC 自检 + 条目差异 + 属性字节位图解码） | `Android/scripts/gpt-audit-tb322fc.py` | 工具/只读 |
-| `elden-gpt-guard.py` | LUN0 分区表护栏：设备读回表与 canonical（`device/assets/gpt-denial-limbus64/`）逐字节比对；`--restore` 走 linux-gpt-apply | `Android/scripts/elden-gpt-guard.py` | 推荐入口（护栏） |
+| `elden-gpt-guard.py` | LUN0 分区表护栏：设备读回表与 canonical（`device/assets/gpt-dual18/`，18 项双轨）比对几何/标识；`_a/_b` 槽属性字节差异只提示；`--restore` 走 linux-gpt-apply | `Android/scripts/elden-gpt-guard.py` | 推荐入口（护栏） |
 | `gpt-slot-flip-active.py` | 在一对 GPT 表上只改 `boot_a/boot_b` 属性字节 6（补 ACTIVE 位），重算条目/头 CRC，不动 GUID | `device/scripts/gpt-slot-flip-active.py` | 工具（仅当 GUID 侧已正确时） |
 | `gpt-slot-swap-guids.py` | 交换 A/B 槽 partition type GUID 侧并按 MarkPtnActive 语义修属性位（修 `ValidateSlotGuids` 掉 fastboot 的「GUID≠ACTIVE」错配） | `device/scripts/gpt-slot-swap-guids.py` | 工具（离线造表，写盘另走 linux-gpt-apply） |
 | `recover-lun4-slotguid.sh` | 修「ABL 报 ValidateSlotGuids ⇒ 掉 fastboot」：读现表判优先级 → 写回基线或仅补属性位（默认 dry-run，`--apply` 才写） | `Android/scripts/recover-lun4-slotguid.sh` | 工具（恢复路径，谨慎） |
@@ -72,8 +72,8 @@
 - **`gpt-dump.sh`**：`DEV` 默认 `/dev/sda`（LUN0）；`dd` 写设备属另说，此件只读。换盘序时**必须显式 `DEV=`**。
 - **`gpt-surgery-tb322fc.py`**：docstring 内嵌设备侧 `dd ... of=/dev/sda bs=4096 seek=61390843`（**256 GB/234 GiB 旧布局 LBA**，与现机 512 GB 的 `last_usable` 不同）——**禁止直接抄**；本机 4 KiB 扇区，用 sgdisk/gdisk 会读错。每单元现 dump 再手术（AGENTS 禁止跨容量档复用 GPT 二进制）。
 - **`gpt-restore-tb322fc.py`**：硬编码 TB322FC 布局 LBA（`super 90504..5857671`、`userdata 5972392..`、`last_usable 123871226` 512 GB）并打印设备侧 `dd of=/dev/block/sda` 步骤（会**删 `linux*` 分区**）；已有双指纹 fail-closed 门，**不得 `--force` 绕过**。
-- **`android-linux-coexist-check.py`**：硬编码 LBA 契约（`super 90504..5857671`、`userdata 5972392..73277434`、`linux17 73277435..123871226`）——**仅对 16+512 单元/当前双轨表成立**；换单元或改表需重定口径，否则判据会误报/漏报。
-- **`elden-gpt-guard.py`**：`--serial` 默认 `HA2EXB0E`（写死单机）；canonical 表路径写死 `device/assets/gpt-denial-limbus64/`（带 SHA256SUMS）。
+- **`android-linux-coexist-check.py`**：硬编码 LBA 契约（`super 90504..5857671`、`metadata 5857704..5874087`、`pstoreblk 5970344..5972391`、`userdata 5972392..73277434`、`linux17 73277435..123871226`）——**仅对 16+512 单元/当前 18 项双轨表成立**；换单元或改表需重定口径，否则判据会误报/漏报。
+- **`elden-gpt-guard.py`**：`--serial` 默认 `HA2EXB0E`（写死单机）；canonical 表路径写死 `device/assets/gpt-dual18/`（18 项双轨，带 SHA256SUMS；槽后缀分区 byte6 差异仅提示不判漂移）；`restore --apply` 是高风险写表，仍须显式确认。
 - **`recover-lun4-slotguid.sh`**：`SN` 默认 `HA2EXB0E`；`--apply` 走 `linux-gpt-apply.sh` 真写表，**默认 dry-run 别直接 `--apply`**。
 - **`android-lpdump.py` / `android-rom-segassemble.py`**：硬编码绝对路径 `ROM=/home/xuqianhui/y700-elden/device/backup/official-rom-15.10.259` 与默认 `--outdir`；`android-lpdump.py` 的段映射表写入绝对 LBA（`super_1.img@90504` 等）——**换包/换单元必须重验**。
 - **`android-assets-extract-20261119.py` / `android-min-build.sh`**：默认路径指向 `device/out/...` 旧产物（`device/out/` 已 gitignore 且旧件可能不在盘上），脚本不写死但**不可自包含**；头注已标 SUPERSEDED（v3 构建器未入库，仅报告在 `device/archive/`）。

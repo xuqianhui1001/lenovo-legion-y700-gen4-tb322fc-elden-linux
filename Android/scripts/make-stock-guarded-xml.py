@@ -5,13 +5,14 @@
   12-18 事故 = 原厂全量线刷 `rawprogram_save_persist_unsparse0.xml` + `patch0.xml` 把
   LUN0 GPT 换回原厂 16 项（`gpt_main0.bin`/`gpt_backup0.bin` + `patch0` 把第 15 项
   userdata 的 last_lba 改成 `NUM_DISK_SECTORS-6`），吞掉当时 `linux17`。
-  现布局（device/assets/gpt-denial-limbus64/）在 LUN0 保留最小安卓集 + `denial`(386.11 GiB)
-  + 尾部 `pstoreblk`；原厂 rawprogram 的数据写入点（super/vbmeta_system/metadata/userdata）
-  全在保留区内，**不碰 denial/pstoreblk**。所以：
+  现 canonical 布局（device/assets/gpt-dual18/，2027-01-02 现场读回）= 18 项双系统表：
+  `super` 22 GiB / `userdata` 256.75 GiB / `linux17` 193 GiB（73277435..123871226）/
+  `rawdump` / `pstoredump` / `pstoreblk`。原厂 rawprogram 的数据写入点
+  （super/vbmeta_system/metadata/userdata）全在保留区内，**不碰 linux17/pstoreblk**。所以：
     * 去掉 `gpt_main0.bin`/`gpt_backup0.bin`（label PrimaryGPT/BackupGPT）两条 program；
     * 去掉 `patch0.xml`（它全是 GPT/DISK 头 patch；不写 GPT 就不需要，留着反而会改坏我们的表）；
-    * 剩余每条 program 的范围必须完全落在 canonical 表中「非 denial、非 pstoreblk」的某个分区内。
-  ⇒ 原厂数据照刷、GPT 不动、denial 区间永不触碰。
+    * 剩余每条 program 的范围必须完全落在 canonical 表中「非 linux17、非 pstoreblk」的某个分区内。
+  ⇒ 原厂数据照刷、GPT 不动、Linux 根/pstoreblk 区间永不触碰。
 
 用法：
   Android/scripts/make-stock-guarded-xml.py --stock-xml <rawprogram0.xml> --patch-xml <patch0.xml> \
@@ -28,7 +29,7 @@ import importlib.util
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
-CANON_DIR = os.path.join(ROOT, "device", "docs", "DEVICE", "gpt-denial-limbus64")
+CANON_DIR = os.path.join(ROOT, "device", "assets", "gpt-dual18")
 SECTOR = 4096
 
 PROG_RE = re.compile(r"<program\b([^>]*)/?>")
@@ -56,7 +57,7 @@ def load_allowed(cdir=CANON_DIR):
         sys.exit(f"✗ canonical 主表头 CRC 坏：{mp}")
     ents = [e for e in g.parse_entries(main, hdr["ent_lba"], hdr["nents"], hdr["entsz"]) if e]
     parts = [(e["name"], e["first"], e["last"]) for e in ents]
-    protected = {"denial", "pstoreblk"}
+    protected = {"linux17", "pstoreblk", "eldenesp"}
     return parts, protected
 
 
@@ -160,9 +161,9 @@ def generate(stock_xml, patch_xml, out_dir, cdir=CANON_DIR):
 
 def self_test(cdir=CANON_DIR):
     parts, protected = load_allowed(cdir)
-    # 从 canonical 取一个安全区（super 内）与受保护区（denial 内）坐标
+    # 从 canonical 取一个安全区（super 内）与受保护区（linux17 内）坐标
     sup = next(p for p in parts if p[0] == "super")
-    den = next(p for p in parts if p[0] == "denial")
+    den = next(p for p in parts if p[0] == "linux17")
     good_raw = f'''<?xml version="1.0" ?>
 <data>
   <program start_sector="{sup[1]}" physical_partition_number="0" num_partition_sectors="100" filename="super_1.img" SECTOR_SIZE_IN_BYTES="4096" label="super"/>
@@ -183,12 +184,12 @@ def self_test(cdir=CANON_DIR):
           and dropped == 2 and not perrs)
     print(f"[selftest] good-input: kept={kept} stripped={stripped} dropped={dropped} errs={len(errs)} -> {'OK' if ok else 'FAIL'}")
 
-    # 负例 1：program 落在 denial 区间 → 必须拒
+    # 负例 1：program 落在 linux17 区间 → 必须拒
     mid = den[1] + 10
     bad_raw = good_raw.replace(f'start_sector="{sup[1]}"', f'start_sector="{mid}"')
     _, _, _, errs2 = guard_rawprogram(bad_raw, parts, protected)
-    ok2 = any("denial" in e for e in errs2)
-    print(f"[selftest] program-in-denial: rejected={ok2} -> {'OK' if ok2 else 'FAIL'}")
+    ok2 = any("linux17" in e for e in errs2)
+    print(f"[selftest] program-in-linux17: rejected={ok2} -> {'OK' if ok2 else 'FAIL'}")
 
     # 负例 2：patch0 指向非 GPT 目标 → 必须拒
     bad_pat = good_pat.replace('filename="DISK"', 'filename="super_1.img"')
@@ -196,14 +197,14 @@ def self_test(cdir=CANON_DIR):
     ok3 = any("非 GPT" in e for e in perrs2)
     print(f"[selftest] non-gpt-patch: rejected={ok3} -> {'OK' if ok3 else 'FAIL'}")
 
-    # 负例 3：越界（跨 super → denial 边界）→ 必须拒
+    # 负例 3：越界（跨 userdata → linux17 边界）→ 必须拒
     cross_start = den[1] - 10
     cross_raw = good_raw.replace(f'start_sector="{sup[1]}"',
                                  f'start_sector="{cross_start}"').replace(
         'num_partition_sectors="100"', 'num_partition_sectors="50"')
     _, _, _, errs3 = guard_rawprogram(cross_raw, parts, protected)
     ok4 = any("拒绝" in e or "不在任何" in e for e in errs3)
-    print(f"[selftest] straddle-denial: rejected={ok4} -> {'OK' if ok4 else 'FAIL'}")
+    print(f"[selftest] straddle-linux17: rejected={ok4} -> {'OK' if ok4 else 'FAIL'}")
 
     good = ok and ok2 and ok3 and ok4
     print("selftest:", "PASS" if good else "FAIL")

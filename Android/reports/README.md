@@ -1,6 +1,6 @@
 # 原生 Android 记录
 
-[双系统重部署](../android-aslot-redeploy-20261225.md) · [事故复盘](android-native-consolidated-20261225.md) · [宿主对照](android-residual-linker-seapp-hostcheck-20261227.md)
+[双系统重部署](../android-aslot-redeploy-20261225.md) · [事故复盘](android-native-consolidated-20261225.md) · [宿主对照](android-residual-linker-seapp-hostcheck-20261227.md) · [LUN0 canonical 18 项](android-lun0-canonical-18-20270103.md)
 
 12 月 18 日及以前的调查流水和一次性写盘脚本不作恢复入口。[旧件取回](../../device/reports/rotation-decision-20270102.md)。
 

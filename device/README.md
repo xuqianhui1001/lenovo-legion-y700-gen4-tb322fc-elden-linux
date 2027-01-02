@@ -29,7 +29,7 @@
 - [版本记录](versions/)与保留的归档供对照和恢复；[轮换与取回](reports/rotation-decision-20270102.md)。
 - [备份记录](backup/)：解锁前文本证据；镜像大件不入库。
 - `out/`：`*.manifest` 构建身份账（其余内容不入库）。
-- `assets/`：`gpt-denial-limbus64/` canonical GPT 双表（原厂 ROM 资产目录本地 ignore）。
+- `assets/`：`gpt-dual18/` canonical LUN0 GPT 双表（18 项双轨，2027-01-02 现场读回；原厂 ROM 资产目录本地 ignore）。
 - `reference/`：设备侧上游/厂商对照快照。
 - `drafts/`：跨项目上游跟踪面 `freedesktop-upstream-20261221/`。
 - 其余本地产物、备份、工作树、日志和外部软链不入库。

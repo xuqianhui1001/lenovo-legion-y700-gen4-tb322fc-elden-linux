@@ -1,16 +1,21 @@
 #!/usr/bin/env python3
-"""elden-gpt-guard.py — LUN0 分区表护栏（Denial + Limbus 最小安卓布局）。
+"""elden-gpt-guard.py — LUN0 分区表护栏（18 项双系统布局，2027-01-02 定 canonical）。
 
-为什么存在（2026-12-18）：
+为什么存在：
   * 12-18 安卓恢复会话全量线刷把 LUN0 GPT 换回原厂 16 项（userdata 扩到盘尾）并覆盖
     了当时的 linux17 根（device/reports/android-linux-destroyed-20261218.md）。
-  * 现布局（droidloom/archive/20261219-denial-line/denial-layout-20261218.md）在 LUN0 保留最小安卓集 + `denial`(386.11 GiB)
-    + 尾部 `pstoreblk`，共 16 项；canonical 表在 device/assets/gpt-denial-limbus64/（SHA256SUMS 固定）。
-  * 本脚本 = 机检护栏：把设备读回的 LUN0 主/备表与 canonical 逐字节比对；不一致就非零退出，
-    并列出「缺了谁/多了谁/几何变了」；`--restore` 用 linux-gpt-apply.sh 写回 canonical。
+  * 12-18 曾临时写入 Denial 16 项（`denial` 386 GiB + 64 GiB userdata），但 12-19 起设备
+    已回到 18 项双系统布局；12-25 重部署与 2027-01-02 现场只读复核均为 18 项：
+    `super` 22 GiB / `userdata` 256.75 GiB / `linux17` 193 GiB @73277435..123871226 /
+    `rawdump` / `pstoredump` / `pstoreblk`。Denial 16 项只留历史，不再作为 canonical。
+  * canonical 表在 device/assets/gpt-dual18/（SHA256SUMS 固定，2027-01-02 现场读回）。
+  * 本脚本 = 机检护栏：把设备读回的 LUN0 主/备表与 canonical 比对；几何/标识/条数不一致
+    就非零退出，并列出「缺了谁/多了谁/几何变了」；`_a`/`_b` 分区的 A/B 属性字节（entry
+    byte6）会随切槽/ABL 写成功位变化，只作提示，不判 DRIFT。
+    `--restore` 用 linux-gpt-apply.sh 写回 canonical（高风险写表，需显式 --apply）。
 
 判据（三态）：
-  0 = PASS      主/备表与 canonical 逐字节一致（SHA256 同）
+  0 = PASS      主/备表已解析、CRC 有效，条目的几何/类型/GUID/静态属性与 canonical 一致
   1 = DRIFT     可解析，但与 canonical 有差异（列出 missing/added/changed）
   2 = ERROR     读不到/长度不对/CRC 坏/参数错（不当作 PASS）
 
@@ -33,7 +38,7 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
-CANON_DIR = os.path.join(ROOT, "device", "assets", "gpt-denial-limbus64")
+CANON_DIR = os.path.join(ROOT, "device", "assets", "gpt-dual18")
 SECTOR = 4096
 LOADER_DEFAULT = os.environ.get("LOADER") or os.path.join(ROOT, "device", "backup", "fw", "tb322fc-edl", "xbl_s_devprg_ns.melf")
 QDL_DEFAULT = os.environ.get("QDL") or shutil.which("qdl") or ""
@@ -102,9 +107,38 @@ def parse_table(main, back):
     return [e for e in em if e], [e for e in eb if e], hdr, bh
 
 
+SLOT_ATTR_MASK = 0xFF << 48  # entry flags 的 byte6（active/successful/unbootable/tries）
+
+
+def _is_slot_part(name):
+    return name.endswith("_a") or name.endswith("_b")
+
+
+def _norm_flags(e):
+    """槽后缀分区的 A/B 属性字节由 ABL/切槽维护，不参与 canonical 静态比对。"""
+    if _is_slot_part(e["name"]):
+        return e["flags"] & ~SLOT_ATTR_MASK
+    return e["flags"]
+
+
 def fmt_entries(ents):
-    return {e["name"]: (e["first"], e["last"], str(e["type"]), str(e["part_guid"]),
-                         e["flags"]) for e in ents}
+    return {e["name"]: (e["idx"], e["first"], e["last"], str(e["type"]), str(e["part_guid"]),
+                         _norm_flags(e)) for e in ents}
+
+
+def hdr_key(h):
+    return (h["first_usable"], h["last_usable"], bytes(h["disk_guid"]), h["nents"], h["entsz"])
+
+
+def slot_attr_note(ents, cents):
+    """列出槽后缀分区 byte6 与 canonical 的差异（仅提示，不算漂移）。"""
+    cmap = {e["name"]: e for e in cents}
+    out = []
+    for e in ents:
+        c = cmap.get(e["name"])
+        if c and _is_slot_part(e["name"]) and e["flags"] != c["flags"]:
+            out.append(f"{e['name']}: flags={e['flags']:#x} (canonical {c['flags']:#x})")
+    return out
 
 
 def check_bytes(main, back, cdir=CANON_DIR):
@@ -124,23 +158,31 @@ def check_bytes(main, back, cdir=CANON_DIR):
 
     lines.append(f"主表 sha={sha(main)}" + ("  == canonical" if sha(main) == sha(cmain) else "  != canonical"))
     lines.append(f"备表 sha={sha(back)}" + ("  == canonical" if sha(back) == sha(cback) else "  != canonical"))
-    if sha(main) == sha(cmain) and sha(back) == sha(cback):
-        lines.append(f"PASS：LUN0 主/备表与 canonical 逐字节一致（{len(me)} 项）")
+    cm, cb = fmt_entries(cme), fmt_entries(cbe)
+    m, b = fmt_entries(me), fmt_entries(be)
+    hdr_ok = (hdr_key(hdr) == hdr_key(chdr) and hdr_key(bh) == hdr_key(cbh))
+    if hdr_ok and m == cm and b == cb:
+        for tag, ents in (("主表", me), ("备表", be)):
+            notes = slot_attr_note(ents, cme if tag == "主表" else cbe)
+            if notes:
+                lines.append(f"{tag} 槽属性字节差异（ABL/切槽写入，非漂移）：" + "; ".join(notes))
+        lines.append(f"PASS：LUN0 主/备表布局与 canonical 一致（{len(me)} 项）")
         return 0, lines
 
     # 允许「主表对但备表旧」这类：按条目 diff 报告
-    cm, cb = fmt_entries(cme), fmt_entries(cbe)
-    m, b = fmt_entries(me), fmt_entries(be)
+    if not hdr_ok:
+        lines.append(f"header changed: main={hdr_key(hdr)} backup={hdr_key(bh)} "
+                     f"canonical=({hdr_key(chdr)}, {hdr_key(cbh)})")
     for tag, cand, want in (("主表", m, cm), ("备表", b, cb)):
         miss = sorted(set(want) - set(cand))
         add = sorted(set(cand) - set(want))
         chg = []
         for n in sorted(set(cand) & set(want)):
             if cand[n] != want[n]:
-                if cand[n][:2] != want[n][:2]:
-                    chg.append(f"{n}: {cand[n][0]}..{cand[n][1]} -> {want[n][0]}..{want[n][1]}")
+                if cand[n][1:3] != want[n][1:3]:
+                    chg.append(f"{n}: {cand[n][1]}..{cand[n][2]} -> {want[n][1]}..{want[n][2]}")
                 else:
-                    chg.append(f"{n}: type/guid/flags 不同")
+                    chg.append(f"{n}: idx/type/guid/static-flags 不同")
         if miss:
             lines.append(f"{tag} missing({len(miss)}): {', '.join(miss)}")
         if add:
@@ -148,8 +190,8 @@ def check_bytes(main, back, cdir=CANON_DIR):
         if chg:
             lines.append(f"{tag} changed({len(chg)}): " + "; ".join(chg))
         if not (miss or add or chg):
-            lines.append(f"{tag} 条目集合一致，但字节/头元数据不同（可能 CRC/头字段/条目顺序差异）")
-    lines.append("DRIFT：LUN0 分区表已偏离 canonical（Denial 护栏报警）")
+            lines.append(f"{tag} 条目集合一致，但头元数据不同（可能 CRC/头字段差异）")
+    lines.append("DRIFT：LUN0 分区表已偏离 canonical（18 项双轨护栏报警）")
     return 1, lines
 
 
@@ -247,15 +289,18 @@ def self_test(cdir=CANON_DIR):
     # 正例
     cases.append(("canonical", 0, cmain, cback))
 
-    # 构造「合法但漂移」的表：删掉 pstoreblk 并重算 CRC（模拟 stock GPT 覆盖后的读回）
-    def valid_drop_pstore(buf, is_backup):
+    def valid_rewrite(buf, is_backup, mutator):
+        """按 mutator(e) -> raw|None 改条目并重算条目/头 CRC。"""
         hdr = g.parse_header(buf, 4 * SECTOR if is_backup else SECTOR)
         base = 0 if is_backup else hdr["ent_lba"] * SECTOR
         ents = g.parse_entries(buf, 0 if is_backup else hdr["ent_lba"], hdr["nents"], hdr["entsz"])
         blk = bytearray(hdr["nents"] * hdr["entsz"])
         for e in ents:
-            if e and e["name"] != "pstoreblk":
-                blk[e["idx"] * hdr["entsz"]:(e["idx"] + 1) * hdr["entsz"]] = e["raw"]
+            if not e:
+                continue
+            raw = mutator(e)
+            if raw is not None:
+                blk[e["idx"] * hdr["entsz"]:(e["idx"] + 1) * hdr["entsz"]] = raw
         crc = binascii.crc32(bytes(blk)) & 0xFFFFFFFF
         out = bytearray(buf)
         out[base: base + len(blk)] = blk
@@ -269,17 +314,34 @@ def self_test(cdir=CANON_DIR):
                 hdr["disk_guid"], hdr["ent_lba"], hdr["nents"], hdr["entsz"], crc)
         return bytes(out)
 
-    drift_m = valid_drop_pstore(cmain, False)
-    drift_b = valid_drop_pstore(cback, True)
+    # 构造「合法但漂移」的表：删掉 pstoreblk 并重算 CRC（模拟 stock GPT 覆盖后的读回）
+    def drop_pstore(e):
+        return None if e["name"] == "pstoreblk" else e["raw"]
+
+    drift_m = valid_rewrite(cmain, False, drop_pstore)
+    drift_b = valid_rewrite(cback, True, drop_pstore)
     cases.append(("drop-pstoreblk", 1, drift_m, drift_b))
     cases.append(("main-only-drift", 1, drift_m, cback))
+
+    # 正例：槽后缀分区 byte6 变化（切槽/ABL 写 success 位）按静态布局算 PASS
+    import struct
+    def toggle_slot_attr(e):
+        if e["name"] != "vbmeta_system_a":
+            return e["raw"]
+        raw = bytearray(e["raw"])
+        flags = struct.unpack_from("<Q", raw, 48)[0] ^ (0x40 << 48)
+        struct.pack_into("<Q", raw, 48, flags)
+        return bytes(raw)
+
+    slot_m = valid_rewrite(cmain, False, toggle_slot_attr)
+    slot_b = valid_rewrite(cback, True, toggle_slot_attr)
+    cases.append(("slot-attr-toggle", 0, slot_m, slot_b))
 
     # 阴性：篡改 entry 但不重算 CRC → ERROR（读回不可信，不判 PASS/DRIFT）
     bad = bytearray(cmain)
     hdr = g.parse_header(bytes(bad), SECTOR)
     ents = g.parse_entries(bytes(bad), hdr["ent_lba"], hdr["nents"], hdr["entsz"])
-    di = next(e for e in ents if e and e["name"] == "denial")
-    import struct
+    di = next(e for e in ents if e and e["name"] == "linux17")
     off = hdr["ent_lba"] * SECTOR + di["idx"] * 128 + 40
     struct.pack_into("<Q", bad, off, di["last"] - 1)
     cases.append(("bad-entries-crc", 2, bytes(bad), cback))

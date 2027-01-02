@@ -18,9 +18,9 @@
 - LUN0 / LUN4 是双 GPT 单元（写表前必须现 dump：`Android/scripts/linux-gpt-dump.sh`、
   `Android/scripts/gpt-dump.sh`；写表走 `device/scripts/linux-gpt-apply.sh` 或
   `device/scripts/slot-switch.sh`）。
-- 现行设备布局（原厂 18 项双轨表：`super` / `userdata` / `linux17` / `boot_a|b` 等）与
-  Denial 16 项 canonical 的差异、LUN/GUID/slot 规则见
-  `Android/docs/android-device-layout.md`；canonical 表件在 `device/assets/gpt-denial-limbus64/`。
+- 现行设备布局（18 项双轨表：`super` / `userdata` / `linux17` / `pstoreblk` / `boot_a|b` 等）
+  与 LUN/GUID/slot 规则见 `Android/docs/android-device-layout.md`；canonical 表件在
+  `device/assets/gpt-dual18/`（2027-01-02 现场读回；Denial 16 项仅历史）。
 - 槽属性/active 切换：`device/scripts/slot-attr.py`、`device/scripts/gpt-slot-flip-active.py`、
   `device/scripts/gpt-slot-swap-guids.py`、`device/scripts/slot-switch.sh`。
 - **`fastboot boot` 的 active 槽铁律（#194/#600，2026-12-26 内核线再确认）**：ABL 只把
