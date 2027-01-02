@@ -1,0 +1,25 @@
+$ python3 -B kernel/build/scripts/replay-stable-merge-gate.py --tree kernel/cache/src/elden-75-window \
+  --our-base 8e6c3adc3a617e5bc13163945af4cbece30ee0f3 \
+  --our-head 69c52fc0380212b626d5ee5d3fe4b1ee96a75790 \
+  --new-base f69035c81d74357401522b7e4275fa6d7f482a85 \
+  --merged 9766fd32f9030364d00c436628d95874263870c5
+[gate] 两侧都改过的文件 = 17
+  [ok] Documentation/devicetree/bindings/soc/qcom/qcom,pmic-glink.yaml（我方 0 / 上游 0 缺行=0）
+  [ok] drivers/clk/clk.c（我方 0 / 上游 0 缺行=0）
+  [ok] drivers/clk/qcom/gcc-sm8750.c（我方 0 / 上游 0 缺行=0）
+  [ok] drivers/hwtracing/coresight/coresight-ctcu-core.c（我方 0 / 上游 0 缺行=0）
+  [ok] drivers/hwtracing/coresight/coresight-tpda.c（我方 0 / 上游 0 缺行=0）
+  [ok] drivers/input/misc/pm8941-pwrkey.c（我方 0 / 上游 0 缺行=0）
+  [FAIL] drivers/power/supply/qcom_battmgr.c —— 缺我方 11 行，例: '\t\t\t\t\t const union power_supply_propval *val)'; 缺上游 2 行，例: '\tret = qcom_battmgr_request_property(battmgr, BATTMGR_USB_PROPERTY_SET,'
+  [FAIL] drivers/usb/dwc3/core.c —— 缺上游 2 行，例: '\tif (notify_glue)'
+  [FAIL] drivers/usb/dwc3/core.h —— 缺我方 1 行，例: ' * @pre_set_role: Prepare a role transition; return zero or a negative error'
+  [FAIL] drivers/usb/dwc3/drd.c —— 缺我方 1 行，例: '\tret = dwc3_pre_set_role(dwc, role);'
+  [ok] drivers/usb/dwc3/dwc3-imx.c（我方 0 / 上游 0 缺行=0）
+  [FAIL] drivers/usb/dwc3/dwc3-qcom.c —— 缺上游 1 行，例: '\t/* Role changes are serialized by dwc->mutex in drd_work */'
+  [ok] drivers/usb/dwc3/gadget.c（我方 0 / 上游 0 缺行=0）
+  [ok] drivers/usb/host/xhci-ext-caps.h（我方 0 / 上游 0 缺行=0）
+  [ok] drivers/usb/host/xhci.h（我方 0 / 上游 0 缺行=0）
+  [FAIL] drivers/usb/roles/class.c —— 缺我方 3 行，例: '\t\tmutex_unlock(&sw->lock);'
+  [ok] drivers/usb/typec/ucsi/ucsi.c（我方 0 / 上游 0 缺行=0）
+== 6 个文件缺行 ==
+GATE_RC=1
