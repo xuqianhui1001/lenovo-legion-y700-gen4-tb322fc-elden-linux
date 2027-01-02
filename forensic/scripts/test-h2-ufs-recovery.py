@@ -8,10 +8,12 @@ import h2_ufs_recovery as rec
 
 EVIDENCE = (rec.ROOT / 'kernel/reliability-next/usb-recovery/reports/artifacts'
             / 'h2-c1-a46-ufs-recovery-20270101')
+K4_EVIDENCE = (rec.ROOT / 'forensic/reports/artifacts/h2-c1-k4-recovery-20270103')
+K4_MODULE = '7b1794363742e268aafe234f2ac430207bc23b13435ef5c2051a3ebae05e612c'
 
 
-def recorded(case):
-    d = EVIDENCE / case
+def recorded(case, root=EVIDENCE):
+    d = root / case
     names = ('writer.txt', 'writer-scsi.txt', 'rescue.txt', 'rescue-scsi.txt')
     return (json.loads((d / 'run.json').read_bytes()), *((d / n).read_bytes() for n in names))
 
@@ -31,6 +33,18 @@ class RecoveryTests(unittest.TestCase):
             with self.subTest(case=case):
                 m, *streams = recorded(case)
                 self.assertEqual(m['scenario'], case)
+                ids.update((m['challenge'], m['boot'], m['rescue']['boot']))
+                rec.replay(m, *streams)
+                self.assertEqual(m['arm_hex'] == m['final_hex'], case != 'restart')
+                self.assertEqual(m['original'] == m['rescue']['after'], case in ('restart', 'cut'))
+        self.assertEqual(len(ids), 12)
+
+    def test_k4_witness_matrix(self):
+        ids = set()
+        for case in ('restart', 'cut', 'adjacent', 'drift'):
+            with self.subTest(case=case):
+                m, *streams = recorded(case, K4_EVIDENCE)
+                self.assertEqual((m['scenario'], m['module']), (case, K4_MODULE))
                 ids.update((m['challenge'], m['boot'], m['rescue']['boot']))
                 rec.replay(m, *streams)
                 self.assertEqual(m['arm_hex'] == m['final_hex'], case != 'restart')

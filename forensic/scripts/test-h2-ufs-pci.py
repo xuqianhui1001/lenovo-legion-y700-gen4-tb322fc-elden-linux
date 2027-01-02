@@ -87,6 +87,19 @@ class UfsPciTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             replay(dict(self.m, scsi_arm_bytes=0), self.serial, self.scsi)
 
+    def test_v2k4_witness_shares_ufs2_semantics(self):
+        from h2_ufs_bundle import VARIANTS
+        v2 = VARIANTS['v2']
+        meta = dict(image=v2['image'], pci=self.m['pci'],
+                    module='7b1794363742e268aafe234f2ac430207bc23b13435ef5c2051a3ebae05e612c')
+        self.assertEqual(UFS.variant(meta), 'v2')
+        with self.assertRaises(ValueError):
+            UFS.variant(dict(meta, module='0' * 64))
+        with self.assertRaises(ValueError):
+            UFS.variant(dict(meta, image=VARIANTS['v1']['image']))
+        with self.assertRaises(ValueError):
+            replay(dict(self.m, **meta), self.serial, self.scsi)
+
     def test_ufs1_is_not_a_replay(self):
         old, serial, trace = read('v1-01-restart')
         for field in ('image', 'module', 'pci', 'variant', 'disk_sha256', 'arm_hex', 'final_hex'):

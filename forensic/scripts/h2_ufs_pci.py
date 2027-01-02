@@ -7,11 +7,15 @@ from h2_ufs_late_frame import ARM, SLOT_BYTES, decode
 
 # The two module builds have identical C source but different vermagic.
 # Pair the QEMU PCI shim with its Image as strictly as the witness itself.
+# v2k4 is the separate 0003+0004 (PID 1 isolation) witness on the same v2
+# kernel/PCI pair; it keeps v2 UFS/WLUN shutdown semantics.
 MODULES = {
-    'v1': ('8d2414bd668efc8a2fd462b9bbd2e2cffc3dfad413f0cc49205b30c4f207a563',
-           'e81d056c54311dfcb3449664ee3d77ff2382d2222a9819f15a35b2d40f707395'),
-    'v2': ('fea26487f9188a5df1e7ee0d7acaa6e257453e0523d44de5832797aecb7f9288',
-           '23a8d58ce24521b2782f35786259aee8cb1d8fe5997e469479bd07d6a39bf482'),
+    'v1': (('8d2414bd668efc8a2fd462b9bbd2e2cffc3dfad413f0cc49205b30c4f207a563',
+            'e81d056c54311dfcb3449664ee3d77ff2382d2222a9819f15a35b2d40f707395'),),
+    'v2': (('fea26487f9188a5df1e7ee0d7acaa6e257453e0523d44de5832797aecb7f9288',
+            '23a8d58ce24521b2782f35786259aee8cb1d8fe5997e469479bd07d6a39bf482'),
+           ('7b1794363742e268aafe234f2ac430207bc23b13435ef5c2051a3ebae05e612c',
+            '23a8d58ce24521b2782f35786259aee8cb1d8fe5997e469479bd07d6a39bf482')),
 }
 DEVICES = ['-device', 'ufs,id=ufs0,serial=H2QEMU', '-device', 'ufs-lu,bus=ufs0,drive=blk,lun=0',
            '-trace', 'enable=ufs_exec_scsi_cmd', '-trace', 'enable=ufs_err_*']
@@ -55,8 +59,8 @@ printf 'H2-UFS %s sda 4096 0:0:0:49488\n' "$(sha256sum /ufshcd-pci.ko | cut -d' 
 
 def variant(meta):
     from h2_ufs_bundle import VARIANTS
-    for name, pair in MODULES.items():
-        if meta['image'] == VARIANTS[name]['image'] and (meta['module'], meta['pci']) == pair:
+    for name, pairs in MODULES.items():
+        if meta['image'] == VARIANTS[name]['image'] and (meta['module'], meta['pci']) in pairs:
             return name
     raise ValueError('unreviewed UFS Image/witness/PCI triple')
 
