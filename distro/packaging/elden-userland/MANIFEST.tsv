@@ -77,6 +77,7 @@ dst	kind	sha256	size	mode	repo_src
 /usr/local/sbin/elden-sensorspd-start	script	f453885d8f4e5141839bc5efa3e898c3337be422126ac5b068f928ddf38d8860	570	755	files/usr/local/sbin/elden-sensorspd-start
 /usr/local/sbin/elden-session-root	script	1190def52f4942b50bdc5c69811c21ff8303c324635677a6899d0008d10927e7	552	755	files/usr/local/sbin/elden-session-root
 /usr/local/sbin/elden-session-user	script	015fbb3ba59619bbc40968464c380f2a27119a878b589045038c36331d98abf9	3704	755	files/usr/local/sbin/elden-session-user
+/usr/local/sbin/elden-time-baseline.sh	script	9b914f6a31d851b636327bfca75819c510f747011497d5cca56cb84f9efa9b08	9408	755	files/usr/local/sbin/elden-time-baseline.sh
 /usr/local/sbin/fix-logind-poweroff.sh	script	9ebc71c09d457464a99da620b01b810f62e74121d8da972b1751e26a2f171a2b	2843	755	files/usr/local/sbin/fix-logind-poweroff.sh
 /usr/local/sbin/greetd-initial-session.sh	script	f5f5165b6ab3c50e532dde822ab0386bec3559c243de485ac1483bdb7316e944	3399	755	files/usr/local/sbin/greetd-initial-session.sh
 /usr/local/sbin/gunyah-modprobe.sh	script	6917db43c83d4fd5605f5deaa74ec3c42b5955437df881c6a868ce62dd20c40e	822	755	files/usr/local/sbin/gunyah-modprobe.sh

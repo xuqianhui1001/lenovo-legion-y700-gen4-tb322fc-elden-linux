@@ -11,6 +11,8 @@
 
 **2027-01-03 · `hexagonrpcd*` 服务语义清理（主机侧）。** 删掉 `services.tsv` 过时的 `hexagonrpcd-adsp-sensorspd` package 行（传感器入口注明为 MANIFEST 手写 `elden-sensorspd.service`），`deps.tsv`/`render.py` 把 `sensors-dsp` 的 systemd 侧改指向 `elden-sensorspd.service`；`stage.sh` 删旧包别名与 dead drop-in，改为 `hexagonrpcd.service` 与 `hexagonrpcd-adsp-sensorspd.service` 都直接 mask 到 `/dev/null`，并补 D2 门禁与 `build-rootfs.sh` 双档 mask 检查。`verify --offline` FAIL=0、`render --check` 28 服务/25 启用、stage 合成演练新增门禁全 ok；详见[报告](reports/sensor-chain-packaging-20270103.md#4-后续清理hexagonrpcd-服务语义2027-01-03)。
 
+**2027-01-03 · stage 门禁两项既有 FAIL 收敛（主机侧）。** 补 `elden-time-baseline.sh` 的 MANIFEST/files 镜像与 `sync-from-device.sh` 采集路径（消 D2 幽灵路径）；`stage.sh` E 段的 qbootctl 检查对 `init=package` 回落 `$PKGROOT`（与 D2 同口径，PKGROOT 缺件仍 FAIL），H 段补 `qbootctl.service`/`chrony.service`/`network-online.target` 消假 WARN。合成演练从 `FAIL=2 WARN=4` 到 **`FAIL=0 WARN=1`**（唯一 WARN 为合成 modstage 缺抽样 `.ko`），`verify --offline`/`render --check`/`check-init`/`check-coupling` 全绿；详见[报告](reports/sensor-chain-packaging-20270103.md)。
+
 **下一步**：在重建根/上机窗口核 `/var/lib/hrpcd-root` 链接下的冷启首 attach、overlay 落盘与三属性，以及真实 super→`/dev/mapper/vendor_a` 映射与 droid-juicer 取件，推进 !46 合入。
 
 ## 目录

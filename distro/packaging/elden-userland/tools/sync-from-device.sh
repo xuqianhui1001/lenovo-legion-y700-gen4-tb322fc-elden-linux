@@ -75,6 +75,7 @@ TEXT_PATHS=(
   usr/local/sbin/dpms-watch.sh         usr/local/sbin/net-selfheal.sh
   usr/local/sbin/net-up.sh             usr/local/sbin/net-up-manual.sh
   usr/local/sbin/start-desktop.sh      usr/local/sbin/time-sync.sh
+  usr/local/sbin/elden-time-baseline.sh
   usr/local/sbin/usb-gadget            usr/local/sbin/slot-attr.py
   usr/local/sbin/openrc-enable.sh      usr/local/sbin/fix-logind-poweroff.sh
   usr/local/sbin/blankspy.sh           usr/local/sbin/kmsgspy.sh

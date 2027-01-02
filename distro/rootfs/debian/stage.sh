@@ -560,9 +560,14 @@ for _du in hexagonrpcd hexagonrpcd-adsp-sensorspd droid-juicer plymouth-start pl
 done
 
 sec "E. 语义红线"
-grep -q "WantedBy=multi-user.target" "$STAGE/usr/lib/systemd/system/qbootctl.service" \
-	&& ok "qbootctl 会被 enable（PITFALLS #181：否则 ~7 次重启卡 fastboot）" \
-	|| bad "qbootctl 缺 WantedBy（槽位会 retry 归零）"
+# qbootctl 是 init=package：unit 由 Debian 包提供，overlay 里只有 drop-in 与渲染的其它单元。
+# 与 D2 同一口径，overlay 没有该 unit 时回落到 PKGROOT（/opt/elden/mobian-rootfs，完整目标根）查包内 unit；
+# 只看 overlay 会把「包带 unit、overlay 不铺包件」误报成缺 WantedBy（2027-01-03 合成演练既有 FAIL）。
+_qb_unit="$STAGE/usr/lib/systemd/system/qbootctl.service"
+[ -f "$_qb_unit" ] || _qb_unit="$PKGROOT/usr/lib/systemd/system/qbootctl.service"
+grep -q "WantedBy=multi-user.target" "$_qb_unit" 2>/dev/null \
+	&& ok "qbootctl 会被 enable（PITFALLS #181：否则 ~7 次重启卡 fastboot；unit=$_qb_unit）" \
+	|| bad "qbootctl 缺 WantedBy（槽位会 retry 归零；查过 $STAGE 与 $PKGROOT）"
 grep -q "^Restart=always" "$STAGE/usr/lib/systemd/system/greetd.service" \
 	&& ok "greetd Restart=always（PITFALLS #318：崩=无桌面）" \
 	|| bad "greetd 无 Restart=always"
@@ -649,7 +654,8 @@ KNOWN_UNITS="dbus.service NetworkManager.service bluetooth.service seatd.service
  systemd-modules-load.service systemd-udevd.service systemd-sysusers.service systemd-tmpfiles-setup.service
  systemd-udev-settle.service systemd-udev-trigger.service systemd-hwclock.service systemd-hostnamed.service
  systemd-sysctl.service shutdown.target poweroff.target reboot.target halt.target default.target
- greetd.service elden-local.service sshd.service chronyd.service"
+ greetd.service elden-local.service sshd.service chronyd.service chrony.service
+ qbootctl.service network-online.target"
 for u in "$STAGE"/usr/lib/systemd/system/*.service; do
 	b=$(basename "$u")
 	deps=$(grep -hoE '^(After|Requires|Before|Wants|Requisite)=.*' "$u" 2>/dev/null \

@@ -22,7 +22,7 @@
 - `bash distro/packaging/elden-userland/tools/verify.sh --rebuildable`：新 ELF `ok=8 missing=0`、配方 8 个 dry-run ok、产物 1 identical / 1 diff（本行 MANIFEST 记设备旧件、重建件为已上机 rework）；H3 的 phoc overrides 仍为既有 FAIL=3（与本改动无关）。
 - `python3 distro/packaging/elden-userland/tools/render.py --check` 通过（29 服务 / 26 启用）。
 - `bash distro/scripts/check-init.sh`：全绿（initramfs 不引用传感器链路，无需改 init）。
-- `stage.sh` 合成演练（假 firmware deb + `/tmp/modstage-lts74`，`STAGE=/tmp/stage-test`）：新增 3b/3c/4d/A/G 项全 ok（`hexagonrpcd-patched 151144 B`、`/var/lib/hrpcd-root -> $QCOM_ROOT`、`elden-sensorspd` 已 enable、tmpfiles/helper/drop-in 均在位）；剩余 2 条 FAIL 为既有环境/打包欠账（`elden-time-baseline.sh` 未入包、qbootctl 包 unit 不在 stage overlay），与本改动无关。
+- `stage.sh` 合成演练（假 firmware deb + `/tmp/modstage-lts74`，`STAGE=/tmp/stage-test`）：新增 3b/3c/4d/A/G 项全 ok（`hexagonrpcd-patched 151144 B`、`/var/lib/hrpcd-root -> $QCOM_ROOT`、`elden-sensorspd` 已 enable、tmpfiles/helper/drop-in 均在位）；剩余 2 条 FAIL 为既有环境/打包欠账（`elden-time-baseline.sh` 未入包、qbootctl 包 unit 不在 stage overlay），与本改动无关；两项已于 §5 收敛。
 
 ## 3. 未做/待上机
 
@@ -35,5 +35,11 @@
 - `services.tsv` 删掉过时的 `hexagonrpcd-adsp-sensorspd`（package）行，并在表头注明传感器唯一入口是 MANIFEST 手写 unit `/etc/systemd/system/elden-sensorspd.service`（`User=fastrpc` / `RestartPreventExitStatus=4` 等字段 render 模板表达不了，故不渲染；由 `stage.sh` §5 enable、G 段门禁）。`render.py` 重生成后为 28 服务 / 25 启用，`out/units/{enable,packages}.tsv` 不再列该幽灵包。
 - `deps.tsv` 的 `sensors-dsp` systemd 列由 `hexagonrpcd-adsp-sensorspd.service` 改 `elden-sensorspd.service`（OpenRC 侧保留遗留名供旧 initd），并同步 `render.py` 的 `UNIT_MAP` 缓存；`iio-sensor-proxy after sensors-dsp` 现解析到真实入口。
 - `stage.sh` §5：删掉 `hexagonrpcd-adsp-sensorspd.service -> /usr/lib/systemd/system/hexagonrpcd.service` 别名和 `hexagonrpcd.service.d/elden.conf` dead drop-in，改为对 `hexagonrpcd.service` 与 `hexagonrpcd-adsp-sensorspd.service` 两个名字都直接 `-> /dev/null` mask；D2/G 门禁改为核「手写入口 unit 在位 + 无残留 drop-in + 两个 mask 都在 + elden-sensorspd 已 enable」；`build-rootfs.sh` 两个档的 mask 门禁同步加 `hexagonrpcd-adsp-sensorspd`。
-- 验证：`render.py --check` 通过；`verify.sh --offline` **FAIL=0 WARN=0**；`check-init.sh` 全绿；`check-pkgmap.sh --list` rc=0；`stage.sh` 合成演练（假 firmware deb + 假 modules/depmod，`STAGE=/tmp/stage-fake/stage`）确认两个 `hexagonrpcd*.service` 均 `-> /dev/null`、无 `hexagonrpcd.service.d`、`elden-sensorspd.service` 在位且挂 `multi-user.target.wants`；仅剩既有 2 FAIL（`elden-time-baseline.sh` 未入包、qbootctl 包 unit 不在 overlay），与本清理无关。
+- 验证：`render.py --check` 通过；`verify.sh --offline` **FAIL=0 WARN=0**；`check-init.sh` 全绿；`check-pkgmap.sh --list` rc=0；`stage.sh` 合成演练（假 firmware deb + 假 modules/depmod，`STAGE=/tmp/stage-fake/stage`）确认两个 `hexagonrpcd*.service` 均 `-> /dev/null`、无 `hexagonrpcd.service.d`、`elden-sensorspd.service` 在位且挂 `multi-user.target.wants`；仅剩既有 2 FAIL（`elden-time-baseline.sh` 未入包、qbootctl 包 unit 不在 overlay），与本清理无关；两项已于 §5 收敛。
 - 仍未做：未改设备上现有 `hexagonrpcd-adsp-sensorspd.service` 旧别名链接，未做重建根真机首启（与 §3 同一上机窗口）。
+
+## 5. 收敛 stage 门禁既有两项 FAIL（2027-01-03）
+
+- **`elden-time-baseline.sh` 入包**：`units-extra/elden-time-baseline.service` 的 `ExecStart=/usr/local/sbin/elden-time-baseline.sh` 此前在 overlay 与 PKGROOT 都找不到（D2 幽灵路径）。补设备镜像 `files/usr/local/sbin/elden-time-baseline.sh`（与 `hostnet/scripts/elden-time-baseline.sh`、设备现役件逐字节一致，sha `9b914f6a…`，9408 B，755）+ `MANIFEST.tsv` 行；`tools/sync-from-device.sh` 的 `TEXT_PATHS` 增该路径，后续采集不再漏。
+- **`qbootctl.service` E 段回落**：qbootctl 在 `services.tsv` 已是 `init=package`，unit 由 Debian 包提供，overlay-only stage 不铺包内 unit ⇒ E 段只看 `$STAGE` 会误报「缺 WantedBy」。改为先查 `$STAGE`，缺则回落 `$PKGROOT`（与 D2 同口径）；负测 `PKGROOT` 也没有该 unit 时仍 FAIL（判据不空转）。H 段已知 Debian 单元补 `qbootctl.service` / `chrony.service` / `network-online.target`，消掉 `ab-mark-successful` 与 `elden-time-baseline` 的假 WARN。
+- **验证**：同一合成夹具（假 firmware deb + `/tmp/modstage-lts74`，`STAGE=/tmp/stage-after2`）从 `FAIL=2 WARN=4` 变为 **`FAIL=0 WARN=1`**（唯一 WARN = 该合成 modstage 未含 ath12k/snd-q6apm/novatek 抽样 `.ko`，与仓库无关）；`stage.sh --check` 同读数。`verify.sh --offline` FAIL=0 WARN=0、`render.py --check` 28 服务/25 启用、`check-init.sh` 全绿、`check-coupling.sh` FAIL=0、`sync-from-device.sh --selftest` 8/8、hostnet 离线回放 PASS 15（脚本未改）。本轮仍未写设备、未外发。
