@@ -2,25 +2,25 @@
 
 ## Observed behaviour
 
-Lenovo Y700 2024 (TB322FC, SM8750), active slot `_b`, Mu UEFI p71 payload
-loaded by `fastboot boot`: GRUB on the ESP loads `/boot/Image`,
-`/boot/initrd.img` (64,595,425 B) and `/boot/elden.dtb`. The initrd physical
-range is `0xc1c10000-0xc59aa5e0` (0x3d9a5e0 bytes), which fully covers the DTB
+Lenovo Y700 2024 (TB322FC, SM8750), active slot `_b`, Mu UEFI p71 loaded by
+`fastboot boot`: GRUB on the ESP loads `/boot/Image`, `/boot/initrd.img`
+(64,595,425 B) and `/boot/elden.dtb`. The initrd physical range is
+`0xc1c10000-0xc59aa5e0` (0x3d9a5e0 bytes), which fully covers the DTB
 `reserved-memory` node `ramoops@c2000000` (`reg = <0 0xc2000000 0 0x400000>`,
 `no-map`, range `0xc2000000-0xc23fffff`).
 
 With a guard kernel (pstore/ram refuses zones overlapping the live initrd),
-dmesg shows the overlap and the boot continues to `/init`:
+dmesg shows the overlap and boot continues to `/init`:
 
 ```
 ramoops c2000000.ramoops: ignoring console zone 0xc2100000-0xc22fffff: it overlaps the initrd (0xc1c10000-0xc59aa5e0)
 ramoops c2000000.ramoops: every zone overlaps the initrd; ramoops disabled for this boot
 ```
 
-With the same enabled DTB and an unguarded kernel, the boot fails: ABL falls
-back to `boot_b` (logfs `R68LOG n=3` confirms p71 loaded GRUB), and
-`/sys/fs/pstore` has no record because the ramoops console overwrote it.
-With `ramoops@c2000000 status=disabled` the unguarded kernel boots normally.
+With the same enabled DTB and an unguarded kernel, boot fails: ABL falls back
+to `boot_b` (logfs `R68LOG n=3` confirms p71 loaded GRUB), and `/sys/fs/pstore`
+has no record because the ramoops console overwrote it. With
+`ramoops@c2000000 status=disabled` the unguarded kernel boots normally.
 
 ## Device and firmware
 
@@ -42,8 +42,9 @@ With `ramoops@c2000000 status=disabled` the unguarded kernel boots normally.
    `/boot/initrd.img` and `/boot/elden.dtb`.
 3. Read `dmesg | grep -i ramoops`.
 
-Likely cause: firmware `AllocatePages` does not know Linux's DT
-`reserved-memory`; possible fixes are GRUB allocating each `/reserved-memory`
-range before loading initrd via LoadFile2, or firmware skipping those ranges.
+Likely area: Mu UEFI BDS/UEFI memory allocation (`AllocatePages`) does not know
+Linux's DT `reserved-memory`; possible fixes are GRUB reserving each
+`/reserved-memory` range before loading initrd via LoadFile2, or firmware
+skipping those ranges.
 
 Assisted-by: pi coding agent (LLM)

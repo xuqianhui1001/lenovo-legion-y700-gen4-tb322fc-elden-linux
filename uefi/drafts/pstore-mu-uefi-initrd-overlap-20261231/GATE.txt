@@ -1,12 +1,25 @@
 # upstream-gate preflight（未外发；外发前须用户二次核对 + send-gate）
 
-命令（2026-12-31 21:22 +08:00，cwd=repo root）：
+2027-01-02 16:03Z 更新（替代 2026-12-31 21:22 +08 的过期 receipt）。
+本次补跑 dedup/channel/flood 并补齐 --channel-evidence / --flood-evidence；
+草稿补写落点表述（Mu UEFI BDS/UEFI memory allocation / AllocatePages），未外发。
+
+## 证据文件（本目录）
+
+- `dedup.json`：`upstream-gate dedup --forge github --repo sunflower2333/mu_wide_platforms --keywords "initrd,ramoops,reserved-memory,no-map" --out …`
+  2027-01-02T16:02:28Z，state=all/全历史/issue+PR+分支；命中 1 条 open issue #12（vendor UFSDxe，`reserved-memory`/`no-map` 词命中但主题无关），决策 `new:`；命令 rc=1（有命中属工具约定）。
+- `channel.json`：`upstream-gate probe …` 2027-01-02T16:02:21Z；archived=false、issues_enabled=true、pulls_enabled=true，rc=0。
+- `flood.json`：`upstream-gate flood …` 2027-01-02T16:02:28Z；login=xuqianhui1001，prs_24h=0、comments_24h=0、prs_7d=0、comments_7d=0，rc=0。
+
+## check 命令（2027-01-02 16:03Z，cwd=repo root）
 
 ```
 ~/.pi/agent/bin/upstream-gate check --channel github --kind issue \
   --repo sunflower2333/mu_wide_platforms \
   --draft uefi/drafts/pstore-mu-uefi-initrd-overlap-20261231/ISSUE-DRAFT.md \
   --dedup-evidence uefi/drafts/pstore-mu-uefi-initrd-overlap-20261231/dedup.json \
+  --channel-evidence uefi/drafts/pstore-mu-uefi-initrd-overlap-20261231/channel.json \
+  --flood-evidence uefi/drafts/pstore-mu-uefi-initrd-overlap-20261231/flood.json \
   --attach-decision "new: issue #12 is about vendor UFSDxe probe failure on the same device, unrelated to initrd allocation over ramoops" \
   --placement "Mu UEFI BDS/UEFI memory allocation: firmware AllocatePages hands out initrd pages inside Linux DTB reserved-memory" \
   --motivation "Prevents Mu UEFI + GRUB boot failure caused by ramoops console overwriting initrd" \
@@ -15,31 +28,39 @@
   --reviewed-by "Qianhui Xu"
 ```
 
-读数：`== github/issue rc=0 (FAIL=0 WARN=8 SKIP=0) ==`，receipt
-`~/.pi/agent/state/upstream-gate/receipts/20261231T132236Z-github-issue.json`（TTL 4h）。
-查重：`dedup.json`（state=all / 全历史 / issue+PR / 分支；4 组同义词；命中 1 条
-open issue #12，已给 `new:` 决策）。
+读数：`== github/issue rc=0 (FAIL=0 WARN=5 SKIP=0) ==`
+receipt：`~/.pi/agent/state/upstream-gate/receipts/20270102T160307Z-github-issue.json`
+（generated_at `2027-01-02T16:03:07Z`，ttl_until `2027-01-02T20:03:07Z`，TTL 4h；
+draft_sha256 `173e0b978a156194274e2ddbbe40012b6e02a5ed065f49a718beac2bf3759a50`）。
+**外发前仍需重跑**（receipt 过期即失效，且任何草稿改动都会使哈希失效）。
+
+## 本轮读数
 
 ```
 [PASS] U14 sunflower2333/mu_wide_platforms 不在拒绝名单
-[WARN] U1 落点组件名 'Mu UEFI BDS/UEFI memory allocation' 未出现在草稿正文（确认读者能看出放哪）
+[PASS] U1 落点已声明：Mu UEFI BDS/UEFI memory allocation: firmware AllocatePages hands out initrd pages inside Linux DTB …
 [PASS] U2 动机已声明：Prevents Mu UEFI + GRUB boot failure caused by ramoops console overwriting initrd
 [WARN] U3 未给 --reuse（bugfix 可接受；若能指出复用点更好）
 [WARN] U4 查重命中 1 条，选择另起一线：new: issue #12 is about vendor UFSDxe probe failure on the same device, unrelated to init…（确认已说明为何不能贴入）
 [PASS] U5 非新功能，不要求先问
-[WARN] U6 缺 --channel-evidence（issue 通道未核）
-[WARN] U7 长度：49 行 > 软线 40（同仓 merged 常态很短）
-[WARN] U7 长度：2352 字符 > 软线 1600
+[WARN] U7 长度：50 行 > 软线 40（同仓 merged 常态很短）
+[WARN] U7 长度：2362 字符 > 软线 1600
 [PASS] U8 证据锚点：register/hex，real-device，command
 [PASS] U9 已含披露（Assisted-by 或仓允许的披露形态）
 [WARN] U10 正文无 Signed-off-by；非内核不默认要求，项目明确要求时用 --dco，勿代签
 [PASS] U11 单主题
-[WARN] U12 缺 --flood-evidence（issue 也建议核一下近期频率）
+[PASS] U12 近期频率正常（prs_24h=0 comments_24h=0 merged_total=0）
 [PASS] U13 该 kind 不需要回帖风格后端
 [PASS] U15 人工核对：Qianhui Xu
 [PASS] U16 环境已声明：Mu UEFI p71 sha256 9427e573... (mu_wide_platforms 6b6ac42a); TB322FC SM8750 active _b; ES…
 [PASS] U17 最小复现已声明：Set ramoops@c2000000 status=okay in /boot/elden.dtb, boot p71 via fastboot boot active _b…
 [PASS] U26 无因果归因措辞
 [PASS] U19 该仓未登记真人偏好（若已出现风格/命名/路线/调用/频率偏好，先登记 preferences.tsv）
-== github/issue rc=0 (FAIL=0 WARN=8 SKIP=0) ==
+== github/issue rc=0 (FAIL=0 WARN=5 SKIP=0) ==
 ```
+
+剩余 WARN 均为软项，保留未硬改：
+- U3：未找到可指的代码复用点，不编造 file:line。
+- U4：命中 #12 但主题无关，已在 `--attach-decision` 说明另起一线。
+- U7：正文含固件全 sha/commit、守卫核 UTS/boot_id 与两行完整 dmesg，裁到 1600 字符内会伤复现证据，保留。
+- U10：非内核仓不默认要求 DCO，不代签。
