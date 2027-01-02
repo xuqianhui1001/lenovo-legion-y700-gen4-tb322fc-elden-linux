@@ -1,0 +1,26 @@
+ARM64 candidate artifact provenance / 2027-01-02 UTC
+
+Source basis: copy of /tmp/atlwork/tree (worker-merged r127 snapshot, git HEAD c7038a13 "baseline snapshot r127 tree") with only the candidate C patch applied.
+Exact source diff vs base copy: 1 file, src/api-impl-jni/app/android_app_Dialog.c
+  base sha256:    ad253db366647c91f876ca80b697d077eb2d15af4ef5e0e210941ca59e828750
+  patched sha256: 3e06b0e53a32f2e38e9be3fcd0a03f806a86a86dd2fb022355802510d7acadad
+Patch: atl/api-impl/patches/atl-dismiss-dedup-20270102/0002-gtk-hide-on-close-reuse.patch
+Not built from /tmp/mr383-merged/src (that tree differs in webview files); Java side uses paired 0001 jar.
+Host baseline rebuild (same source + same cross config, no 0002):
+  /tmp/atl383-arm64/base-debug-build/libtranslation_layer_main.so
+  sha256 46d361fccff66a226f179beaf384294b62940f2707583d8c32ddfde55de5ce44 size 2822744 (RUNPATH still carried host sysroot prefix; not deployed)
+Host candidate build:
+  meson setup /tmp/atl383-arm64/cand-build /tmp/atl383-arm64/cand-src --cross-file /tmp/atl383-arm64/cross.ini --prefix /opt/atl-arm64 --libdir lib/aarch64-linux-gnu -Dasm_jar_path=... -Dasm_tree_jar_path=... -Dgetopt_jar_path=...
+  ninja -C /tmp/atl383-arm64/cand-build libtranslation_layer_main.so
+  patchelf --set-rpath '$ORIGIN/:/opt/atl-arm64/lib/aarch64-linux-gnu/art' libtranslation_layer_main.candidate-arm64.so
+  final sha256 40eba90f32989cda5138142c88fa804a78c3316271f5a77ad36c5ccaafc390d9 size 2956017
+  ELF64 AArch64 shared object; exports Java_android_app_Dialog_nativeClose/nativeInit; on_close_request local symbol; RUNPATH as above.
+Cross toolchain: aarch64-linux-gnu-gcc 15.2.0 (Ubuntu), sysroot assembled from Debian sid arm64 packages (libgtk-4-dev 4.24.1, libwebkitgtk-6.0-dev, libavcodec-dev 63.24.100, libswscale-dev 10.5.100, libopenxr-dev, libportal-dev, libsecret-1-dev, libspeechd-dev, libgudev-1.0-dev, libdrm-dev, libsoup-3.0-dev, libglib2.0-dev, etc.) plus /opt/atl-arm64 headers/pkgconfig/ART libs fetched read-only from device. Not byte-identical to deployed stock arm64 native lib 4e950ce5... (2822632 B) because in-service lib was built inside the device rootfs and contains different toolchain/build paths; source-level diff vs the worker-merged base copy is exactly the one C file above.
+Paired Java/APK: rebuilt x86 reference via atl/api-impl/probes/dismiss-383/candidate/build.sh (guard.patch byte-identical to 0001-dialog-dedup-pass.patch); output B/api-impl.jar sha256 6a5ddd815abfd2d6241982a5a1d31e3c83551f8d6d39f1e8b89569bb092fb181 size 1206104, probe.apk sha256 38d5ac05389a039652e316377b512d044a59e89cbc3ad8deae6ad4b8344132f4 size 4033.
+Device fixture: atl/api-impl/probes/dismiss-383/dedup-arm64/{stage.sh,headless.sh,window.sh} + atl/api-impl/probes/dismiss-383/trace/collect.awk.
+  stage.sh 3c66e8d48bbc4d1772aa6a2910310db8b6ab09840c6db93bcf55e44920355b03 size 1951
+  headless.sh 911402016e6a76dc311121d606c257baec71cf5f21516f578555485016c134c8 size 2303
+  collect.awk 0b2e0dbf88f9cb06d89e9990d2b25cc1fd8f05dbe64bcdb3c6b2b8c5a4a19288 size 753
+  window.sh (repo copy; summary line corrected from 5 to 3 after execution) 41277b3f5050b56bdc2507425a30bb67b0fa199d016a490411d20a942276c1ee
+Dependency preflight on device (read lease before critical window): all 26 candidate NEEDED sonames found; tools weston/dbus-run-session/runuser/timeout/stdbuf/readelf present.
+Safety control before window: B01 IMAGE sha256 4934e4ee... and SLIM sha256 48d95059... matched identity.tsv before/after; qemu-full-chain-smoke.sh J1-J4 4/4 PASS (12 s), host-only, no device writes.

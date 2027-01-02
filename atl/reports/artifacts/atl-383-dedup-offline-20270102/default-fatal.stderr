@@ -1,0 +1,2 @@
+first=probe-exit; probe rc=-6 timeout=0 stderr_bytes=150 stderr_diag=Gtk-WARNING:-:shown-after-destroyed stdout_bytes=1076 stdout_extra=none clipped=0
+cleanup probe=ok dbus-daemon=ok Xvfb=ok lock=ok socket=ok directory=ok

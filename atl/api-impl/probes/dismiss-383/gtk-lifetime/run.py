@@ -51,6 +51,14 @@ ERROR = re.compile(rb'(?:Bail out! )?(Gtk|GLib|GLib-GObject):ERROR:'
 CRITICAL = re.compile(rb'(?:\((?:probe|process):[0-9]+\): )?(Gtk|GLib|GLib-GObject)-CRITICAL'
                       rb'(?: \*\*: [0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3})?: '
                       rb"([a-z0-9_]+): assertion '[ -~]+' failed")
+# The one GTK4 warning expected when a destroyed window is presented again.
+# Recognize only this fixed public message; never retain pid, time or other text.
+SHOWN_DESTROYED = re.compile(
+    rb'(?:\((?:probe|process):[0-9]+\): )?Gtk-WARNING \*\*: '
+    rb'[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}: '
+    rb'A window is shown after it has been destroyed\. '
+    rb'This will leave the window in an inconsistent state\.')
+DESTROYED_DIAG = 'Gtk-WARNING:-:shown-after-destroyed'
 
 
 def classify(line):
@@ -58,6 +66,8 @@ def classify(line):
         return None
     error = ERROR.fullmatch(line)
     critical = CRITICAL.fullmatch(line)
+    if SHOWN_DESTROYED.fullmatch(line):
+        return DESTROYED_DIAG
     if not error and not critical:
         return None
     for (domain, source), functions in SITES.items():
@@ -149,6 +159,7 @@ class Window:
         self.counts = {}
         self.endpoints = ()
         self.events = b''
+        self.stderr_diag = 'none'
         self.probe = 'probe not-started'
 
     def pump(self, timeout):
@@ -245,13 +256,21 @@ class Window:
             finished = self.wait(lambda: proc.poll() is not None and proc.stdout.closed
                                  and proc.stderr.closed, timeout)
         self.events, extra = split_stream(out.data, arm)
+        diag = diagnosis(err.data, err.clipped) if err.size else 'none'
+        self.stderr_diag = diag
         self.probe = (f'probe rc={proc.returncode} timeout={int(not finished)} stderr_bytes={err.size}'
-                      f' stderr_diag={diagnosis(err.data, err.clipped)} stdout_bytes={out.size}'
+                      f' stderr_diag={diag} stdout_bytes={out.size}'
                       f' stdout_extra={diagnosis(extra, out.clipped)}'
                       f' clipped={int(out.clipped or err.clipped)}')
         require(finished, 'probe-timeout')
         require(proc.returncode == 0, 'probe-exit')
-        require(not err.size, 'probe-stderr')
+        if err.size:
+            # Only the default arm's post-destroyed present may emit this one
+            # fixed warning; it is kept as a sanitized token, never raw text.
+            lines = [line for line in err.data.split(b'\n') if line]
+            allowed = (arm == 'default' and not err.clipped and len(lines) == 1
+                       and classify(lines[0]) == DESTROYED_DIAG)
+            require(allowed, 'probe-stderr')
         require(not extra and not out.clipped, 'probe-stdout')
 
 
@@ -276,7 +295,7 @@ def bus_info(log):
     return 1
 
 
-def observe(window, root, arm):
+def observe(window, root, arm, fatal=False):
     def run(*args, data=b''):
         result = sp.run(args, cwd=root, env=env, input=data, capture_output=True, timeout=20)
         require(not result.returncode and not result.stderr, f'{args[0]} failed or emitted diagnostics')
@@ -292,7 +311,8 @@ def observe(window, root, arm):
                XDG_RUNTIME_DIR=str(root), DBUS_SESSION_BUS_ADDRESS=bus, DBUS_SYSTEM_BUS_ADDRESS=bus,
                XAUTHORITY=str(auth), GTK_A11Y='none', NO_AT_BRIDGE='1', GDK_BACKEND='x11',
                GSK_RENDERER='cairo', GDK_DISABLE='gl,vulkan', LIBGL_ALWAYS_SOFTWARE='1',
-               GIO_USE_VFS='local', GSETTINGS_BACKEND='memory', G_DEBUG='fatal-warnings')
+               GIO_USE_VFS='local', GSETTINGS_BACKEND='memory',
+               G_DEBUG='fatal-warnings' if fatal else '')
     flags = shlex.split(run('pkg-config', '--cflags', '--libs', 'gtk4').decode('ascii'))
     run('cc', '-std=c11', '-Wall', '-Wextra', '-Werror', str(HERE / 'probe.c'), '-o', 'probe', *flags)
 
@@ -324,13 +344,13 @@ def observe(window, root, arm):
             window.run_probe(arm, ['./probe', arm], env)
 
 
-def execute(arm, observer, base):
+def execute(arm, observer, base, fatal=False):
     window = Window()
     root = None
     first = None
     try:
         root = Path(tempfile.mkdtemp(prefix='.run-', dir=base))
-        observer(window, root, arm)
+        observer(window, root, arm, fatal=fatal)
     except Rejected as exc:
         first = str(exc)
     except sp.TimeoutExpired:
@@ -353,7 +373,8 @@ def execute(arm, observer, base):
     if not first:
         info = window.counts.get('dbus-daemon', 0)
         clipped, missing = window.counts.get('Xvfb', (0, 0))
-        suffix = (f'probe_rc=0 stderr=0 bus_info={info} xkb_clipped={clipped} xkb_missing={missing}'
+        suffix = (f'probe_rc=0 stderr_diag={window.stderr_diag} bus_info={info}'
+                  f' xkb_clipped={clipped} xkb_missing={missing}'
                   ' servers_reaped=2 cleanup=1\n')
         try:
             check = runpy.run_path(str(HERE / 'check.py'))['check']
@@ -380,10 +401,12 @@ def execute(arm, observer, base):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 2 or sys.argv[1] not in ('default', 'hide'):
-        sys.exit('usage: run.py default|hide')
+    if len(sys.argv) not in (2, 3) or sys.argv[1] not in ('default', 'hide'):
+        sys.exit('usage: run.py default|hide [--fatal-warnings]')
+    if len(sys.argv) == 3 and sys.argv[2] != '--fatal-warnings':
+        sys.exit('usage: run.py default|hide [--fatal-warnings]')
     if platform.system() != 'Linux' or platform.machine() != 'x86_64' or os.getuid() == 0:
         sys.exit('requires unprivileged Linux x86_64')
     os.umask(0o077)
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
-    sys.exit(execute(sys.argv[1], observe, HERE))
+    sys.exit(execute(sys.argv[1], observe, HERE, fatal=len(sys.argv) == 3))

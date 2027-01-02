@@ -1,0 +1,25 @@
+arm=default gtk=4.22.4 display=X11 bus=connected clock=us
+01 11734 r1 present same=1 requests=0 hide=0 visible=0 mapped=0 realized=0 surface=-1 top=1 total=2 parent=1 transient=1 child=1 child-vmr=000
+02 11830 r1 realize same=1 requests=0
+03 15512 r1 map same=1 requests=0
+04 516101 r1 close same=1 requests=0 hide=0 visible=1 mapped=1 realized=1 surface=1 top=1 total=2 parent=1 transient=1 child=1 child-vmr=111
+05 516114 r1 close-request same=1 requests=1 hide=0 visible=1 mapped=1 realized=1 surface=1 top=1 total=2 parent=1 transient=1 child=1 child-vmr=111
+06 516156 r1 unmap same=1 requests=1
+07 516159 r1 unrealize same=1 requests=1
+08 516179 r1 returned same=1 requests=1 hide=0 visible=0 mapped=0 realized=0 surface=-1 top=0 total=1 parent=1 transient=1 child=1 child-vmr=000
+09 2017780 r1 settled same=1 requests=1 hide=0 visible=0 mapped=0 realized=0 surface=-1 top=0 total=1 parent=1 transient=1 child=1 child-vmr=000
+10 2017789 r2 present same=1 requests=1 hide=0 visible=0 mapped=0 realized=0 surface=-1 top=0 total=1 parent=1 transient=1 child=1 child-vmr=000
+11 2017956 r2 realize same=1 requests=1
+12 2018093 r2 map same=1 requests=1
+13 2518666 r2 close same=1 requests=1 hide=0 visible=1 mapped=1 realized=1 surface=1 top=0 total=1 parent=1 transient=1 child=1 child-vmr=111
+14 2518678 r2 close-request same=1 requests=2 hide=0 visible=1 mapped=1 realized=1 surface=1 top=0 total=1 parent=1 transient=1 child=1 child-vmr=111
+15 2518682 r2 returned same=1 requests=2 hide=0 visible=1 mapped=1 realized=1 surface=1 top=0 total=1 parent=1 transient=1 child=1 child-vmr=111
+16 4019691 r2 settled same=1 requests=2 hide=0 visible=1 mapped=1 realized=1 surface=1 top=0 total=1 parent=1 transient=1 child=1 child-vmr=111
+17 5020714 r2 tail same=1 requests=2 hide=0 visible=1 mapped=1 realized=1 surface=1 top=0 total=1 parent=1 transient=1 child=1 child-vmr=111
+18 5020724 r0 teardown same=1 requests=2 hide=0 visible=1 mapped=1 realized=1 surface=1 top=0 total=1 parent=1 transient=1 child=1 child-vmr=111
+19 5020776 r0 unmap same=1 requests=2
+20 5020779 r0 unrealize same=1 requests=2
+21 5020796 r0 release same=1 requests=2 hide=0 visible=0 mapped=0 realized=0 surface=-1 top=0 total=1 parent=1 transient=1 child=1 child-vmr=000
+22 5020815 r0 destroy same=1 requests=2
+23 5271318 r0 end requests=2 weak-window=0 weak-parent=0 weak-child=0 total=0
+probe_rc=0 stderr_diag=Gtk-WARNING:-:shown-after-destroyed bus_info=0 xkb_clipped=0 xkb_missing=0 servers_reaped=2 cleanup=1

@@ -1,0 +1,3 @@
+2027-01-02 14:28:12 UTC cmd: env -i PATH=/usr/bin:/bin LC_ALL=C.UTF-8 python3 -IB atl/api-impl/probes/dismiss-383/gtk-lifetime/run.py default rc=0 stdout_bytes=2487 stderr_bytes=0
+2027-01-02 14:28:17 UTC cmd: env -i PATH=/usr/bin:/bin LC_ALL=C.UTF-8 python3 -IB atl/api-impl/probes/dismiss-383/gtk-lifetime/run.py hide rc=0 stdout_bytes=2369 stderr_bytes=0
+2027-01-02 14:28:23 UTC cmd: env -i PATH=/usr/bin:/bin LC_ALL=C.UTF-8 python3 -IB atl/api-impl/probes/dismiss-383/gtk-lifetime/run.py default --fatal-warnings rc=1 stdout_bytes=1076 stderr_bytes=222

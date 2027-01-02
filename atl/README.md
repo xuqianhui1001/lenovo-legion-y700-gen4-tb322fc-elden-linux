@@ -5,7 +5,7 @@
 
 ## 进度与下一步
 
-**2027-01-02 · !383 优先回到 arm64。** [设备三臂](reports/atl-dialog-dismiss-device-20270102.md)确认按钮关闭时重复 dismiss，旧候选重显后第二次关不掉。后续[GTK 生命周期探针](api-impl/probes/dismiss-383/gtk-lifetime/)在本地复现销毁后重显；改用关闭时隐藏、关闭栈内去重，新候选仅在 x86 宿主通过。下一步同一 arm64 实例验 OK、Cancel 各回调一次，重显再关闭后不可见；无按钮关闭仍有效。未更新 MR。
+**2027-01-02 · !383 候选 arm64 单窗通过。** [arm64 候选](reports/atl-383-dedup-arm64-20270102.md)：私有无头单窗用配对 jar `6a5ddd81…` + 仅加 `0002` 的 arm64 native `40eba90f…`，OK/Cancel 各 `performClick` 1、同实例 `onDismiss` 各 1；同实例重显后直接 `dismiss` 再通知 1 且 1.5 s 后不可见；无按钮 `hide` 0/1。28 行回执过 `check.py` 普通/优化 0，停后重采一致、尾段 0、fatal 0；3 快照一致、私有目录已清、租约释放。GTK4 销毁后重显与 hide-on-close 机理见 [离线实证](reports/atl-383-dedup-offline-20270102.md)。仅合成内调、宿主交叉工具链与在役库非字节同版；未更新 MR/未部署，待父审。[设备三臂](reports/atl-dialog-dismiss-device-20270102.md)保留为先前反例。
 
 - [其他七份 MR](reports/atl-copy-review-20261230.md)：!368/369 等评审；!373 补 arm64 解码，!374/375/376 逐项验行为。!374 拆分与署名、!379 是否补实测描述待本人决定。
 - [OpenXR S5](openxr/reports/openxr-runtime-preflight-20270102.md) 真运行时样本 0/2。先核两份 APK、独立前缀与空间；!375 能干净退出不能代替出窗验收。

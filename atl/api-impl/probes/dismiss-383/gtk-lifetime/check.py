@@ -54,6 +54,7 @@ def check(data, arm):
     if arm not in ('default', 'hide') or next(lines) != (
             f'arm={arm} gtk=4.22.4 display=X11 bus=connected clock=us'):
         raise ValueError('arm, GTK version or session mismatch')
+    stderr = 'none' if arm == 'hide' else 'Gtk-WARNING:-:shown-after-destroyed'
     last = 0
     for n, (event, delay) in enumerate(expected(arm == 'hide'), 1):
         fields = next(lines, '').split(' ', 2)
@@ -64,7 +65,8 @@ def check(data, arm):
         if not last + delay <= now < 12_000_000:
             raise ValueError(f'line {n + 1}: clock or interval mismatch')
         last = now
-    if not re.fullmatch(r'probe_rc=0 stderr=0 bus_info=[01] xkb_clipped=[01] '
+    if not re.fullmatch(r'probe_rc=0 stderr_diag=' + re.escape(stderr) +
+                        r' bus_info=[01] xkb_clipped=[01] '
                         r'xkb_missing=(0|[1-9][0-9]*) servers_reaped=2 cleanup=1',
                         next(lines, '')) or list(lines) != ['']:
         raise ValueError('diagnostics, teardown or trailing data')

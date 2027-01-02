@@ -1,0 +1,11 @@
+2027-01-02 22:31:46 UTC
+native build: private copy of /tmp/atlwork/tree + 0002 patch; ninja -C work/tree/build libtranslation_layer_main.so
+native lib sha256: 7a19ac6be5bcb5ea1c8ce58a5eaccbee5034bb142588f05fa06b92be2cc4be73
+private prefix native sha256: 7a19ac6be5bcb5ea1c8ce58a5eaccbee5034bb142588f05fa06b92be2cc4be73
+candidate B jar sha256: 6a5ddd815abfd2d6241982a5a1d31e3c83551f8d6d39f1e8b89569bb092fb181
+probe apk sha256: 38d5ac05389a039652e316377b512d044a59e89cbc3ad8deae6ad4b8344132f4
+run: env -i PATH=/usr/bin:/bin LC_ALL=C.UTF-8 bash atl/api-impl/probes/dismiss-383/trace/run-x86.sh <prefix-priv> <cand-build/B>
+run rc: 0
+run stderr bytes: 418
+receipt sha256: 114b1df5c4ed503cfd8639f8275e1d21ff980c8c21d1e1bc929db3eebb6fa756
+receipt lines: 28

@@ -1,0 +1,22 @@
+Pre-delivery rejections and one fixture-wiring failure (kept separate from the candidate sample)
+
+1) 2027-01-02T16:10:13Z — host readback assertion aborted before any device write.
+   No /tmp/d383.* directory had been created; device-ctl readback only. The critical lease entered recovery because the
+   host script exited 1. Recovered at 16:10Z with a read-only check: same boot 780817b5-d255-403c-b6c3-d72a522dd555,
+   stock jar f5f765df..., native 4e950ce5..., launcher 6e4a8bf3..., Off/4, weston/ATL/phoc/phosh=0/0/1/1, no d383 dir;
+   dev-lease status free after recover. Cause: readback had two PID lines (17 lines total), host assertion expected 16.
+
+2) 2027-01-02T16:11:09Z — preflight hash input was malformed (printf format repeated pairwise); stage skipped, rc=1.
+   Files had been put into a fresh /tmp/d383.* dir, but stage never ran. Same boot + root owner + dev:ino + non-link
+   cleanup rc=0, path absent; 3 readbacks byte-identical; dev-lease released free. No ATL process was started.
+
+3) 2027-01-02T16:11:32Z — first stage attempt, fixture loaded two copies of libtranslation_layer_main.so.
+   stage_rc=68; receipt was only `show=0 hide=0 dismiss_call=0 close_request=0 fatal=0 diagnostics=9` (no T383 event).
+   ATL log had 80 stripped lines, markers=0; GLib-CRITICAL g_source_get_time/g_source_set_ready_time assertion source != NULL;
+   Activity lifecycle ran to onWindowFocusChanged but Handler timers never fired. Diagnosis: executable's NEEDED
+   libtranslation_layer_main.so was resolved from stock natives in LD_LIBRARY_PATH, while RUN_FROM_BUILDDIR/JVM
+   java.library.path loaded ./libtranslation_layer_main.so (candidate) as a second object; prepare_main_looper initialised
+   the stock copy's global `source`, leaving the JVM copy's `source` NULL. This window did not exercise the candidate;
+   device restored (3 readbacks identical), private dir removed, dev-lease free.
+   Fixture fix for the primary window: headless.sh LD_LIBRARY_PATH now prepends $PWD so both the executable NEEDED and
+   JVM load the same candidate file. No candidate-specific code changed and the paired jar/APK/native hashes were unchanged.

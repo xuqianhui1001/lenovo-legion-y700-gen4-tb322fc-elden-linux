@@ -16,7 +16,11 @@ ART = HERE.parents[3] / 'reports/artifacts/atl-gtk-lifetime-20270102'
 ORIGINAL = (ART / 'default.txt').read_bytes()
 runner = runpy.run_path(str(HERE / 'run.py'))
 gate = runpy.run_path(str(HERE / 'check.py'))
-TAIL = b'probe_rc=0 stderr=0 bus_info=0 xkb_clipped=0 xkb_missing=0 servers_reaped=2 cleanup=1\n'
+TAIL_HIDE = b'probe_rc=0 stderr_diag=none bus_info=0 xkb_clipped=0 xkb_missing=0 servers_reaped=2 cleanup=1\n'
+TAIL_DEFAULT = (b'probe_rc=0 stderr_diag=Gtk-WARNING:-:shown-after-destroyed bus_info=0 '
+                b'xkb_clipped=0 xkb_missing=0 servers_reaped=2 cleanup=1\n')
+WARN_RAW = (b'(process:3394251): Gtk-WARNING **: 11:22:33.444: A window is shown after it has '
+            b'been destroyed. This will leave the window in an inconsistent state.\n')
 GTK = b'Gtk:ERROR:../private-marker/gtkwindow.c:87213:gtk_window_present: assertion failed: (opaque-value == 0xabcdef)\n'
 GLIB = (b"(probe:73142): GLib-GObject-CRITICAL **: 11:22:33.888: g_object_unref: "
         b"assertion 'opaque-value' failed\n")
@@ -40,12 +44,13 @@ def python(source):
 
 class Offline(unittest.TestCase):
     def exercise(self, data, err=b'', *, arm='default', rc=0, hang=False, overrun=False,
-                 bad_stop=False, stale=False, remove_error=False, setup_error=False, noisy_stop=False):
+                 bad_stop=False, stale=False, remove_error=False, setup_error=False,
+                 noisy_stop=False, fatal=False):
         # Two inert Python sleepers, no sockets. Names below are report keys only.
         children = []
         files = []
 
-        def fixture(window, root, selected):
+        def fixture(window, root, selected, fatal=False):
             env = dict(HOME=str(root), TMPDIR=str(root), LC_ALL='C.UTF-8')
             window.endpoints = root / 'lock', root / 'socket'
             if stale:
@@ -86,7 +91,7 @@ class Offline(unittest.TestCase):
             with (patch.object(runner['shutil'], 'rmtree', inspect),
                   patch.object(os, 'killpg', wraps=os.killpg) as groups,
                   redirect_stdout(out), redirect_stderr(errlog)):
-                result = runner['execute'](arm, fixture, base)
+                result = runner['execute'](arm, fixture, base, fatal=fatal)
             # Also check groups on failed shutdown, not just on the happy path.
             self.assertEqual(groups.call_count, 2 if setup_error else 3)
             self.assertEqual([c.args for c in groups.call_args_list[-2:]],
@@ -122,10 +127,10 @@ class Offline(unittest.TestCase):
         self.assertEqual(runner['split_stream'](ORIGINAL, 'default'), (ORIGINAL, b''))
 
     def test_success_contract(self):
-        for arm in ('default', 'hide'):
+        for arm, err, tail in (('default', WARN_RAW, TAIL_DEFAULT), ('hide', b'', TAIL_HIDE)):
             events = synthetic(arm)
-            self.assertEqual(self.exercise(events, arm=arm), (0, events + TAIL, ''))
-            gate['check'](events + TAIL, arm)
+            self.assertEqual(self.exercise(events, err, arm=arm), (0, events + tail, ''))
+            gate['check'](events + tail, arm)
 
     def test_nonzero_with_empty_stderr(self):
         events = synthetic('default')
@@ -164,13 +169,15 @@ class Offline(unittest.TestCase):
         for kwargs, first in [({'bad_stop': True}, 'dbus-daemon'), ({'stale': True}, 'socket'),
                               ({'remove_error': True}, 'directory')]:
             with self.subTest(first=first):
-                result, out, log = self.exercise(synthetic('default'), **kwargs)
+                result, out, log = self.exercise(synthetic('default'), WARN_RAW, **kwargs)
                 self.assertEqual(result, 1)
-                self.assertTrue(log.startswith(f'first=cleanup:{first}; probe rc=0 timeout=0 stderr_bytes=0 '))
+                self.assertTrue(log.startswith(
+                    f'first=cleanup:{first}; probe rc=0 timeout=0 stderr_bytes={len(WARN_RAW)} '
+                    'stderr_diag=Gtk-WARNING:-:shown-after-destroyed '))
 
     def test_service_output_checked_even_after_probe_failure(self):
         for rc, first in [(0, 'cleanup:dbus-daemon'), (8, 'probe-exit')]:
-            result, out, log = self.exercise(synthetic('default'), rc=rc, noisy_stop=True)
+            result, out, log = self.exercise(synthetic('default'), WARN_RAW, rc=rc, noisy_stop=True)
             self.assertEqual(result, 1)
             self.assertTrue(log.startswith(f'first={first}; probe rc={rc} '))
             self.assertIn('dbus-daemon=diagnostics Xvfb=ok', log)
@@ -191,7 +198,7 @@ class Offline(unittest.TestCase):
 
     def test_no_success_by_filtering_or_forging(self):
         events = synthetic('default')
-        for extra in (b'Bail out! ' + GTK, RAW, TAIL, b'\n'):
+        for extra in (b'Bail out! ' + GTK, RAW, TAIL_DEFAULT, b'\n'):
             result, out, log = self.exercise(events + extra)
             self.assertEqual((result, out), (1, events))
             self.assertTrue(log.startswith('first=probe-stdout;'))
@@ -215,12 +222,16 @@ class Offline(unittest.TestCase):
 
     def test_fixed_sites_only(self):
         classify = runner['diagnosis']
+        self.assertEqual(classify(WARN_RAW), 'Gtk-WARNING:-:shown-after-destroyed')
+        self.assertEqual(classify(WARN_RAW + WARN_RAW), 'Gtk-WARNING:-:shown-after-destroyed')
         self.assertEqual(classify(b'GLib:ERROR:gmain.c:12:g_main_loop_run: code should not be reached\n'),
                          'GLib:gmain.c:g_main_loop_run:unreachable')
         self.assertEqual(classify(GTK + GLIB), 'Gtk:gtkwindow.c:gtk_window_present:assert')
         for line in (GTK.replace(b'Gtk:', b'GLib:'), GTK.replace(b'gtkwindow', b'gtkwidget'),
                      GTK.replace(b'present', b'private_marker'), GTK.replace(b'opaque', b'x'*512),
                      GTK.replace(b'opaque', b'\x1b'), GLIB.replace(b'g_object_unref', b'g_private_marker'),
+                     WARN_RAW.replace(b'destroyed', b'private_marker'),
+                     WARN_RAW[:-1] + b' suffix',
                      b'prefix ' + GTK, GTK[:-1] + b' suffix', RAW, b'\xff\x00'):
             self.assertEqual(classify(line), 'unknown')
         self.assertEqual(classify(GTK[:-1], clipped=True), 'unknown')

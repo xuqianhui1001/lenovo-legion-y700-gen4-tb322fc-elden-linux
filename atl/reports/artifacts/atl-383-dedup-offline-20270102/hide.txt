@@ -1,0 +1,23 @@
+arm=hide gtk=4.22.4 display=X11 bus=connected clock=us
+01 13899 r1 present same=1 requests=0 hide=1 visible=0 mapped=0 realized=0 surface=-1 top=1 total=2 parent=1 transient=1 child=1 child-vmr=000
+02 14012 r1 realize same=1 requests=0
+03 20197 r1 map same=1 requests=0
+04 520648 r1 close same=1 requests=0 hide=1 visible=1 mapped=1 realized=1 surface=1 top=1 total=2 parent=1 transient=1 child=1 child-vmr=111
+05 520661 r1 close-request same=1 requests=1 hide=1 visible=1 mapped=1 realized=1 surface=1 top=1 total=2 parent=1 transient=1 child=1 child-vmr=111
+06 520715 r1 unmap same=1 requests=1
+07 520718 r1 returned same=1 requests=1 hide=1 visible=0 mapped=0 realized=1 surface=0 top=1 total=2 parent=1 transient=1 child=1 child-vmr=001
+08 2021595 r1 settled same=1 requests=1 hide=1 visible=0 mapped=0 realized=1 surface=0 top=1 total=2 parent=1 transient=1 child=1 child-vmr=001
+09 2021609 r2 present same=1 requests=1 hide=1 visible=0 mapped=0 realized=1 surface=0 top=1 total=2 parent=1 transient=1 child=1 child-vmr=001
+10 2021775 r2 map same=1 requests=1
+11 2522354 r2 close same=1 requests=1 hide=1 visible=1 mapped=1 realized=1 surface=1 top=1 total=2 parent=1 transient=1 child=1 child-vmr=111
+12 2522416 r2 close-request same=1 requests=2 hide=1 visible=1 mapped=1 realized=1 surface=1 top=1 total=2 parent=1 transient=1 child=1 child-vmr=111
+13 2522487 r2 unmap same=1 requests=2
+14 2522490 r2 returned same=1 requests=2 hide=1 visible=0 mapped=0 realized=1 surface=0 top=1 total=2 parent=1 transient=1 child=1 child-vmr=001
+15 4023701 r2 settled same=1 requests=2 hide=1 visible=0 mapped=0 realized=1 surface=0 top=1 total=2 parent=1 transient=1 child=1 child-vmr=001
+16 5024651 r2 tail same=1 requests=2 hide=1 visible=0 mapped=0 realized=1 surface=0 top=1 total=2 parent=1 transient=1 child=1 child-vmr=001
+17 5024670 r0 teardown same=1 requests=2 hide=1 visible=0 mapped=0 realized=1 surface=0 top=1 total=2 parent=1 transient=1 child=1 child-vmr=001
+18 5024685 r0 unrealize same=1 requests=2
+19 5024731 r0 release same=1 requests=2 hide=1 visible=0 mapped=0 realized=0 surface=-1 top=0 total=1 parent=1 transient=1 child=1 child-vmr=000
+20 5024773 r0 destroy same=1 requests=2
+21 5275375 r0 end requests=2 weak-window=0 weak-parent=0 weak-child=0 total=0
+probe_rc=0 stderr_diag=none bus_info=0 xkb_clipped=0 xkb_missing=0 servers_reaped=2 cleanup=1

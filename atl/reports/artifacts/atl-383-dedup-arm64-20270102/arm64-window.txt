@@ -1,0 +1,36 @@
+t-20270102-744311 / 2027-01-02 (UTC unless offset shown) / one primary candidate foreground window
+Redacted ledger. Device serial, boot ID, private path suffix, inode and bus address omitted.
+
+2027-01-02T16:17:55Z dev-lease y700 free before critical window
+dev-lease: y700 -> elden:atl383-dedup (critical)
+16:17:55 y700/elden/SSH aliases, pin and default fd9 FLOCK WRITE verified
+who rc=0 TB322FC/elden host=elden Linux _b; fastboot_fallback=disabled (FB_BIN=/bin/false)
+local_hashes jar=6a5ddd815abfd2d6241982a5a1d31e3c83551f8d6d39f1e8b89569bb092fb181 apk=38d5ac05389a039652e316377b512d044a59e89cbc3ad8deae6ad4b8344132f4 lib=40eba90f32989cda5138142c88fa804a78c3316271f5a77ad36c5ccaafc390d9
+local_hashes stage.sh=3c66e8d48bbc4d1772aa6a2910310db8b6ab09840c6db93bcf55e44920355b03 headless.sh=911402016e6a76dc311121d606c257baec71cf5f21516f578555485016c134c8 collect.awk=0b2e0dbf88f9cb06d89e9990d2b25cc1fd8f05dbe64bcdb3c6b2b8c5a4a19288
+pre=stock_f5f7/Off4 weston_atl_phoc_phosh=0/0/1/1 slot=_b pids=1541,1739; 17-line snapshot sha256=ec69a513c1c7518bc0a72e15bb48a45412d8355451caf7fcabbcb7056aa4f120
+resource framework-res.apk ok
+resource ghax.jar ok
+resource gstub.jar ok
+resource natives/libtranslation_layer_main.so ok
+phoc_socket_owner=1001
+put: /tmp/d383.<random>/stage.sh sha=3c66e8d48bbc4d1772aa6a2910310db8b6ab09840c6db93bcf55e44920355b03 size=1951
+put: /tmp/d383.<random>/headless.sh sha=911402016e6a76dc311121d606c257baec71cf5f21516f578555485016c134c8 size=2303
+put: /tmp/d383.<random>/collect.awk sha=0b2e0dbf88f9cb06d89e9990d2b25cc1fd8f05dbe64bcdb3c6b2b8c5a4a19288 size=753
+put: /tmp/d383.<random>/api-impl.jar sha=6a5ddd815abfd2d6241982a5a1d31e3c83551f8d6d39f1e8b89569bb092fb181 size=1206104
+put: /tmp/d383.<random>/probe.apk sha=38d5ac05389a039652e316377b512d044a59e89cbc3ad8deae6ad4b8344132f4 size=4033
+put: /tmp/d383.<random>/candidate-lib.so sha=40eba90f32989cda5138142c88fa804a78c3316271f5a77ad36c5ccaafc390d9 size=2956017
+remote sha256sum -c - on all 6 files: 6/6 OK
+preflight native=aarch64 symbol=nativeClose rpath_ok=1 stdbuf=unbuffered
+begin stage
+stage_rc=0
+post snapshot matches pre
+recount=stopped-atl-log-equals-fd3-receipt
+raw ATL log: lines=149 markers=27 end_at=149 tail=0 late_markers=0 fatal_kw=0 nul_lines=81 receipt_bytes=795 receipt_lines=28
+check.py rc=0: OK, reshow/dismiss, Cancel, hide: one callback each and not showing
+diagnostics=9 (broad match, first class only): GTK/GDK/Wayland 6, ART 1, package/resource 2
+separate stderr: 105 lines, including portal GTK cannot_open_display 11, bus activation failure 11, portal warnings 23, dbus activation 15, blank 34; not line-paired with ATL log
+same boot + root owner + dev:ino + non-link; removal rc=0 path=absent
+screen_teardown=N/A reason=private headless Weston only; physical Off/4 read separately
+restore: 3 snapshots byte-identical (pre/post/end) sha256=ec69a513c1c7518bc0a72e15bb48a45412d8355451caf7fcabbcb7056aa4f120; same boot/UTS/slot/root/stock/screen/processes; stock jar f5f765df..., stock native 4e950ce5..., launcher 6e4a8bf3..., Off/4, weston/ATL/phoc/phosh 0/0/1/1, pids 1541/1739
+window_rc=0, outer_rc=0
+2027-01-02T16:18:12Z y700 lease released (dev-lease status has no y700 record)
