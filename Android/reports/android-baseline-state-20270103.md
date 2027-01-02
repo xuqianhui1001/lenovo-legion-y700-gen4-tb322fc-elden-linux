@@ -37,11 +37,12 @@
 
 ### 3. 脚本与文档同步
 
-- `Android/scripts/android-ksu-flash.sh` 默认 `KSU_PKG=device/out/android-root-20261119` 已不存在；`Android/scripts/README.md` 已注明现存 KSU 件位置与缺失项（原包 `revert/`、`SHA256SUMS`）。
+- `Android/scripts/android-ksu-flash.sh` 默认 `KSU_PKG=device/out/android-root-20261119` 已不存在；脚本已改为默认解析现存备份（KSU 对在 `aslot-clean-20261226/`、原厂 `--revert` 在 `official-rom-15.10.259/`、`--revert-preksu` 用 D1 Flags1 备件），并加本地件硬门（存在/尺寸/SHA256/AVB footer/vbmeta Flags）与 `--verify` 纯离线入口；旧 `KSU_PKG=` 布局与 `SRC_VBMETA=`/`SRC_INIT_BOOT=` 单件覆盖仍兼容。
+- 新增 `Android/scripts/android-ksu-flash-selftest.sh`（离线，假 PATH 断言零 fastboot/adb 调用）：三模式 `--verify` rc=0、缺件/旧空包/SHA 不符 rc=5、互斥与未知参数 rc=2，实测 16/16 PASS；见 `Android/README.md` 2027-01-03 条目。
 - `Android/README.md`、`Android/docs/android-device-layout.md`、`Android/reports/android-lun0-canonical-18-20270103.md`、`Android/reports/android-native-consolidated-20261225.md` 已同步 D1 结果与过时待办。
 
 ## 未完成 / 后续
 
-- **KSU 上机验证**：需要刷 `vbmeta_a_root` + `init_boot_ksu` 并在 a 槽桌面验 `su -c id` / KSU Manager；属刷固件，无人值守跳过，需授权窗口并以 D1 备件为回退。
+- **KSU 上机验证**：需要刷 `vbmeta_a.ksu-5d93ba43` + `init_boot_a.ksu-e30ce75d` 并在 a 槽桌面验 `su -c id` / KSU Manager；属刷固件，无人值守跳过，需授权窗口并以 D1 备件为回退。入口现可直接 `--verify` / `--backup-only` / `--apply`（默认即现存对），不再需要手工拼 `KSU_PKG`。
 - **残留 linker/seapp 报错**：原厂件版本证据见 [宿主对照](android-residual-linker-seapp-hostcheck-20261227.md)；本轮已补全离线 APEX 展开（原厂 `system_a` 11 `.apex` + 23 `.capex` 解压后，qvirt 另 3 个 NEEDED 零命中；`liblogger` 在 `/system/lib64` sha 与报告一致），主机侧证据已闭环；仍需在 Android 只读窗口核设备 `/system/lib64/liblogger.dylib.so` sha 与 `/product` 依赖。
 - **LUN0 写表**：仍属无人值守跳过项。

@@ -34,7 +34,8 @@
 | `android-launcher-db-trim.py` | 按待删包清单裁 `/system/etc/launcher.db` 的 favorites 行并清空文件夹（不改原文件，写 `.trimmed`） | `Android/scripts/android-launcher-db-trim.py` | 工具 |
 | `android-min-build.sh` | 「最小安卓全量线刷包」构建器：stage 化（`extract`/`debloat`/`mkfs`/`report`/`all`），需 root（mount/属主保真） | `Android/scripts/android-min-build.sh` | 工具（构建，需 root） |
 | `android-ksu-avb-build.py` | 造 KernelSU(LKM) 修补 `init_boot` + 自洽 `vbmeta_a`（ksud boot-patch → 剥/重加 AVB footer → 重建 vbmeta → 自检），纯主机侧 | `Android/scripts/android-ksu-avb-build.py` | 工具（构建） |
-| `android-ksu-flash.sh` | 刷/回退 KSU `init_boot_a`+`vbmeta_a`（默认 dry-run，`--apply` 才执行；`--backup-only` 先 EDL 只读备份；只动名字带 `_a` 的两个分区） | `Android/scripts/android-ksu-flash.sh` | 推荐入口（写设备须 `--apply` + 备份） |
+| `android-ksu-flash.sh` | 刷/回退 KSU `init_boot_a`+`vbmeta_a`（默认 dry-run，`--verify` 只做本地件硬门；`--apply` 才执行；默认指向现存 KSU/原厂/D1 备件，自动核尺寸/SHA256/footer/Flags；`--backup-only` 先 EDL 只读备份；只动名字带 `_a` 的两个分区） | `Android/scripts/android-ksu-flash.sh` | 推荐入口（写设备须 `--apply` + 备份） |
+| `android-ksu-flash-selftest.sh` | `android-ksu-flash.sh` 离线自检：三模式 `--verify`、缺件/SHA 不符/互斥参数拒绝，假 PATH 断言零 fastboot/adb 调用 | `Android/scripts/android-ksu-flash-selftest.sh` | 推荐入口（主机自检） |
 | `android-linux-coexist-check.py` | 安卓/Linux「共存分区契约」核对（18 项双轨）：关键 LBA 段比对 + 两两不重叠 + 禁旧单分区 + super 镜像不越界 | `Android/scripts/android-linux-coexist-check.py` | 推荐入口（只读写前门） |
 | `c0-android-evidence.sh` | C0 真 Android 对照取证采集器（adb + 设备侧 `su -c` 单条）：身份属性/DRM/传感器/分区与包清单 | `Android/scripts/c0-android-evidence.sh` | 历史工具（覆盖 a 槽前一次性取证） |
 | `dev-super-relabel.sh` | 设备侧 POSIX sh：把 `super` 分区零搬移转成 Linux 分区（只改 GPT 类型码+名字，可逆；默认 dry-run，`--apply` 须显式 `SN=`） | `Android/scripts/dev-super-relabel.sh` | 历史工具（设备侧） |
@@ -77,7 +78,7 @@
 - **`recover-lun4-slotguid.sh`**：`SN` 默认 `HA2EXB0E`；`--apply` 走 `linux-gpt-apply.sh` 真写表，**默认 dry-run 别直接 `--apply`**。
 - **`android-lpdump.py` / `android-rom-segassemble.py`**：硬编码绝对路径 `ROM=/home/xuqianhui/y700-elden/device/backup/official-rom-15.10.259` 与默认 `--outdir`；`android-lpdump.py` 的段映射表写入绝对 LBA（`super_1.img@90504` 等）——**换包/换单元必须重验**。
 - **`android-assets-extract-20261119.py` / `android-min-build.sh`**：默认路径指向 `device/out/...` 旧产物（`device/out/` 已 gitignore 且旧件可能不在盘上），脚本不写死但**不可自包含**；头注已标 SUPERSEDED（v3 构建器未入库，仅报告在 `device/archive/`）。
-- **`android-ksu-flash.sh`**：默认 dry-run；`--apply` 前必须先 `--backup-only`（EDL 只读备份）；只写 `vbmeta_a`/`init_boot_a`（结构上不碰 b 槽与 super/GPT），但**仍要求设备在 fastboot 且 `current-slot=a`**。默认 `KSU_PKG=device/out/android-root-20261119` 已随 14 天轮换缺失，现存自洽 KSU 对在 `device/backup/HA2EXB0E-16+512/aslot-clean-20261226/{init_boot_a.ksu-e30ce75d.img,vbmeta_a.ksu-5d93ba43.img}`（无原包目录、`revert/` 与 `SHA256SUMS` 需按 D1 备件另用 `KSU_PKG` 提供）；真刷属无人值守跳过项。
+- **`android-ksu-flash.sh`**：默认 dry-run；`--apply` 前必须先 `--backup-only`（EDL 只读备份）；只写 `vbmeta_a`/`init_boot_a`（结构上不碰 b 槽与 super/GPT），但**仍要求设备在 fastboot 且 `current-slot=a`**。默认目标件已改为现存备份：KSU 对在 `device/backup/HA2EXB0E-16+512/aslot-clean-20261226/{init_boot_a.ksu-e30ce75d.img,vbmeta_a.ksu-5d93ba43.img}`，`--revert` 用 `device/backup/official-rom-15.10.259/{init_boot.img,vbmeta.img}`（e8206b81… / 55929c15…），`--revert-preksu` 用 aslot-clean 的 `target_init_boot_a_259stock.img` + `target_vbmeta_a_flags1_19ac.img`（e8206b81… / 419e01ac…）。旧构建包可用 `KSU_PKG=` 指定（沿用 `vbmeta_a_root.img`/`init_boot_ksu.img` 布局），单件覆盖用 `SRC_VBMETA=`/`SRC_INIT_BOOT=`。所有模式先过本地件硬门（存在/尺寸 65536+8388608/默认件 SHA256/footer/vbmeta Flags），`--verify` 可纯离线跑；真刷仍属无人值守跳过项。
 - **`dev-super-relabel.sh`**：改 GPT 类型码/名字（零数据搬移）；`--apply` 必须显式 `SN=<序列号>`，否则拒绝。**这是改分区表语义，属写 GPT 类操作，先 dump 双表**。
 - **`fix-ab-mark-successful.sh`**：`--alpine-install` 是 Alpine/OpenRC 历史分支，**Debian 根勿跑**（用 `--install` + systemd 单元）。
 
@@ -92,4 +93,4 @@
 - 读/拆 super 分区镜像：`android-super.py list|size|extract`、`android-lpdump.py`
 - 校验删预装后桌面无占位：`android-launcher-db-check.py`
 - Linux → fastboot 软路径：`to-fastboot.sh`（库 `lib-soft-bootloader.sh`）；fastboot/ssh 封装 `lib-fastboot.sh`
-- 写 KSU 前：`android-ksu-avb-build.py`（造件）→ `android-ksu-flash.sh --backup-only` → `android-ksu-flash.sh --apply`
+- 写 KSU 前：`android-ksu-avb-build.py`（造件；已有现存对可跳过）→ `android-ksu-flash.sh --verify` → `android-ksu-flash.sh --backup-only` → `android-ksu-flash.sh --apply`

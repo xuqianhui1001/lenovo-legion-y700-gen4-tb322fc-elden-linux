@@ -7,21 +7,29 @@
 #   绝不触碰：abl / boot / recovery / dtbo / vbmeta_system / super / GPT
 #
 # 用法：
+#   Android/scripts/android-ksu-flash.sh --verify           # 只做本地件离线硬门校验（不访问设备）
 #   Android/scripts/android-ksu-flash.sh                     # dry-run，看会做什么
 #   Android/scripts/android-ksu-flash.sh --apply             # 真刷（需设备在 fastboot、current-slot=a）
 #   Android/scripts/android-ksu-flash.sh --revert            # 回退到 259 原厂 init_boot+vbmeta（Flags=0，verity 开）
-#   Android/scripts/android-ksu-flash.sh --revert-preksu     # 回退到 2026-11-18 在机状态（自签 Flags=1，testkey 不是我方）
+#   Android/scripts/android-ksu-flash.sh --revert-preksu     # 回退到 D1 pre-KSU 基线（自签 Flags=1，419e01ac…）
 #   Android/scripts/android-ksu-flash.sh --backup-only       # 只做 EDL 只读备份（写前必做）
 #
-# 判据（写完怎么算成功，见报告 §6）：刷完 `ro.boot.veritymode=disabled` 且 KernelSU Manager 显示「工作中」。
+# 默认目标件来自现存备份：KSU 对在 device/backup/HA2EXB0E-16+512/aslot-clean-20261226/，
+# 原厂回退对在 device/backup/official-rom-15.10.259/。KSU_PKG=<旧构建包> 仍可用（沿用旧文件名）；
+# SRC_VBMETA/SRC_INIT_BOOT 可显式覆盖单个目标件。所有模式都会先过存在/尺寸/SHA256/AVB footer/Flags 硬门。
+#
+# 判据（写完怎么算成功，见报告 §6）：刷完按模式核对 `ro.boot.veritymode` 且 KernelSU Manager 显示「工作中」。
 set -u
 
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
-PKG=${KSU_PKG:-$REPO/device/out/android-root-20261119}
+ASLOT_CLEAN=${ASLOT_CLEAN:-$REPO/device/backup/HA2EXB0E-16+512/aslot-clean-20261226}
+ROM259=${ROM259:-$REPO/device/backup/official-rom-15.10.259}
+PKG=${KSU_PKG:-$ASLOT_CLEAN}
 QDL=${QDL:-$HOME/edl/qdl/build/qdl}
-LOADER=${LOADER:-$REPO/device/backup/official-rom-15.10.259/xbl_s_devprg_ns.melf}
+LOADER=${LOADER:-$ROM259/xbl_s_devprg_ns.melf}
 SERIAL=${SERIAL:-}
 APPLY=0
+VERIFY_ONLY=0
 MODE=flash
 
 # GPT 里的固定地址（来源 device/backup/official-rom-15.10.259/rawprogram4.xml，4096B 扇区）
@@ -32,13 +40,19 @@ for arg in "$@"; do
   case "$arg" in
     --apply) APPLY=1 ;;
     --dry-run) APPLY=0 ;;
+    --verify) VERIFY_ONLY=1 ;;
     --revert) MODE=revert ;;
     --revert-preksu) MODE=revert-preksu ;;
     --backup-only) MODE=backup ;;
-    -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,25p' "$0"; exit 0 ;;
     *) echo "unknown arg: $arg" >&2; exit 2 ;;
   esac
 done
+if [ "$VERIFY_ONLY" = 1 ] && [ "$APPLY" = 1 ]; then
+  echo "--verify 与 --apply 不能同时使用" >&2
+  exit 2
+fi
+[ "$VERIFY_ONLY" = 1 ] && APPLY=0
 
 FB="fastboot"
 [ -n "$SERIAL" ] && FB="fastboot -s $SERIAL"
@@ -61,25 +75,134 @@ sha_direct() {
 }
 
 
-# 各模式的「目标件」
+# 各模式的「目标件」：默认 = 现存备份里的自洽件；KSU_PKG 指定时沿用旧构建包布局。
+DEF_VBMETA=""; DEF_INIT_BOOT=""; DEF_VBMETA_SHA=""; DEF_INIT_BOOT_SHA=""
+EXPECT_VBMETA_SIZE=65536
+EXPECT_INIT_BOOT_SIZE=8388608
+EXPECT_VBMETA_FLAGS=""
+if [ -n "${KSU_PKG:-}" ]; then
+  case "$MODE" in
+    flash)
+      DEF_VBMETA=$KSU_PKG/vbmeta_a_root.img
+      DEF_INIT_BOOT=$KSU_PKG/init_boot_ksu.img
+      DESC="刷 KSU 件：$DEF_VBMETA + $DEF_INIT_BOOT（Flags=1）" ;;
+    revert)
+      DEF_VBMETA=$KSU_PKG/revert/vbmeta_a_259stock.img
+      DEF_INIT_BOOT=$KSU_PKG/revert/init_boot_a_259stock.img
+      DESC="回退 259 原厂件：vbmeta_a(Flags=0) + init_boot_a" ;;
+    revert-preksu)
+      DEF_VBMETA=$KSU_PKG/revert/vbmeta_a_flags1_selfsigned_20261118.img
+      DEF_INIT_BOOT=$KSU_PKG/revert/init_boot_a_259stock.img
+      DESC="回退到 D1 pre-KSU 基线：vbmeta_a 自签 Flags=1 + 原厂 init_boot_a" ;;
+    backup) DESC="只做 EDL 只读备份" ;;
+  esac
+else
+  case "$MODE" in
+    flash)
+      DEF_VBMETA=$ASLOT_CLEAN/vbmeta_a.ksu-5d93ba43.img
+      DEF_INIT_BOOT=$ASLOT_CLEAN/init_boot_a.ksu-e30ce75d.img
+      DEF_VBMETA_SHA=5d93ba43b0e9b96876ebd1e26e6bb1830d240049ca077a7fceab8f25a20aa7bd
+      DEF_INIT_BOOT_SHA=e30ce75d380f6b273f6730b127c148edc50438d91144819174113268d118c88b
+      DESC="刷 KSU 件：vbmeta_a.ksu-5d93ba43.img(Flags=1) + init_boot_a.ksu-e30ce75d.img" ;;
+    revert)
+      DEF_VBMETA=$ROM259/vbmeta.img
+      DEF_INIT_BOOT=$ROM259/init_boot.img
+      DEF_VBMETA_SHA=55929c1580d437ad9d5f43e897c37f0d6aa1f1469ffb8ede5928f4b43387f387
+      DEF_INIT_BOOT_SHA=e8206b81d5523d52c96f8f2eb11dfade3e80edcc4b76b796a7f74d6f45c25033
+      DESC="回退 259 原厂件：vbmeta.img(Flags=0) + init_boot.img" ;;
+    revert-preksu)
+      DEF_VBMETA=$ASLOT_CLEAN/target_vbmeta_a_flags1_19ac.img
+      DEF_INIT_BOOT=$ASLOT_CLEAN/target_init_boot_a_259stock.img
+      DEF_VBMETA_SHA=419e01ac8af7345e69a0f7f43d0e08a71079e912c9add92a5748cf1876716f31
+      DEF_INIT_BOOT_SHA=e8206b81d5523d52c96f8f2eb11dfade3e80edcc4b76b796a7f74d6f45c25033
+      DESC="回退到 D1 pre-KSU 基线：target_vbmeta_a_flags1_19ac.img(Flags=1) + target_init_boot_a_259stock.img" ;;
+    backup) DESC="只做 EDL 只读备份" ;;
+  esac
+fi
 case "$MODE" in
-  flash)
-    SRC_VBMETA=$PKG/vbmeta_a_root.img
-    SRC_INIT_BOOT=$PKG/init_boot_ksu.img
-    DESC="刷 KSU 件：vbmeta_a_root.img(Flags=1,testkey 2597c218) + init_boot_ksu.img" ;;
-  revert)
-    SRC_VBMETA=$PKG/revert/vbmeta_a_259stock.img
-    SRC_INIT_BOOT=$PKG/revert/init_boot_a_259stock.img
-    DESC="回退 259 原厂件：vbmeta_a(Flags=0) + init_boot_a" ;;
-  revert-preksu)
-    SRC_VBMETA=$PKG/revert/vbmeta_a_flags1_selfsigned_20261118.img
-    SRC_INIT_BOOT=$PKG/revert/init_boot_a_259stock.img
-    DESC="回退到 2026-11-18 在机状态：vbmeta_a 自签 Flags=1 + 原厂 init_boot_a" ;;
-  backup) DESC="只做 EDL 只读备份" ;;
+  flash) EXPECT_VBMETA_FLAGS=1 ;;
+  revert) EXPECT_VBMETA_FLAGS=0 ;;
+  revert-preksu) EXPECT_VBMETA_FLAGS=1 ;;
 esac
+SRC_VBMETA=${SRC_VBMETA:-$DEF_VBMETA}
+SRC_INIT_BOOT=${SRC_INIT_BOOT:-$DEF_INIT_BOOT}
+EXPECT_VBMETA_SHA=""; [ "$SRC_VBMETA" = "$DEF_VBMETA" ] && EXPECT_VBMETA_SHA=$DEF_VBMETA_SHA
+EXPECT_INIT_BOOT_SHA=""; [ "$SRC_INIT_BOOT" = "$DEF_INIT_BOOT" ] && EXPECT_INIT_BOOT_SHA=$DEF_INIT_BOOT_SHA
+
+verify_sources() {
+  local ok=1 label f want_size want_sha got_size got_sha
+  for label in VBMETA INIT_BOOT; do
+    if [ "$label" = VBMETA ]; then
+      f=$SRC_VBMETA; want_size=$EXPECT_VBMETA_SIZE; want_sha=$EXPECT_VBMETA_SHA
+    else
+      f=$SRC_INIT_BOOT; want_size=$EXPECT_INIT_BOOT_SIZE; want_sha=$EXPECT_INIT_BOOT_SHA
+    fi
+    if [ ! -f "$f" ]; then
+      echo "   MISSING $label: $f" >&2; ok=0; continue
+    fi
+    got_size=$(stat -c %s "$f")
+    if [ "$got_size" != "$want_size" ]; then
+      echo "   SIZE-MISMATCH $label: $f size=$got_size 期望 $want_size" >&2; ok=0
+    else
+      echo "   SIZE-OK $label: $got_size B"
+    fi
+    got_sha=$(sha_direct "$f")
+    echo "   SHA256 $label: $got_sha  $f"
+    if [ -n "$want_sha" ] && [ "$got_sha" != "$want_sha" ]; then
+      echo "   SHA-MISMATCH $label: 期望 $want_sha" >&2; ok=0
+    elif [ -z "$want_sha" ]; then
+      echo "   SHA-INFO $label: 自定义件（无内置期望值，按 $PKG/SHA256SUMS 复核）"
+    else
+      echo "   SHA-OK $label"
+    fi
+  done
+  [ "$ok" = 1 ] || return 1
+
+  local avb=$REPO/device/scripts/tools/avbtool.py tmpd info got_flags
+  tmpd=$(mktemp -d) || return 1
+  ln -s "$(readlink -f "$SRC_INIT_BOOT")" "$tmpd/init_boot.img"
+  if ! python3 "$avb" verify_image --image "$tmpd/init_boot.img" >"$tmpd/verify.log" 2>&1; then
+    echo "   AVB-VERIFY FAIL init_boot:" >&2
+    sed 's/^/      /' "$tmpd/verify.log" >&2
+    rm -rf "$tmpd"; return 1
+  fi
+  echo "   AVB-VERIFY OK init_boot footer"
+  if ! info=$(python3 "$avb" info_image --image "$SRC_VBMETA" 2>&1); then
+    echo "   AVB-INFO FAIL vbmeta" >&2
+    printf '%s\n' "$info" | sed 's/^/      /' >&2
+    rm -rf "$tmpd"; return 1
+  fi
+  got_flags=$(printf '%s\n' "$info" | awk -F': *' '/^Flags:/{gsub(/[ \t\r]+$/, "", $2); print $2; exit}')
+  if [ "$got_flags" != "$EXPECT_VBMETA_FLAGS" ]; then
+    echo "   VBMETA-FLAGS FAIL: got '${got_flags:-<none>}' 期望 $EXPECT_VBMETA_FLAGS" >&2
+    rm -rf "$tmpd"; return 1
+  fi
+  echo "   VBMETA-FLAGS OK: $got_flags"
+  printf '%s\n' "$info" | sed -n '1,9p' | sed 's/^/      /'
+  rm -rf "$tmpd"
+  return 0
+}
 
 say "0) 目标：$DESC"
-[ "$APPLY" = 1 ] && echo "   APPLY=1（真执行）" || echo "   DRY-RUN（只打印；加 --apply 才动设备）"
+if [ "$VERIFY_ONLY" = 1 ]; then
+  echo "   VERIFY-ONLY（只做本地件校验，不访问设备）"
+elif [ "$APPLY" = 1 ]; then
+  echo "   APPLY=1（真执行）"
+else
+  echo "   DRY-RUN（只打印；加 --apply 才动设备）"
+fi
+
+if [ "$MODE" != backup ]; then
+  say "0b) 本地件硬门（存在/尺寸/SHA256/footer/vbmeta Flags；不访问设备）"
+  if ! verify_sources; then
+    echo "!! 本地件硬门失败，停止（未访问设备）" >&2
+    exit 5
+  fi
+fi
+if [ "$VERIFY_ONLY" = 1 ]; then
+  echo "   VERIFY_OK（离线校验通过；未访问设备）"
+  exit 0
+fi
 
 STAMP=$(date +%Y%m%d-%H%M%S)
 PRE=$PKG/pre/$STAMP
@@ -163,14 +286,12 @@ if [ "$MODE" != backup ] && [ "$APPLY" = 1 ]; then
   fi
 fi
 
-say "3) 校验本地件指纹（不信手里的文件，先对 SHA256SUMS）"
+say "3) 本地件指纹（已在 0b 硬门自动校验，不再手抄）"
 cat <<EOF
-   ( cd $PKG && sha256sum -c SHA256SUMS )
-   # 还有一条硬校验：init_boot_ksu.img 自带 footer 的 hash 必须过（avbtool 按 <partition_name>.img 找文件，故先建软链）
-   T=\$(mktemp -d) && ln -s $PKG/init_boot_ksu.img \$T/init_boot.img
-   python3 $REPO/device/scripts/tools/avbtool.py verify_image --image \$T/init_boot.img   # 期望 2 行 Successfully verified
-   python3 $REPO/device/scripts/tools/avbtool.py info_image --image $PKG/vbmeta_a_root.img | sed -n '1,10p'
-   #   期望第 5/7 行：Public key (sha1): 2597c218aae470a130f61162feaae70afd97f011 / Flags: 1
+   目标件：$SRC_VBMETA
+           $SRC_INIT_BOOT
+   内置硬门：尺寸 65536/8388608、默认件 SHA256 固定、init_boot AVB footer 验证、vbmeta Flags=$EXPECT_VBMETA_FLAGS。
+   自定义 KSU_PKG/SRC_* 时另按该包 SHA256SUMS 复核；写盘后仍须按 §5 读回核对。
 EOF
 
 say "4) 刷写命令（顺序：先 vbmeta、后 init_boot，中间不重启）"
@@ -194,7 +315,8 @@ cat <<EOF
    # A. 系统起来后看 AVB/root 状态（不动设备写操作）：
    adb -s "\$SERIAL" wait-for-device
    adb -s "\$SERIAL" shell 'getprop ro.boot.veritymode; getprop ro.boot.verifiedbootstate; getprop ro.boot.slot_suffix'
-   #   期望：veritymode=disabled（因为 Flags=1）、verifiedbootstate=orange、_a
+   #   期望：flash/revert-preksu = veritymode=disabled（Flags=1）、verifiedbootstate=orange、_a；
+   #         revert = 原厂 Flags=0（verity 开，veritymode=enforcing）
    adb -s "\$SERIAL" shell 'ls -l /data/adb/ 2>/dev/null; getprop | grep -i kernelsu'    # KSU 首次启动后建 /data/adb/ksu
    #   最终判据 = 装 KernelSU-Next Manager APK 打开后显示「工作中 / Working」+ 能授权 root
 
