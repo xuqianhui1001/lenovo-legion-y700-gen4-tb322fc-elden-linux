@@ -1,0 +1,43 @@
+$ python3 -IB kernel/mainline-next/baseline/scripts/test-window-75-stubs.py
+object repo=kernel/cache/src/elden-75-window commit=9766fd32f9030364d00c436628d95874263870c5 tree=4f8a1addca9ea51435575daea93e4567894b89ed
+[dwc3_role]
+dwc3 non-mux: glue -EIO logged, setter rc=0, no host teardown
+dwc3 non-mux: pre_set_role precedes host_exit and succeeds
+dwc3 non-mux: set_mode() queues mode without pre_set_role
+dwc3 mux: same role/port returns 0 without notification
+dwc3 mux: same role/port swap stops host, pre_set_role once, GPIO after stop
+dwc3 mux: role change stops host, pre_set_role DEVICE, no GPIO
+dwc3 mux: glue failure returned to setter, latched, next request rejected
+dwc3 mux worker: same role/port notifies once without teardown
+dwc3 mux worker: latched error skips PM and notification
+[qcom_notifier]
+DWC3 glue: PM failure, device/device/none/host, balanced puts, no role cache
+[battmgr]
+battmgr SM8750: validation, GET/SET errors, DCP refusal, SDP/CDP/PD cache, writable
+battmgr non-SM8750: writable, service_up -EAGAIN, single SET, error passthrough
+battmgr enable_worker: request failure, no cache, replay success/rejection
+battmgr pdr_notify: up schedules enable_worker, down clears service_up
+sources_sha256=6fc288e99cbae87bb8b3d8859966bcc50de9bbfd4319f94fb59bee5a298efee7
+static: pre_set_role int contract, qcom role cache removed, probe override, IRQ restore present
+
+$ python3 -IOB kernel/mainline-next/baseline/scripts/test-window-75-stubs.py
+object repo=kernel/cache/src/elden-75-window commit=9766fd32f9030364d00c436628d95874263870c5 tree=4f8a1addca9ea51435575daea93e4567894b89ed
+[dwc3_role]
+dwc3 non-mux: glue -EIO logged, setter rc=0, no host teardown
+dwc3 non-mux: pre_set_role precedes host_exit and succeeds
+dwc3 non-mux: set_mode() queues mode without pre_set_role
+dwc3 mux: same role/port returns 0 without notification
+dwc3 mux: same role/port swap stops host, pre_set_role once, GPIO after stop
+dwc3 mux: role change stops host, pre_set_role DEVICE, no GPIO
+dwc3 mux: glue failure returned to setter, latched, next request rejected
+dwc3 mux worker: same role/port notifies once without teardown
+dwc3 mux worker: latched error skips PM and notification
+[qcom_notifier]
+DWC3 glue: PM failure, device/device/none/host, balanced puts, no role cache
+[battmgr]
+battmgr SM8750: validation, GET/SET errors, DCP refusal, SDP/CDP/PD cache, writable
+battmgr non-SM8750: writable, service_up -EAGAIN, single SET, error passthrough
+battmgr enable_worker: request failure, no cache, replay success/rejection
+battmgr pdr_notify: up schedules enable_worker, down clears service_up
+sources_sha256=6fc288e99cbae87bb8b3d8859966bcc50de9bbfd4319f94fb59bee5a298efee7
+static: pre_set_role int contract, qcom role cache removed, probe override, IRQ restore present
