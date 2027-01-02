@@ -27,14 +27,14 @@
   2. **无** `Booting from slot (_x)`；
   3. 总时长 ~7.8 s（`Start EBS[78xx]`）而正常 ~13.3 s（`Start EBS[133xx]`）。
 - **因果**：UEFI 代次读错槽 → EBS 后直接落 fastboot，全程不尝试启动槽位。
-- **证据**：`device/pitfalls/sessions/148-…` #484（判据表 + 取证命令：`edl.py r logfs/uefi_a/uefi_b/abl_a/devinfo/misc` + `scripts/logfs-decode.py`）。
+- **证据**：`device/pitfalls/sessions/148-…` #484（判据表 + 取证命令：`edl.py r logfs/uefi_a/uefi_b/abl_a/devinfo/misc` + `uefi/mu-silicium/scripts/logfs-decode.py`）。
 - **规避/门禁**：EDL 权限 `05c6:9008` 需 udev 规则 + **`udevadm control --reload-rules && udevadm trigger --subsystem-match=usb --action=change`**（只 reload 不 trigger 不生效）；`devinfo` 的 `u.1.1.1` 三字节是正常标志位（unlocked / unlock_critical / charger_screen），别清。
 
 ### SL-04 非原厂 GPT 本身就是「全镜像 Device Error」的单变量根因
 - **判据**：全量刷回原厂分区仍卡 fastboot、`fastboot boot` 对合法镜像也 `Device Error` 时，先查 LUN0/LUN4 GPT 是否非原厂（改名/多出 `linux17`+`eldenesp`、槽属性非 stock）。
 - **因果**：2026-11-17 19:2x 只写回 88 KiB GPT 就把「全镜像 `Device Error`」变成「ABL 真的去启动」；此前「硬件故障/送修」判读全部作废。
 - **证据**：`device/docs/DEVICE/README.md` §1.1（2026-11-17 20:0x 块）；`device/pitfalls/sessions/329-…` #697（LUN4 与出厂逐条目比 type GUID/LBA 全同、只有 attribute 不同，仍能出现 `Device Error`）。
-- **规避/门禁**：动表前 `scripts/linux-gpt-dump.sh` 六 LUN 主/备表落盘 + `scripts/android-linux-coexist-check.py` rc=0；写后逐字节读回 + 设备端 sha256。
+- **规避/门禁**：动表前 `Android/scripts/linux-gpt-dump.sh` 六 LUN 主/备表落盘 + `Android/scripts/android-linux-coexist-check.py` rc=0；写后逐字节读回 + 设备端 sha256。
 
 ### SL-05 `fastboot --set-active` 是复合非幂等动作（禁连调/禁中断）
 - **判据**：一次 `set_active` 同时做三件事：对每对 `X_a/X_b` **交换 type GUID**、改 ACTIVE 位、切 UFS boot LUN 1↔2。
@@ -52,13 +52,13 @@
 - **判据**：`fastboot --set-active a|b` 只能把错配**原样留着**（`SwitchPtnSlots()` 只在请求槽 ≠ 当前 ACTIVE 时调用，GUID 侧与 ACTIVE 侧永远同步翻）。
 - **因果**：错配是人工单改 ACTIVE 位（`slot-attr.py --active`）造成的半完成态。
 - **证据**：`device/pitfalls/sessions/329-…` #697 §6(6)（实测每次 set_active 后 logfs 一模一样）。
-- **规避/门禁**：唯一修法 = `scripts/gpt-slot-swap-guids.py`（交换每对 type GUID + 写 ACTIVE + 重算双表 CRC + 单向/往返自检）→ `scripts/linux-gpt-apply.sh --lun 4 --apply --reset`；诊断/恢复脚本 `scripts/recover-lun4-slotguid.sh`（默认 dry-run）。**禁**再拿 `slot-attr.py` 单改 ACTIVE 位去「切槽」。
+- **规避/门禁**：唯一修法 = `device/scripts/gpt-slot-swap-guids.py`（交换每对 type GUID + 写 ACTIVE + 重算双表 CRC + 单向/往返自检）→ `device/scripts/linux-gpt-apply.sh --lun 4 --apply --reset`；诊断/恢复脚本 `Android/scripts/recover-lun4-slotguid.sh`（默认 dry-run）。**禁**再拿 `slot-attr.py` 单改 ACTIVE 位去「切槽」。
 
 ### SL-08 切槽两工具语义不同 ⇒ 本地工具是「假恢复」
-- **判据**：`fastboot --set-active=<slot>`（ABL 实现）会把槽标成 active+successful+retry=7+**非 unbootable**；本地 `scripts/eldroid-bootctl slot set-active` 只写 active/retry，**bit7 原样保留**。
+- **判据**：`fastboot --set-active=<slot>`（ABL 实现）会把槽标成 active+successful+retry=7+**非 unbootable**；本地 `device/scripts/eldroid-bootctl slot set-active` 只写 active/retry，**bit7 原样保留**。
 - **因果**：ABL 在 UNBOOTABLE 槽上直接进 fastboot；「属性界面看着对」不等于能起。
 - **证据**：`device/pitfalls/sessions/313-切槽两工具语义不同-本地工具假恢复.md` #677（`fastboot --set-active=b` 后 `slot-unbootable` yes→no、retry 0→7 实测；`eldroid-bootctl`/`slot-attr.py` 同日修法已落仓，**修法未上机**）。
-- **规避/门禁**：任何「切槽当恢复」必须回读 `unbootable`：`python3 scripts/slot-attr.py show` 或 `fastboot getvar slot-unbootable:<slot>`；期望 `active=1 succ=1 retry=7 unbootable=0`。
+- **规避/门禁**：任何「切槽当恢复」必须回读 `unbootable`：`python3 device/scripts/slot-attr.py show` 或 `fastboot getvar slot-unbootable:<slot>`；期望 `active=1 succ=1 retry=7 unbootable=0`。
 
 ### SL-09 实验前必读槽属性：UNBOOTABLE 会污染整轮失败样本
 - **判据**：`boot_a` byte6 = `0xf7`（bit7 UNBOOTABLE + bit6 SUCCESSFUL + retry 6）时 ABL **连尝试都不尝试** ⇒ 三发「没进 logo→黑屏→回 fastboot」全都不是镜像判据（连全量回滚原厂件都不起，正是槽属性的指纹）。
@@ -76,7 +76,7 @@
 - **判据**：`qbootctl` 只报 `Bootable 0/1`。`boot_a` byte6 正常 `0x7b`/`0x7a`；`0x82` = retry=0/succ=0/unbootable=1 ⇒ ABL 直接跳过 a 槽，此时任何「刷了还是不启动」都不成立。
 - **因果**：ABL 在 retry 归零时置 bit7；a 槽失败后自动回落 b 槽（我们的 Linux）是**自动行为**，不是设备坏了。
 - **证据**：`device/pitfalls/sessions/327-a槽起不来先查boot_a的GPT属性.md` #695（起始 `0x82`→复位 `0x7a`→结果仍回落且 BCB=`boot-recovery`、`boot_a` 回 `0x82`；失败在 EBS 之后，pstoredump 无可打印字符）。
-- **规避/门禁**：固定三步（设备侧跑 `slot-attr.py`+`partlun.py`，先 scp 到 `/tmp`）：`set a --retry 7 --no-unbootable --successful` → `qbootctl -s a` → 清 BCB（`dd if=/dev/zero of=/dev/disk/by-partlabel/misc bs=4096 count=1 conv=fsync`，读回必须全 0）。`scripts/android-v3-bringup-walkthrough.sh` S1 已含清 BCB，**未**含复位 `boot_a` 属性（补丁未上机）。
+- **规避/门禁**：固定三步（设备侧跑 `slot-attr.py`+`partlun.py`，先 scp 到 `/tmp`）：`set a --retry 7 --no-unbootable --successful` → `qbootctl -s a` → 清 BCB（`dd if=/dev/zero of=/dev/disk/by-partlabel/misc bs=4096 count=1 conv=fsync`，读回必须全 0）。旧 `android-v3-bringup-walkthrough.sh`（已退役，不在现树）S1 曾含清 BCB，**未**含复位 `boot_a` 属性（补丁未上机）。
 
 ### SL-12 Linux 侧 `qbootctl -s` 可切槽、`dd` 可写；`-u` 必失败
 - **判据**：`qbootctl -s a` rc=0 且 `qbootctl -a` 读回 `_a`（下一发 ABL 真按 a 起）；`qbootctl -u` 报 `gpt_disk_commit: Invalid args`。
@@ -97,13 +97,13 @@
 - **规避/门禁**：处置模板（EDL 只读）`python3 edl.py --loader=<melf> r logfs before/logfs.bin`、`rs 0 34 --lun=4`、`rs $((TOT-34)) 34 --lun=4`、`r misc`、`fastboot getvar all > before/getvar.txt`；`Device Error` 是 ABL **加载层**独立信号，判据表单列一档。
 
 ### SL-15 改非活动槽属性直写 LUN4 双表；`/dev/sde` 短暂消失属正常
-- **判据**：`qbootctl -u a` 在活动槽 b 时必失败；正解 `scripts/slot-attr.py set a --unbootable` 直写 `/dev/sde`（LUN4）主备双表 + 重算 CRC，写后 ABL 立即采信（`getvar slot-unbootable:a`=yes）。
+- **判据**：`qbootctl -u a` 在活动槽 b 时必失败；正解 `device/scripts/slot-attr.py set a --unbootable` 直写 `/dev/sde`（LUN4）主备双表 + 重算 CRC，写后 ABL 立即采信（`getvar slot-unbootable:a`=yes）。
 - **因果**：`qbootctl` 改属性需切 UFS boot LUN；直写 GPT 不碰 LUN 切换。写 GPT 会让内核重扫 `/dev/sde`，分区节点消失约 3 s（`dd: failed to open '/dev/sde'` 再出现），**不是写坏**。
 - **证据**：`device/pitfalls/sessions/151-槽属性直写LUN4与三窗口不被写.md` #487；`313-…` #677（写序已改先备表后主表 + 短写循环 + 写后逐字节/CRC 读回 + 双表都找不到条目 rc≠0）。
 - **规避/门禁**：写前双表 dump、写后读回；等待 3 s 再复测，别急着回滚。
 
 ### SL-16 分区名 → LUN 归属 = 查表 + sysfs 反查
-- **判据**：本机 6 个 UFS LUN、每 LUN 一张独立 GPT，而 Linux 分区命名空间全局；`by-partlabel` / 硬编码 `/dev/sde` 都可能命中错 LUN。`scripts/partlun.py resolve <label>` 唯一→LUN、同名多 LUN→rc=2、未知→rc=3；`verify-dev`/`check-label` 不猜（非 UFS 也 rc=4）。
+- **判据**：本机 6 个 UFS LUN、每 LUN 一张独立 GPT，而 Linux 分区命名空间全局；`by-partlabel` / 硬编码 `/dev/sde` 都可能命中错 LUN。`device/scripts/partlun.py resolve <label>` 唯一→LUN、同名多 LUN→rc=2、未知→rc=3；`verify-dev`/`check-label` 不猜（非 UFS 也 rc=4）。
 - **因果**：历史上最贵的事故是静默写到错分区/槽属性写错（`#308/#672`）；2026-11-18 前 `slot-attr.py` 找不到条目时打印 `written + CRCs fixed` 且 rc=0。
 - **证据**：`device/pitfalls/sessions/318-分区名到LUN归属要查表加反查.md` #686（静态表 112 个标签来自 `gpt{0..5}-primary.bin`，`--selftest` 现场比对；`slot-attr.py` 加 LUN 闸，默认期望 4）。
 - **规避/门禁**：写前 `partlun.py check-label <name> --dev <dev>`；`check-doctor` §19 已加 `partlun.py --selftest`。`flash-b.sh`/`uefi-flashed-trial.sh`/`slotboot-run.sh` 仍走 `by-partlabel`（未接入，登记在案）。
@@ -112,7 +112,7 @@
 - **判据**：设备侧 `slot-attr.py` 报 `FileNotFoundError: partlun.py`（兄弟模块从未部署）；部署后又报 `/dev/sde 是 LUN0`（`lun_from_sysfs()` 只认旧 `target0:0:4` 布局，现役内核把 LUN 放 SCSI 设备段 `0:0:0:4`）。
 - **因果**：两处叠加 ⇒ A/B 槽健康门恒 `GATE=WARN`，等于没有门。
 - **证据**：`device/pitfalls/sessions/828-slot-attr两处静默失效-partlun未部署与lun解析不认新内核布局.md` #828（修后 `slot-attr.py show` 正常、`trial.sh gate --slot b` WARN→OK；`--selftest` 加新布局两例）。
-- **规避/门禁**：设备侧 py 工具只要 import 兄弟模块，部署清单必须显式含该文件（`scripts/device-ctl put scripts/partlun.py /usr/local/sbin/partlun.py`）；sysfs 路径解析两段都看、非 0 者即真 LUN；「读不到 ⇒ WARN」必须在同轮追到根因。
+- **规避/门禁**：设备侧 py 工具只要 import 兄弟模块，部署清单必须显式含该文件（`device/scripts/device-ctl put device/scripts/partlun.py /usr/local/sbin/partlun.py`）；sysfs 路径解析两段都看、非 0 者即真 LUN；「读不到 ⇒ WARN」必须在同轮追到根因。
 
 ### SL-18 `sgdisk --new` 默认对齐会挪动奇数起点
 - **判据**：`sgdisk --new=17:73277435:123609082` 后 `sgdisk -i 17` 显示 `First sector = 73277436`（+1 扇区）⇒ ext4 superblock 读不到，重启根挂不上。
@@ -146,7 +146,7 @@
 - **判据**：`rawprogram*.xml` 中 `super_1..8` 都写 `label="super"`，缺一片时 `qdl`（尤其 `--allow-missing`）静默跳过 ⇒ 写出「头合法、内容缺段」的 super。预检必须硬拒缺片。
 - **因果**：分片信息在 `filename`（`super_1.img`）不在 `label`；同一包里 `userdata_1..11.img` 也声明为程序节点但**刻意不带件**（`/data` 由 `fastboot -w`/首次开发现建）⇒ 泛化到所有 `<stem>_<n>` 会让官方包假 FAIL=11。
 - **证据**：`device/pitfalls/sessions/319-split-super缺片硬拒但别泛化到userdata.md` #687（规则 R6/R7-a/R7-b/R5；官方 15.10.259 整包 153 节点/6 XML/72 件/FAIL=0 WARN=16；自检 7 类坏包全抓；`start_sector="NUM_DISK_SECTORS-5."` 允许恰好一个尾点，`int("1_0")` 会静默吃下划线）。
-- **规避/门禁**：`scripts/rawprogram-preflight.py` + `scripts/doctor/18-flashpkg-geometry.sh`（整包 6 XML + 6 张主表一起给，只给 0 号表会把 LUN1..5 的 BackupGPT 判成假阳性）。
+- **规避/门禁**：`Android/scripts/rawprogram-preflight.py`（旧 `scripts/doctor/18-flashpkg-geometry.sh` 已退役）（整包 6 XML + 6 张主表一起给，只给 0 号表会把 LUN1..5 的 BackupGPT 判成假阳性）。
 
 ### SP-04 pending 镜像一律只读：rw loop 挂载会改 superblock 导致 sha 漂移
 - **判据**：`system_a.img` 等 pending 件实测 sha 与 MANIFEST/SHA256SUMS 三方账面不一致；`cmp` 差异全部落在 ext4 metadata 区（superblock 偏移 1024 起 + inode/group 表），`UUID`/`Filesystem created` 两边相同，`Last mount time` 被写入。
@@ -174,7 +174,7 @@
 - **判据**：loader `xbl_s_devprg_ns.melf` 的 Supported Functions 无 `peek`；`rawxml` 手发 `<peek>` 返回 `failed.` + 空回包 ⇒ EDL 直读 DDR 不可用。
 - **因果**：loader 侧不实现/被 secboot 门控（明文有 `Peek is disabled on secure boot devices`），不是 host 侧拦截。
 - **证据**：`device/pitfalls/sessions/150-EDL-peek本机loader不支持.md` #486。正向同次坐实：`fastboot oem edl` 可用（~4 s 后 `lsusb`=`05c6:9008`）；udev 规则生效（非 root 跑 `udevadm control --reload-rules` 报 varlink permission denied ≠ 规则没写）；`edl-ng 1.6.0` `printgpt -u 4 -l <melf> --memory Ufs` 可用；`edl-ng reset` ~9 s 回 Linux（零写盘实验的安全出口）。
-- **规避/门禁**：`scripts/edl-peek.sh` 只留记录勿再试；存储/GPT/读写擦以 `edl-ng` 为准，peek 族不走 python edl。
+- **规避/门禁**：`edl-peek.sh`（已退役，不在现树）只留记录勿再试；存储/GPT/读写擦以 `edl-ng` 为准，peek 族不走 python edl。
 
 ### EF-04 EDL 静默给错数据；第二把尺子 = `qdl sha256` 设备端摘要
 - **判据**：`edl.py` 的 `--lun` 用错**不报错**（把 LUN0 的 LBA 按 LUN4 读回 4 KiB 别的数据仍打印 `Dumped sector …`）；单次读整分区不可靠（512 MiB 一发 600 s 超时/断连），改 16×32 MiB 分块；写路径退出码不可信（`qfil` 静默部分写仍 exit 0、`gpt <dir>` 一字节不写仍打印成功）。
@@ -196,7 +196,7 @@
   | ② 复位回落 | 0.05 s 内 `usb_read failed`、USB 消失、~20 s 后以 Android gadget 再现 | ABL 拆 USB → 校验/加载失败 → 复位 → 启槽位；**载荷没跑** |
   | ③ 挂 logo | 同样 `usb_read failed` + USB 消失，但**再也不回来**，需物理断电 | ABL 自己挂死在加载/解压（82 MB 级镜像） |
 - **因果**：`usb_read failed` 只是「ABL 接手」；接受与否还取决于另一槽是否 bootable（`qbootctl -u a` 后 3/3 被拒，`-m a` 后立刻交棒）。
-- **证据**：`device/pitfalls/sessions/145-交棒不等于载荷被执行.md` #481（`scripts/uefi-usb-gap.py` 50 ms 轮询：2.4 MB 对照 20.5 s vs 8 KB 自旋 20.2 s，噪声内相同 ⇒ 自旋未执行）；`146-…` #482。
+- **证据**：`device/pitfalls/sessions/145-交棒不等于载荷被执行.md` #481（`uefi/mu-silicium/scripts/uefi-usb-gap.py` 50 ms 轮询：2.4 MB 对照 20.5 s vs 8 KB 自旋 20.2 s，噪声内相同 ⇒ 自旋未执行）；`146-…` #482。
 - **规避/门禁**：判「载荷执行」必须另有独立通道（屏/串口/DDR 标记/持久分区）且空结果能与「没跑」区分；**11-01「干净 header 下 7/7 被执行」作废**；历史唯一真执行证据 = 2026-10-05 `v3 header + NoSb + SCALE_FACTOR 3` 的屏上出字。
 
 ### EF-07 `fastboot boot` 判定非确定性；判据写统计式
@@ -255,7 +255,7 @@
 - **判据**：自签必须 AOSP testkey（sha1 `2597c218`）+ rollback `1738713600` + 3 条 prop，缺任一被 ABL 拒。
 - **因果**：本机 `boot` 走 chained AVB；写 `boot_b` 后必须读回并核 AVB 身份（签名实际 key = `bootslot-b/avb.key`，换机后公钥重建 = sha1 `1e54e86ef19fad73…`，旧 `fc1e3b33…` 作废）；`vbmeta_b` chain descriptor 要求 `boot` 公钥 sha1 `fc1e3b33…` 而新 key 是 `1e54e86e…` ⇒ 槽位启动靠 `Flags=3` 绕过，`fastboot boot` 走 chain 就必拒（`329-…` #697 §4）。
 - **证据**：`device/docs/DEVICE/README.md` §1 表（BL 行）与 §1.1「不随镜像漂移的操作约束」；`device/pitfalls/sessions/329-…` §4。
-- **规避/门禁**：写 `boot_b` 后 `python3 tools/avbtool.py info_image --image <件>`；`scripts/sign-boot-b.sh` 同步重签。
+- **规避/门禁**：写 `boot_b` 后 `python3 device/scripts/tools/avbtool.py info_image --image <件>`；`device/scripts/sign-boot-b.sh` 同步重签。
 
 ### AV-07 debug adb 改 `ro.debuggable=1` 会崩开发人员选项
 - **判据**：`ro.debuggable`/`ro.force.debuggable` 改 1 后打开 设置→开发人员选项 崩：`RuntimeException: failed to set system property "persist.logd.logpersistd.buffer"`，SELinux `avc: denied { read } … logpersistd_logging_prop`（`permissive=0`）。
@@ -266,7 +266,7 @@
 ### AV-08 Android 应用数据备份：adb 导出是明文，raw dump 是密文
 - **判据**：从运行中 Android 用 `adb exec-out 'tar -C /sdcard/Android/data -cf - <pkg>'` 得明文（FBE 已透明解密）；本机 Android 16 的 `adb shell` 属 `ext_data_rw` 组，无需 root 即可读 `Android/data`（只有 `-rw-------` 的 `tombstone_*` 读不到）。
 - **因果**：FBE 文件级加密对已解锁运行态透明；raw 分区 dump 是密文。
-- **证据**：`device/pitfalls/sessions/08-恢复Android免解BLroot资产.md` 八之二（Hollow Knight 存档格式 <25 B 头 + base64(AES-256-ECB json) + 0x0b，`scripts/hk-save-decrypt.py` 逐字节可逆；Limbus 本地只是服务器存档缓存）。
+- **证据**：`device/pitfalls/sessions/08-恢复Android免解BLroot资产.md` 八之二（Hollow Knight 存档格式 <25 B 头 + base64(AES-256-ECB json) + 0x0b，`gaming/scripts/hk-save-decrypt.py` 逐字节可逆；Limbus 本地只是服务器存档缓存）。
 - **规避/门禁**：备份走 adb 导出，不走 raw dump；产物落 `~/android-backup/` 带 sha256。
 
 ---
@@ -307,7 +307,7 @@
 - **判据**：`command -v fastboot` 空，但 `~/.local/opt/platform-tools/fastboot`（v37.0.1）存在可执行；`/usr/bin` 与 `/usr/lib/android-sdk/platform-tools/` 都没有 fastboot（系统只装 adb 包）。
 - **因果**：fastboot 是 2026-10-17 从 `dl.google.com` 解压到 `~/.local/opt/platform-tools`，从未进 PATH；历史会话用全路径或临时 export。
 - **证据**：`device/pitfalls/sessions/331-主机PATH里没有fastboot-脚本preflight假MISS.md` #699（`android-v3-bringup-walkthrough.sh --step S5 --dry-run` 打印 `MISS fastboot` 退出）。
-- **规避/门禁**：一律走 `scripts/lib-hosttools.sh`（`hosttool_resolve`/`ensure_hosttools`，导出 `FB_BIN`/`ADB_BIN`）；前置校验打印解析到的绝对路径+版本；副作用：前置进 PATH 后 `~/.local` 的 adb v37 会优先于系统 adb 34，混用会重启一次 adb server（预期行为）。
+- **规避/门禁**：一律走 `device/scripts/lib-hosttools.sh`（`hosttool_resolve`/`ensure_hosttools`，导出 `FB_BIN`/`ADB_BIN`）；前置校验打印解析到的绝对路径+版本；副作用：前置进 PATH 后 `~/.local` 的 adb v37 会优先于系统 adb 34，混用会重启一次 adb server（预期行为）。
 
 ### EV-07 失败点在内核之后 + USB 不枚举 + pstore 无 panic ⇒ 已不可取证
 - **判据**：一个失败态试验若 ① 失败点在内核之后（pstore 空 ⇒ 无 panic）② 该态下 USB 不枚举（无 05c6/18d1 ⇒ adb/ttyACM 都拿不到）③ 无其他可读面，下一步必须先造通道（串口/早期 gadget/日志落静态分区），而不是再换变量。
@@ -362,10 +362,10 @@
 ## 6. 关机 / 时序
 
 ### TM-01 进 fastboot 的唯一软入口 = `systemctl reboot --reboot-argument=bootloader`；`reboot2` 已退役
-- **判据**：`reboot2` 现为 810 B 拒绝壳（`rc=1`，打印正确入口），真件留档 `/var/lib/elden/retired/reboot2-20261127`（sha `0c68ee5f…`）；封装唯一入口 `scripts/lib-soft-bootloader.sh` / `scripts/to-fastboot.sh` / `scripts/elden-to-bootloader.sh`。
+- **判据**：`reboot2` 现为 810 B 拒绝壳（`rc=1`，打印正确入口），真件留档 `/var/lib/elden/retired/reboot2-20261127`（sha `0c68ee5f…`）；封装唯一入口 `device/scripts/lib-soft-bootloader.sh` / `device/scripts/to-fastboot.sh` / `device/scripts/elden-to-bootloader.sh`。
 - **因果**：旧 `reboot2` 709 368 B ELF 仍在 PATH，无参调用导致 phosh 出现后整机卡死；口径只写在文档里挡不住手滑。**2026-11-24 更正**：`systemctl reboot bootloader` 一直可用（推翻「三条软路径全灭」的第一条腿）；物理键组合 = **音量下 + 电源**（早期写「音量上」是笔误）。
 - **证据**：`device/pitfalls/sessions/588-reboot2退役-设备上换成拒绝壳.md` #749；`device/pitfalls/sessions/333-Linux到fastboot三条软路径全灭-要物理键.md` #701（含 11-24 更正）；`345-…` #712。
-- **规避/门禁**：rootfs/镜像重建会装回真件 ⇒ 重建后重跑 `scripts/retire-reboot2.sh`；判据 = `reboot2` 返回非 0 且提示正确入口；`misc` BCB `bootonce-bootloader` ABL **不采纳**，`qbootctl -u/-s` 写原语不可用（`gpt_disk_commit: Invalid args`）⇒ 切槽仍必须到 fastboot 用 ABL 的 `--set-active`。
+- **规避/门禁**：rootfs/镜像重建会装回真件 ⇒ 重建后重跑 `retire-reboot2.sh`（已退役，不在现树；现树未见替代，重建后须实核拒绝壳仍在）；判据 = `reboot2` 返回非 0 且提示正确入口；`misc` BCB `bootonce-bootloader` ABL **不采纳**，`qbootctl -u/-s` 写原语不可用（`gpt_disk_commit: Invalid args`）⇒ 切槽仍必须到 fastboot 用 ABL 的 `--set-active`。
 
 ### TM-02 `eldroid-bootctl reboot bootloader`（PSCI 暖复位）后立刻 `fastboot boot` 不可靠，且命令偶发卡死关机路径
 - **判据**：`eldroid-bootctl reboot bootloader`（`syscall(SYS_reboot, …, RESTART2, "bootloader")`，跳过 systemd 关机序列）→ fastboot → 立刻 `fastboot boot` 实测黑屏+屏幕崩坏/core dump 告警，几十秒后回正常槽；同镜像同天改走 `ssh elden-root 'sync; reboot bootloader'`（systemd 正常关机路径）一次通过。
@@ -382,5 +382,5 @@
 ### TM-04 ABL 跳转异类载荷后 ~1–2 s 整机掉电
 - **判据**：`shim-brk`（`brk #1`）与 `shim-spin`（`b .`）两臂表现相同：`fastboot boot` → 0.05 s 内 `usb_read failed`（ABL 已跳）→ 过联想 logo 立刻掉电 → 重启回落 Android，USB 采样在 ~3 s 消失。
 - **因果**：掉电不是载荷崩溃/异常造成，而是 ABL 交棒后系统层固定行为（候选：ABL 跳转前 arm 的 PMIC/SoC boot watchdog，Linux 靠 `qcom_wdt`/SCM 早喂，Mu UEFI 没喂）。
-- **证据**：`device/pitfalls/sessions/144-ABL跳转后1-2秒整机掉电.md` #480（`reports/artifacts/uefi-rb-20261031/abortshims/{shim-brk,shim-spin}-v0.img` + `scripts/uefi-boot-trial.sh`）。
+- **证据**：`device/pitfalls/sessions/144-ABL跳转后1-2秒整机掉电.md` #480（`reports/artifacts/uefi-rb-20261031/abortshims/{shim-brk,shim-spin}-v0.img` + 旧 `uefi-boot-trial.sh`（已退役，不在现树））。
 - **规避/门禁**：任何「屏上标记/串口打点」方案必须在跳转后 1–2 s 内可见；想延长窗口第一候选 = 在 PrePi 最早期 pet/disable boot watchdog（不是先改显示代码）。**前提注**：该 1–2 s 窗口内是否真的进入载荷**未证实**（与 EF-06 同源）。

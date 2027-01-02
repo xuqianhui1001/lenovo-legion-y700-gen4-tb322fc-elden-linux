@@ -1,7 +1,7 @@
 # 原生 Android 设备 / 分区 / 槽位 / 双系统布局（Android 侧摘要）
 
 > **本文件 = Android 侧摘要，非权威源**。权威源见 `README.md` 的 SSOT 表；本文件任一数字与 `device/docs/DEVICE/README.md`（下称 DEVICE）、`device/docs/RUNBOOK-BRINGUP/*`（下称 RUNBOOK/GPT-MINIMAL）冲突时，**以 DEVICE/RUNBOOK 为准**。
-> 写盘/动表前一律**现 dump 现查**：`python3 scripts/gpt-surgery-tb322fc.py list`、`scripts/gpt-dump.sh`、`scripts/partlun.py`。本文件不替代它们。
+> 写盘/动表前一律**现 dump 现查**：`python3 Android/scripts/gpt-surgery-tb322fc.py list`、`Android/scripts/gpt-dump.sh`、`device/scripts/partlun.py`。本文件不替代它们。
 > 实测日期附在行内。
 
 ---
@@ -85,7 +85,7 @@
 - **硬边界**：`userdata` last = `73277434`，`linux17` first = `73277435`。谁都不许改对方那段起点。
 - **历史事故**：三次毁 Linux 根**均因**原厂 GPT / 原厂 `patch0` / `fastboot -w` 把 `userdata` 扩到盘尾（2026-12-18 一次为原厂 LUN0 全量线刷 + `fastboot -w` 覆盖 `linux17`，`userdata` 449.75 GiB、mke2fs 元数据写入旧区间）。
 - **当前 18 项 GPT 下**：原厂 recovery「Factory data reset」与 `fastboot -w` 只格式化 `userdata` + `metadata`，**不碰 `linux17` 与 `boot_b`**（原厂 `recovery.fstab` 只有这两项带 `formattable`，无 `super`/`linux17`/`boot_b` 条目，见 `339-…` #706 附；`315-…` #679 附：`fastboot -w` 后仍建议在 recovery 里再 factory reset 一次清 ZUI 桌面数据库残留）。
-- **判据门**：`python3 scripts/android-linux-coexist-check.py` rc=0 + `scripts/linux-gpt-dump.sh` 六 LUN 主/备表落盘，两条缺一不许写表。
+- **判据门**：`python3 Android/scripts/android-linux-coexist-check.py` rc=0 + `Android/scripts/linux-gpt-dump.sh` 六 LUN 主/备表落盘，两条缺一不许写表。
 
 ---
 
@@ -134,7 +134,7 @@ LUN4 GPT 的 `boot_*` / `uefi_*` 条目 **attribute byte6**：
 - **按槽判**：a 槽 bit7=1（如 `0xf7`）⇒ UNBOOTABLE（相对原厂 `0x77` 多 0x80）；**b 槽不看 bit7**（`0xf3` 是原厂值），只看 `retry` 与「ABL 是否回 fastboot」行为判据（`314-…` #678）。
 - **ABL 会自己写 retry**：启动失败每发 −1（`boot_b` 7→6 实测），到 0 标 UNBOOTABLE 并切槽（`173-…` #525）。
 - `mark-successful b` 会把 `boot_b` 写成 `0x7c` 一类（清 bit7，与原厂 `0xf3` 不同）——是否无害**未上机**。
-- **读准工具**：`qbootctl` 只报 `Bootable 0/1`，读 retry/unbootable 用 `scripts/slot-attr.py show`（设备侧需同时部署 `partlun.py`）；离线用 `--image` 看 LUN4 主/备 dump。
+- **读准工具**：`qbootctl` 只报 `Bootable 0/1`，读 retry/unbootable 用 `device/scripts/slot-attr.py show`（设备侧需同时部署 `partlun.py`）；离线用 `--image` 看 LUN4 主/备 dump。
 
 ---
 
@@ -149,7 +149,7 @@ LUN4 GPT 的 `boot_*` / `uefi_*` 条目 **attribute byte6**：
   - （其余 ext3..ext14 见 `Android/android-aslot-redeploy-20261225.md` §3.3；原始 `device/out/` 运行日志已按 14 天轮换清理）
 - **写规则**：写 super 内任意块前先解析 LP geometry/metadata 算**真实物理 LBA**；写后必须用**真实 extents 构造 dm-linear** 挂载验证（不能连续映射自证）。反例：旧 E-I 把 r3/r4 按连续偏移写到 LBA 3219848/3243699，实际命中 `system_ext_a`（覆盖 36 KiB），`system_a` 的 capex 也没写对 ⇒ a 槽 20 s 早期反复复位；按真实 extents 修正后 a 槽进 recovery → Factory data reset → 进 ZUXOS 桌面。
 - **旧式读法**：`losetup -o <off> --sizelimit <len> /dev/loop0 /dev/sda10`（`03-…` #18）；注意旧笔记记 extent 单位 512 B 扇区 vs GPT/EDL 的 LBA 4096 B —— **以 `android-lpdump.py` 输出为准，勿混单位**。
-- **split-super**：官方 `rawprogram*.xml` 里 `super_1..8.img` 都写 `label="super"`；缺一片时 `qdl` 会静默跳过 ⇒ 预检必须硬拒（`scripts/rawprogram-preflight.py` R6，`319-…` #687）；`userdata_1..11` 官方刻意不带件，默认豁免。
+- **split-super**：官方 `rawprogram*.xml` 里 `super_1..8.img` 都写 `label="super"`；缺一片时 `qdl` 会静默跳过 ⇒ 预检必须硬拒（`Android/scripts/rawprogram-preflight.py` R6，`319-…` #687）；`userdata_1..11` 官方刻意不带件，默认豁免。
 - **pending 镜像只读**：rw `loop` 挂载会改 ext4 superblock 导致 sha 漂移（`351-…` #718）⇒ `debugfs -R` 或 `mount -o ro,loop`；归档 `.img` 禁跑 `fsck.f2fs -l`（会原地改字节，实测改 4 字节，`Android/android-aslot-…` §4 第 2 条）。
 
 ---
@@ -158,24 +158,24 @@ LUN4 GPT 的 `boot_*` / `uefi_*` 条目 **attribute byte6**：
 
 - **`fastboot --set-active=<slot>`（ABL 实现）一次做三件事**：对每对 `X_a/X_b` **交换 type GUID**、改 ACTIVE 位、切 UFS boot LUN 1↔2；按 AOSP 语义把目标槽标成 active+successful+retry=7+非 unbootable。**复合且非幂等**（连调两次等于换回；中途没走完留半完成态）⇒ **单发 + 读回，禁连调/禁中断**。
 - **ABL 校验（`ValidateSlotGuids`）**：`boot_<s>` 与 `abl_<s>` 的 **type GUID 必须不同**（b 侧出厂同为占位 `77036CD4-03D5-42BB-8ED1-37E5A88BAA34`，LUN4 出厂表 22 个分区共用该类型），且 `UfsBootLun` 与槽配对（`_b`↔2、`_a`↔1）。**判 GUID 看条目偏移 0 的 type GUID，不是偏移 16 的 unique GUID**。
-- **半完成态（GUID 侧 ≠ ACTIVE 侧）**：`--set-active` 修不了（它始终同步翻）⇒ 必须 `scripts/gpt-slot-swap-guids.py`（交换 type GUID + 写 ACTIVE + 重算双表 CRC + 自检）→ `scripts/linux-gpt-apply.sh --lun 4 --apply --reset`。诊断/恢复脚本 `scripts/recover-lun4-slotguid.sh`（默认 dry-run）。
+- **半完成态（GUID 侧 ≠ ACTIVE 侧）**：`--set-active` 修不了（它始终同步翻）⇒ 必须 `device/scripts/gpt-slot-swap-guids.py`（交换 type GUID + 写 ACTIVE + 重算双表 CRC + 自检）→ `device/scripts/linux-gpt-apply.sh --lun 4 --apply --reset`。诊断/恢复脚本 `Android/scripts/recover-lun4-slotguid.sh`（默认 dry-run）。
 - **ABL 自动行为**：失败槽被置 UNBOOTABLE / retry 归零时分写 GPT；b 槽失败后 **ABL 会自己把活动槽切到 a 并清掉 a 的 unbootable 位**（`151-…` #487，2026-11-02 实测）⇒ 只改属性位挡回落只挡一次。
 - **切槽工具语义差**：
   - `fastboot --set-active=<slot>`（ABL）：清 bit7 + retry=7 + 换 GUID + 切 LUN ——**恢复入口**。
-  - `scripts/eldroid-bootctl slot set-active`（本地）：只写 active/retry，**不清 UNBOOTABLE**，单纯用它切槽是「假恢复」（`313-…` #677；修法已落仓、**未上机**）。
+  - `device/scripts/eldroid-bootctl slot set-active`（本地）：只写 active/retry，**不清 UNBOOTABLE**，单纯用它切槽是「假恢复」（`313-…` #677；修法已落仓、**未上机**）。
   - `qbootctl -s <slot>`（Linux 侧）：可切 active；`qbootctl -u/-m` 类写因要改 UFS bLun 必失败（`gpt_disk_commit: Invalid args`）。**`-s` 只改属性不改件**；`-s` 后该槽失败 ABL 会标 `Bootable 0` 并回切。
-  - 直接改 GPT 属性：`scripts/slot-attr.py`（主备双表 + 重算 CRC + 读回 + LUN 闸）；改**非活动槽**属性必须走它（`qbootctl -u a` 在活动槽 b 时必失败）。
+  - 直接改 GPT 属性：`device/scripts/slot-attr.py`（主备双表 + 重算 CRC + 读回 + LUN 闸）；改**非活动槽**属性必须走它（`qbootctl -u a` 在活动槽 b 时必失败）。
 
 ---
 
 ## 7. 切槽正确姿势（一步一步）
 
-1. **动手前**：`scripts/gpt-dump.sh` / `scripts/linux-gpt-dump.sh` 六 LUN 主/备表 dump；`python3 scripts/slot-attr.py show` 读当前槽属性；`fastboot getvar all > getvar.txt`；确认 `python3 scripts/partlun.py resolve boot_b` = 4。
-2. **进 fastboot（唯一软入口）**：`ssh elden-root 'sync; systemctl reboot --reboot-argument=bootloader'`（封装 `scripts/lib-soft-bootloader.sh` / `scripts/to-fastboot.sh`）。**预算 ≥186 s**（Linux 关机会被 `session-c1.scope` 拖 ~90 s，`954-…` #954）。不要用 `reboot2`（已换拒绝壳，`588-…` #749）；不要用 `eldroid-bootctl reboot bootloader` 后立刻 `fastboot boot`（暖复位，实测黑屏+崩坏，`286-…` #650）。
+1. **动手前**：`Android/scripts/gpt-dump.sh` / `Android/scripts/linux-gpt-dump.sh` 六 LUN 主/备表 dump；`python3 device/scripts/slot-attr.py show` 读当前槽属性；`fastboot getvar all > getvar.txt`；确认 `python3 device/scripts/partlun.py resolve boot_b` = 4。
+2. **进 fastboot（唯一软入口）**：`ssh elden-root 'sync; systemctl reboot --reboot-argument=bootloader'`（封装 `device/scripts/lib-soft-bootloader.sh` / `device/scripts/to-fastboot.sh`）。**预算 ≥186 s**（Linux 关机会被 `session-c1.scope` 拖 ~90 s，`954-…` #954）。不要用 `reboot2`（已换拒绝壳，`588-…` #749）；不要用 `eldroid-bootctl reboot bootloader` 后立刻 `fastboot boot`（暖复位，实测黑屏+崩坏，`286-…` #650）。
 3. **切槽（单发 + 读回）**：`fastboot -s <SN> --set-active=<slot>` → `fastboot getvar current-slot` → `fastboot getvar slot-unbootable:<slot>`（期望 `no`）→ `fastboot getvar slot-successful:<slot>`。**禁连调、禁中断**（中断会留半完成态，见 §6）。
 4. **清 BCB（若从 recovery 出来/取样前）**：Linux 侧 `dd if=/dev/zero of=/dev/disk/by-partlabel/misc bs=4096 count=1 conv=fsync`（读回全 0）；fastboot 侧 `fastboot flash misc <4 KiB 零件>`。注意 ABL **不采纳** `bootonce-bootloader`（`333-…` #701），recovery 的 `adb reboot bootloader` 会写它（`334-…` #702）。
 5. **重启并等**：`fastboot reboot`；首启/恢复出厂后停 logo ~72 s 属正常、**不要打断**（打断 = 扣 retry，7 次自标 UNBOOTABLE，`315-…` #679）；主机侧预算 ≥180 s，每 5–10 s 打印 `lsusb`/`adb`/`fastboot` 三态。
-6. **起来后标成功**：Linux 侧 `qbootctl -m` / `qbootctl.service`（b 槽已 enabled）或 `python3 scripts/slot-attr.py mark-successful <slot>`（+ `--retry 7`）；报告贴一次原始 `show` 行。
+6. **起来后标成功**：Linux 侧 `qbootctl -m` / `qbootctl.service`（b 槽已 enabled）或 `python3 device/scripts/slot-attr.py mark-successful <slot>`（+ `--retry 7`）；报告贴一次原始 `show` 行。
 7. **失败时**：先回 §4.3 读槽属性 → 再读 `logfs`（先拷再恢复，只有 seg0 是本机）→ 判 `UEFI Boot LUN` 是否与槽配对（§4.2）。**设备回 fastboot 且无 logo/无背光变化/耗时 <3 s ⇒ 先查槽属性**（`308-…` #672）。`fastboot devices` 有 SN 但 `getvar` 无回包 = ABL 半挂，只能物理长按电源（`329-…` #697）。
 
 ---
@@ -211,19 +211,19 @@ LUN4 GPT 的 `boot_*` / `uefi_*` 条目 **attribute byte6**：
 device/scripts/device-ctl who
 
 # 分区名 → LUN 归属 / 写前闸
-python3 scripts/partlun.py resolve boot_b                 # -> 4
-python3 scripts/partlun.py --selftest                     # PASS
-python3 scripts/partlun.py check-label boot_b --dev /dev/sde
+python3 device/scripts/partlun.py resolve boot_b                 # -> 4
+python3 device/scripts/partlun.py --selftest                     # PASS
+python3 device/scripts/partlun.py check-label boot_b --dev /dev/sde
 
 # 槽属性（Linux 侧设备模式；离线用 --image）
-python3 scripts/slot-attr.py show                         # boot_a/boot_b byte6
-python3 scripts/slot-attr.py set a --retry 7 --no-unbootable --successful
-python3 scripts/slot-attr.py mark-successful b
+python3 device/scripts/slot-attr.py show                         # boot_a/boot_b byte6
+python3 device/scripts/slot-attr.py set a --retry 7 --no-unbootable --successful
+python3 device/scripts/slot-attr.py mark-successful b
 
 # 双系统契约 + GPT 双表
-python3 scripts/android-linux-coexist-check.py            # rc=0
-scripts/linux-gpt-dump.sh                                 # 六 LUN 主/备表
-scripts/linux-gpt-apply.sh --lun 4 --apply --reset        # 写前对账 + 写后读回
+python3 Android/scripts/android-linux-coexist-check.py            # rc=0
+Android/scripts/linux-gpt-dump.sh                                 # 六 LUN 主/备表
+device/scripts/linux-gpt-apply.sh --lun 4 --apply --reset        # 写前对账 + 写后读回
 
 # super LP extents
 python3 Android/scripts/android-lpdump.py < /dev/disk/by-partlabel/super
@@ -235,13 +235,13 @@ fastboot -s HA2EXB0E getvar partition-size:boot_b         # 期望 0x6000000
 fastboot -s HA2EXB0E getvar all > getvar.txt
 
 # 刷机包几何预检
-python3 scripts/rawprogram-preflight.py <pkgdir>
+python3 Android/scripts/rawprogram-preflight.py <pkgdir>
 ```
 
 ---
 
 ## 10. 未解 / 未证实 / 未上机（汇总，避免读成「已完成」）
 
-- **未上机**：`scripts/eldroid-bootctl` 的 `--no-unbootable`+回读 与 `scripts/slot-attr.py` 写序改造（2026-11-18 起）；`mark-successful b` 把 `boot_b` 写成 `0x7c` 是否无害；`android-v3-bringup-walkthrough.sh` S1 缺的「复位 `boot_a` 属性」补丁。
+- **未上机**：`device/scripts/eldroid-bootctl` 的 `--no-unbootable`+回读 与 `device/scripts/slot-attr.py` 写序改造（2026-11-18 起）；`mark-successful b` 把 `boot_b` 写成 `0x7c` 是否无害；旧 `android-v3-bringup-walkthrough.sh`（已退役，不在现树）S1 缺的「复位 `boot_a` 属性」补丁。
 - **未证实**：a 槽 KSU root 从未在 Android userspace 验证（r121 失败前提已变，见 [状态对账](../reports/android-baseline-state-20270103.md)）；crash log 里 `vendor.qti.qvirt-service_rs` 缺 `liblogger.dylib.so`：主机侧已证该服务是原厂 259 自带残留件（binary NEEDED 同源，另 3 个 NEEDED 在全量 `system_a`/APEX 零命中，见 [残留报错核对](../reports/android-residual-linker-seapp-hostcheck-20261227.md)），设备侧当时为何 not found 仍需 Android 只读窗口核 sha/路径；a 槽恢复后「ABL 选 recovery_a」属无证据命题（`334-…` 已按 #703 收紧）。`vendor_a` 3 debug 块已在 12-26 D1 回原厂 pre，长期保留副作用问句作废。
 - **未解**：`audio-share-client` 是否自身忽略 SIGTERM（`954-…`）；暖复位后立刻 `fastboot boot` 崩坏的残留未解释项（`286-…`，无 pstore 记录）。

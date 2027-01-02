@@ -17,6 +17,8 @@
 
 **2027-01-03 · 残留 qvirt linker 报错主机侧补证（离线）。** 从原厂 259 包重提 `system_a`（12,273,176,576 B，ext4 干净），把 `/system/apex` 全部 34 件（11 `.apex` + 23 `.capex` 解压 `original_apex`）都展开检索：qvirt 的 3 个未见 NEEDED（`libserde_json` / `libvendor_qti_qvirtvendor_V1` / `libvendor_qti_qvirt_V2`）**零命中**，不是“藏在上游 APEX 未展开”；`liblogger.dylib.so` 在 `/system/lib64`（sha `1ce5d900…6034c8`）及其 4 个依赖在位，另在 `com.android.configinfrastructure.capex` `/lib64` 有同 sha 副本。结论：该服务是原厂用户 build 未完整打包的残留件。细节见[宿主对照](reports/android-residual-linker-seapp-hostcheck-20261227.md)；设备侧为何当时 not found 仍需 Android 只读窗口核 sha/路径（本轮未上机）。
 
+**2027-01-03 · 去重旧 `Android/scripts/partlun.py` 并校正文档工具路径（离线）。** 12-25 整合留下的 `Android/scripts/partlun.py` 副本已落后于权威件 `device/scripts/partlun.py`（缺 `check-label <label>` 位置参数兼容与 dump 目录探测修正），且与 12-25 去重口径矛盾，予以删除；`Android/docs`、`pitfalls`、`scripts/README`、`reference` 中旧 `scripts/*.py|sh` 相对路径改为现树真实路径，已退役脚本注明「不在现树」。离线复验通过：`partlun.py --selftest` PASS、`elden-gpt-guard.py` 自测/ canonical 校验 PASS、`make-stock-guarded-xml.py --self-test` PASS、`android-linux-coexist-check.py` rc=0、`android-ksu-flash-selftest.sh` 16/16 PASS、`gpt-preflight.py --selftest` OK、`rawprogram-preflight.py --selftest` OK、全部 `Android/scripts/*.sh` `bash -n` 与 `*.py` 编译通过；未写设备。
+
 **下一步**：
 - a 槽 KSU 实测仍未做：旧 r121（12-17）失败前提已被 12-25/12-26 推翻；现存 KSU 对（`init_boot_a.ksu-e30ce75d.img` + `vbmeta_a.ksu-5d93ba43.img`）离线校验自洽、avbtool PASS，但位于 `aslot-clean-20261226/`，原 `device/out/android-root-20261119` 包目录已缺失。刷写脚本已改为默认指向现存对并内置离线硬门（`--verify` / selftest 16/16 PASS）；刷 `vbmeta_a/init_boot_a` 属刷固件，按[无人值守边界](../device/reports/unattended-device-decision-20261231.md)跳过，留待授权窗口直接走 `--verify` → `--backup-only` → `--apply`。
 - LUN0 写表、未知引导链实验仍属无人值守跳过项；本轮未写设备。

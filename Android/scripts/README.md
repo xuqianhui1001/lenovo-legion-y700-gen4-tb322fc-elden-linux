@@ -85,12 +85,14 @@
 
 ## 3. 推荐入口速查（现行流程）
 
-- 看当前在哪个系统/槽：`slot-switch.sh status`
-- 切 Android a 槽 / 回 Linux b 槽：`slot-switch.sh a --reboot` / `slot-switch.sh b --reboot`（内部已保证 `--set-active` 单发 + 槽位读回，回 Linux 用 `qbootctl -a/-n` 核对）
-- 写分区/GPT 前：`linux-gpt-dump.sh`（EDL 只读 dump）→ `gpt-preflight.py check`（离线复验）→ `partlun.py check-label`（LUN 闸门）→ `linux-gpt-apply.sh --apply`（写后逐字节读回）
-- 写 GPT 前另跑：`elden-gpt-guard.py check --edl`（LUN0 canonical 护栏）
-- 写超级包（EDL）前：`rawprogram-preflight.py <rawprogram*.xml>`
-- 读/拆 super 分区镜像：`android-super.py list|size|extract`、`android-lpdump.py`
-- 校验删预装后桌面无占位：`android-launcher-db-check.py`
-- Linux → fastboot 软路径：`to-fastboot.sh`（库 `lib-soft-bootloader.sh`）；fastboot/ssh 封装 `lib-fastboot.sh`
-- 写 KSU 前：`android-ksu-avb-build.py`（造件；已有现存对可跳过）→ `android-ksu-flash.sh --verify` → `android-ksu-flash.sh --backup-only` → `android-ksu-flash.sh --apply`
+- 看当前在哪个系统/槽：`device/scripts/slot-switch.sh status`
+- 切 Android a 槽 / 回 Linux b 槽：`device/scripts/slot-switch.sh a --reboot` / `device/scripts/slot-switch.sh b --reboot`（内部已保证 `--set-active` 单发 + 槽位读回，回 Linux 用 `qbootctl -a/-n` 核对）
+- 写分区/GPT 前：`Android/scripts/linux-gpt-dump.sh`（EDL 只读 dump）→ `Android/scripts/gpt-preflight.py check`（离线复验）→ `device/scripts/partlun.py check-label <label> --dev <dev>`（LUN 闸门）→ `device/scripts/linux-gpt-apply.sh --apply`（写后逐字节读回）
+- 写 GPT 前另跑：`Android/scripts/elden-gpt-guard.py check --edl`（LUN0 canonical 护栏）
+- 写超级包（EDL）前：`Android/scripts/rawprogram-preflight.py <rawprogram*.xml>`
+- 读/拆 super 分区镜像：`Android/scripts/android-super.py list|size|extract`、`Android/scripts/android-lpdump.py`
+- 校验删预装后桌面无占位：`Android/scripts/android-launcher-db-check.py`
+- Linux → fastboot 软路径：`device/scripts/to-fastboot.sh`（库 `device/scripts/lib-soft-bootloader.sh`）；fastboot/ssh 封装 `device/scripts/lib-fastboot.sh`
+- 写 KSU 前：`Android/scripts/android-ksu-avb-build.py`（造件；已有现存对可跳过）→ `Android/scripts/android-ksu-flash.sh --verify` → `Android/scripts/android-ksu-flash.sh --backup-only` → `Android/scripts/android-ksu-flash.sh --apply`
+
+`Android/scripts/partlun.py` 已于 2027-01-03 删除（12-25 整合时的旧副本，权威件统一在 `device/scripts/partlun.py`）。

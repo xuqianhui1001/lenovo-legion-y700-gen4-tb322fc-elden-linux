@@ -50,6 +50,6 @@
 
 其他相关原件（按需去 `uefi/` 查）：
 - 报告：`archive/20261219-reports-old/{uefi-clean-pc1-and-grub-menu-20261110.md, grub-direct-vs-secondstage-20261110.md, esp-gpt-apply-automation-20261118.md, uefi-mu-espfirst-replay-20261121.md}`
-- 脚本：`scripts/{grub-arm64-standalone.sh, grub-arm64-arming-build.sh, grub-bootfiles.sh, uefi-flashed-trial.sh, uefi-grubcfg-arming.sh}`
+- 脚本：`uefi/grub-esp/scripts/{grub-arm64-standalone.sh, grub-arm64-arming-build.sh, grub-bootfiles.sh, uefi-grubcfg-arming.sh}`、`uefi/mu-silicium/scripts/uefi-flashed-trial.sh`
 - 当前 ESP/GRUB 构建物：`uefi/` 外的 `kernel/cache/build/grub-arm64/`、`device/out/`（不入库）
 - 其它踩坑：`uefi/pitfalls/sessions/304-*`（grubenv 选臂不生效→固定 default 两枚 EFI）、`276-*`（gfxterm 字号上限）、`295-*`（大 initrd 交接坏）、`186-*`（GRUB 造件三坑）。
