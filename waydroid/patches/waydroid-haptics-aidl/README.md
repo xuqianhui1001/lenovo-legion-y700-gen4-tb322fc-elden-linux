@@ -4,7 +4,7 @@
 主线没有这些节点、而且它不检查写失败 ⇒ Android 侧全绿、马达不动；并且 HIDL 1.0 在 A13
 下既无幅度控制、`cancel` 也不会更早调 `off()`）。
 
-本 HAL 把请求写成宿主桥文件（见 `scripts/elden-hapticd.c`）：
+本 HAL 把请求写成宿主桥文件（见 `kernel/haptics/scripts/elden-hapticd.c`，相对 y700-elden 仓根，宿主桥随 haptics 主题拆分迁出本仓）：
 
 | 文件 | 语义 |
 |---|---|

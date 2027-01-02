@@ -26,14 +26,14 @@ bash: ...: No such file or directory        ← 缺 interpreter，报错文案�
 **修法**：用 glibc 重编同一份源码（Debian 有 `libgbinder1`/`libglibutil1`；dev 包按需装）：
 
 ```
-bash scripts/deploy-sensord-routec-debian.sh      # 幂等：装依赖 → 编译 → 装 → 重启 relay/容器
+bash kernel/sensors/scripts/deploy-sensord-routec-debian.sh      # 相对 y700-elden 仓根（随 sensors 主题拆分迁出本仓）；幂等：装依赖 → 编译 → 装 → 重启 relay/容器
 ```
 
 实测判据：`dumpsys sensorservice` = `Total 6 h/w sensors, 6 running`、`sys.boot_completed=1`、
 加速计读数 `1.42,0.51,9.50` 与 `ssccli --sensor accelerometer` 逐位一致。
 
 **排查口径**：跨发行版搬任何 `/usr/local/bin` 件，先 `readelf -l … | grep interpreter` 看是不是
-`ld-musl-*`；import 脚本（`device/archive/2026-12-21-maintenance-next/rootfs/debian/import-waydroid.sh` [C] 段（2026-12-21 归档））现在会对 musl 件单独告警并指名修法。
+`ld-musl-*`；import 脚本（本地留档 `external/projects/armlinux-waydroid/rootfs/debian/import-waydroid.sh`，历史 `9e9bef562c^:device/archive/2026-12-21-maintenance-next/rootfs/debian/import-waydroid.sh` [C] 段（2026-12-21 归档））现在会对 musl 件单独告警并指名修法。
 
 ## #432 systemd `ExecStart` 里 `${VAR}` **不分词**（`$VAR` 才分）
 

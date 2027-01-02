@@ -133,3 +133,14 @@
 - 本报告对红线模式（产品/机型标识，见 `tools/redline-check.py`）的命中检查：**0 命中（rc=1）**；通用口径生效。
 - 本地 commit：中文标题、**未 push**（按约束）。
 - 设备侧：零命令；仓外：只读参考、零写入。
+
+---
+
+## §7 快照注（2027-01-03 追加）
+
+本报告为 **2026-12-20 快照**，正文读数不回改；其后仓库重组与 14 天轮换带来的差异：
+
+- 现树跟踪文件 99 个（§1.1 的 111 为当时读数）；`tools/`（`redline-check.py`/`trajectory-check.py`/allowlist）不在本主题树，工具与完整旧报告留本地忽略目录 `external/projects/armlinux-waydroid/`。
+- §1.3 列缺的 `patches/waydroid-buildtree-local-20261016.patch` 与部分 buildtree 脚本现已在树内；`waydroid-headless-start.sh` 头注引用的历史报告在 `device/archive/20261219-reports-old/`。
+- 旧报告多已轮换：本主题 `archive/20261219-reports-old/` 仅留 2 篇；其余可由本地留档 `external/projects/armlinux-waydroid/reports/` 或本树历史 `git show 9e9bef562c^:<原路径>` 复核（个别旧报告曾随主题迁到 `kernel/*/archive/` 后再轮换，同上取历史）。
+- 触发条件 §3.2 与结论 §3.1 不变；本次只改文档指针，未触发 §3.2 任何条件。

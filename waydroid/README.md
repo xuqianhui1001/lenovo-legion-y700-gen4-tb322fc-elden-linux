@@ -2,6 +2,8 @@
 
 ## 进度与下一步
 
+**2027-01-03 · 冷备文档死链清理。** 仍不排期、不上机、不建树：修正 pitfalls #24/#29/#104、camera/haptics 补丁 README 与 buildtree INDEX 的失效指针（旧报告改指本地留档 `external/projects/armlinux-waydroid/reports/` 或 `git show 9e9bef562c^:<原路径>`，宿主桥/传感器脚本改指现主题路径，buildtree 补丁指向 1016 版），冷备评估报告补快照注；scripts `bash -n` 通过，触发条件不变。
+
 **2027-01-03 · 冷备指针校对。** 仍不排期、不上机、不建树；TRAJECTORY 里失效路径改到现树/源仓实际位置（droidloom 接口报告指向 `archive/20261219-reports-old/`，c5-u7-sf 标源仓留档，`<migration-tag>` 换成源仓提交 `05b14525…`），`scripts/__pycache__` 已清；scripts 语法与 README 链接复查通过。
 
 **2027-01-03 · 主机侧只读核对。** 冷备状态未变（不排期、不上机、不建树）：`scripts/` 全部 `bash -n` 通过，README 相对链接均可达；`net/` 已随 hostnet 拆分迁出，边界清单同步改到现树实际路径（`patches/waydroid-{sensord-udp,haptics-aidl,camera-64bit-*}`、`reports/` + `archive/20261219-reports-old/`，`rootfs/` 等留源仓），并清掉 `scripts/__pycache__`。触发条件仍见[冷备评估](reports/route-plan-20261220-waydroid-coldbackup.md) §3.2。

@@ -1,6 +1,6 @@
 # Waydroid 容器侧 64-bit external camera provider（2026-10-18，vk127）
 
-> 对应任务 `TASKS/README.md` C5 ②a；报告 `archive/20261219-reports-old/waydroid-camera-provider-64bit-20261018.md`；
+> 对应任务 `TASKS/README.md` C5 ②a（源仓留档）；报告本地留档 `external/projects/armlinux-waydroid/reports/waydroid-camera-provider-64bit-20261018.md`（本树历史 `9e9bef562c^:waydroid/archive/20261219-reports-old/waydroid-camera-provider-64bit-20261018.md`）；
 > 坑 `PITFALLS` §44（#306–#313）。**这不是上游补丁**，是给 AOSP `hardware/interfaces` 树打的本地设备补丁。
 
 ## 文件
@@ -35,7 +35,7 @@
 #    deb: hidl-gen_10.0.0+r36-3.1build1_amd64.deb, aidl_1%3a10.0.0+r36-4_amd64.deb,
 #         android-lib{base,log,utils,cutils,backtrace,boringssl}_*.deb
 # 2) 打补丁（若 dl-cam/hw-interfaces 是干净克隆）
-git -C dl-cam/hw-interfaces apply /home/xuqianhui/y700-elden/patches/waydroid-camera-64bit-20261018/0001-external-camera-hal-raw-yuv-support.patch
+git -C dl-cam/hw-interfaces apply ~/y700-elden/waydroid/patches/waydroid-camera-64bit-20261018/0001-external-camera-hal-raw-yuv-support.patch
 # 3) 编译
 dl-cam/gen-headers.sh && dl-cam/build-cam-provider.sh
 # 4) 烘进 vendor.img + 推设备（inode 扩容、SELinux 0:2000、vintf 都在脚本里）
@@ -52,4 +52,4 @@ NDK/平台两套 libc++ 头、donor interface 库（`SELFIFACE=1`）、legacy pa
 **下一步**：按容器 VNDK33（`TQ3A.230901.001`）的 AOSP tag 重取 `system/libhidl` / `system/libhwbinder` /
 `system/core` / `frameworks/native` 头重编（我们现用 `tm-release` 快照 ≠ 容器 tag），再用 `hidl-smoke` 二分
 （`defaultServiceManager()` → `sm->get()`）收敛到具体结构体。验收口径不变：`dumpsys media.camera` → `Number of camera devices: 1`。
-详见 `archive/20261219-reports-old/waydroid-camera-provider-64bit-20261018.md` §8/§9、`PITFALLS` #314–#317。
+详见 `external/projects/armlinux-waydroid/reports/waydroid-camera-provider-64bit-20261018.md` §8/§9、源仓 `PITFALLS` #314–#317。
