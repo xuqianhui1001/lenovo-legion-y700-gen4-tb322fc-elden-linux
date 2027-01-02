@@ -1,0 +1,7 @@
+source=droidloom-source-0.1.0-76.tar.gz
+df977ec4fc7b419a36ae4acbec6b5badb0b360f0557523b91dad5c3141a408af  /tmp/dl-droidloom-76/droidloom-source-0.1.0-76.tar.gz
+patches=local-patches/patches/droidloom-67/{0002,0003}
+text_input.rs=483f7cf7bf6647db729cdc9a3047e628fad9a675a232469303d16cf02c39a2f2
+main.rs=1abb00b49f0ab4b28758d562d42fcfb8345ee88af6e67f9c2732f6b13f1e67e4
+held=13
+key_target=4

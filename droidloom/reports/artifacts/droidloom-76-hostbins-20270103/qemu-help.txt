@@ -1,0 +1,3 @@
+droidloomd rc=0 head=DROIDLOOM_FRAMEWORK_CONTROL_ABI=1;
+droidloom-wayland rc=124 head=DROIDLOOM_DIRECT_INPUT_ABI=1;
+droidloom-supervisor rc=0 head=Fail-closed Android cell lifecycle transaction

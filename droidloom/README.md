@@ -4,9 +4,11 @@
 
 ## 进度与下一步
 
+**2027-01-03 · 76 宿主件离线备料完成。** [报告](reports/droidloom-76-hostbin-build-20270103.md)：0002/0003 原样重打 76 成功，宿主单测 143 passed，aarch64 三件落 `device/out/droidloom-76/runtime-bins/`（max GLIBC 2.39 ≤ 设备 2.41）；未上机、未下 base 75、未写升级脚本，升 76 仍待裁。
+
 **2027-01-02 · [74 是主路线](reports/droidloom-74-upgrade-20261228.md)。** [双摄](reports/droidloom-74-camera-20261228.md)已做 Camera2 预览和 JPEG，上游 [#206](https://github.com/denialwm/droidloom/issues/206) 已在 76 用自有实现关闭；[音频 #130](audio/reports/droidloom-issue130-followup-20261221.md)已关闭，[投递台账已归档](archive/2027-01-02-droidloom-issue130/SENT.md)。
 
-**下一步**：[传感器 -19](sensors/reports/hal-delta-20261229.md)升级前就存在，[01-02 只读基线](sensors/reports/ro-baseline-20270102.md)确认 74 vendor 镜像 sha `01091a0c…` 不含 r95 注入的 HAL/rc/VINTF/liblog（5 件仅 `libfmq.so` 在）、声明面 5 条未收窄，宿主桩脚本/unit/状态目录/socket 均不在而 `iio-sensor-proxy` active，`cell.json` 传感器投影仍为 0；恢复需本人在场的独立可回退窗口验枚举、连续采样与停桩回退（任务 `t-20261226-8bd3a3`）。[01-02 上游跟读](reports/droidloom-upstream-follow-20270102.md)：最新 76 修了 #206/#205/#218/#221/#460，0002/0003 对 76 干净且宿主单测 143 通过；但 76 强制换 Android 17 QPR2 base 0.1.0-75（~1 GB）且上游警告升级后不可回滚，**升 76 待裁**（需备份/本人在场窗口，不无人值守直换）。中文输入由 [IME](../ime/README.md#进度与下一步)在已核选中/当前绑定后另开交互窗验中文候选、上屏、退格和焦点切换。
+**下一步**：[传感器 -19](sensors/reports/hal-delta-20261229.md)升级前就存在，[01-02 只读基线](sensors/reports/ro-baseline-20270102.md)确认 74 vendor 镜像 sha `01091a0c…` 不含 r95 注入的 HAL/rc/VINTF/liblog（5 件仅 `libfmq.so` 在）、声明面 5 条未收窄，宿主桩脚本/unit/状态目录/socket 均不在而 `iio-sensor-proxy` active，`cell.json` 传感器投影仍为 0；恢复需本人在场的独立可回退窗口验枚举、连续采样与停桩回退（任务 `t-20261226-8bd3a3`）。[01-02 上游跟读](reports/droidloom-upstream-follow-20270102.md)：最新 76 修了 #206/#205/#218/#221/#460，0002/0003 对 76 干净且宿主单测 143 通过；但 76 强制换 Android 17 QPR2 base 0.1.0-75（~1 GB）且上游警告升级后不可回滚，**升 76 待裁**（需备份/本人在场窗口，不无人值守直换；76 宿主三件已离线备好，见上）。中文输入由 [IME](../ime/README.md#进度与下一步)在已核选中/当前绑定后另开交互窗验中文候选、上屏、退格和焦点切换。
 
 ## 目录（主题内小板块）
 

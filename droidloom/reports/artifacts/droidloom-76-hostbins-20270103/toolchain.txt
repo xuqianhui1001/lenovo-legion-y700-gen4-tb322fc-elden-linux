@@ -1,0 +1,4 @@
+RUSTUP_TOOLCHAIN=stable: rustc 1.101.0 (4fe83d837 2026-12-22)
+RUSTUP_TOOLCHAIN=stable cargo: cargo 1.101.0 (6b5fa4792 2026-12-16)
+aarch64-linux-gnu-gcc: aarch64-linux-gnu-gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+sysroot_libc: -rwxr-xr-x 1 xuqianhui xuqianhui 1716616 Oct 11 01:56 /home/xuqianhui/y700-elden/device/out/sysroot-trixie-arm64/usr/lib/aarch64-linux-gnu/libc.so.6

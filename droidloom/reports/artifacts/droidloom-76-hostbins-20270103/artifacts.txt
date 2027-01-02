@@ -1,0 +1,7 @@
+c693d21144bebd36088a36849167dcddf1cdff0a78882a4ed7366e6081eeed3d  runtime-bins/droidloomd
+b263240784f55c1f2e7d7ce60ab6f06aaa9ff6b333975352caae1ac61c096418  runtime-bins/droidloom-wayland
+6ca14ae1d327cf318168551d4e89df147ed0aadf316ad701939fb52c16db1745  runtime-bins/droidloom-supervisor
+---
+droidloomd                6751488 B  maxGLIBC=GLIBC_2.39  interp=/lib/ld-linux-aarch64.so.1  NEEDED=libgcc_s.so.1 libc.so.6 
+droidloom-wayland        11333016 B  maxGLIBC=GLIBC_2.39  interp=/lib/ld-linux-aarch64.so.1  NEEDED=libgbm.so.1 libxkbcommon.so.0 libgcc_s.so.1 libm.so.6 libc.so.6 
+droidloom-supervisor      3620280 B  maxGLIBC=GLIBC_2.39  interp=/lib/ld-linux-aarch64.so.1  NEEDED=libgcc_s.so.1 libc.so.6 
