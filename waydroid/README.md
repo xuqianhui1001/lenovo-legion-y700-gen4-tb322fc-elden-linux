@@ -2,6 +2,8 @@
 
 ## 进度与下一步
 
+**2027-01-03 · 冷备指针校对。** 仍不排期、不上机、不建树；TRAJECTORY 里失效路径改到现树/源仓实际位置（droidloom 接口报告指向 `archive/20261219-reports-old/`，c5-u7-sf 标源仓留档，`<migration-tag>` 换成源仓提交 `05b14525…`），`scripts/__pycache__` 已清；scripts 语法与 README 链接复查通过。
+
 **2027-01-03 · 主机侧只读核对。** 冷备状态未变（不排期、不上机、不建树）：`scripts/` 全部 `bash -n` 通过，README 相对链接均可达；`net/` 已随 hostnet 拆分迁出，边界清单同步改到现树实际路径（`patches/waydroid-{sensord-udp,haptics-aidl,camera-64bit-*}`、`reports/` + `archive/20261219-reports-old/`，`rootfs/` 等留源仓），并清掉 `scripts/__pycache__`。触发条件仍见[冷备评估](reports/route-plan-20261220-waydroid-coldbackup.md) §3.2。
 
 **2027-01-02 · 冷备，不排期。** [Droidloom 74](../droidloom/reports/droidloom-74-upgrade-20261228.md)是主路线。按[冷备评估](reports/route-plan-20261220-waydroid-coldbackup.md)保留镜像布局与兼容性对照，不重建 AOSP、不把旧 HAL 套到新容器。若主路线有确定阻断或明确需要 Waydroid 独有能力，再按需只读核实镜像可用性、Mesa 版本和外设互斥，决定是否重启单项验证。

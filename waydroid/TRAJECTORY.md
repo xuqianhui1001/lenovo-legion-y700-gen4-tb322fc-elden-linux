@@ -20,18 +20,18 @@
 
 ## 3. 判据与红线
 
-- 功能面以报告读数与复现命令闭环（`reports/c1-*`、`c3-*`、`c4-*`、`c5-u7-*`、`waydroid-*`、`wd-net-*`）。
+- 功能面以报告读数与复现命令闭环（历史报告 `c1-*`/`c3-*`/`c4-*`/`c5-u7-*`/`waydroid-*`/`wd-net-*` 多在源仓 `reports/`，本树仅留 `reports/route-plan-20261220-waydroid-coldbackup.md`、`reports/artifacts/` 与 `archive/20261219-reports-old/`）。
 - 通用代码/文档不写产品/机型特例。
 
 ## 4. 未决与后续
 
-- **容器相机 GPU/合成层**：U7 的 `SkImage::MakeFromTexture` SIGABRT 还差 B 相最小复现（相机 format/usage 直接值），以及是否在 AOSP RenderEngine 侧加兜底改动（证据 `git log -3 -- waydroid/reports/c5-u7-sf-skimage-20261029.md`）。
-- **马达内核侧固化**：是否在 aw86927 驱动实现 AOSP leds-class vibrator ABI 以去掉宿主 daemon 与最后一条 sysfs bind（待裁决；证据 `git log -3 -- waydroid/reports/waydroid-haptics-20261013.md`）。
+- **容器相机 GPU/合成层**：U7 的 `SkImage::MakeFromTexture` SIGABRT 还差 B 相最小复现（相机 format/usage 直接值），以及是否在 AOSP RenderEngine 侧加兜底改动（证据：源仓 `reports/c5-u7-sf-skimage-20261029.md`，本地留档 `external/projects/armlinux-waydroid/reports/`，未入本树）。
+- **马达内核侧固化**：是否在 aw86927 驱动实现 AOSP leds-class vibrator ABI 以去掉宿主 daemon 与最后一条 sysfs bind（待裁决；证据 `git log -3 -- waydroid/archive/20261219-reports-old/waydroid-haptics-20261013.md`，2027-01-02 轮换前在本树）。
 - **C3 身份/Play Integrity**：实测三档全红（`deviceRecognitionVerdict=[]`），后续投入取决于 droidloom 需求。
-- **droidloom 侧未验证项**：aarch64 自构建、Adreno 830 + freedreno DRM 实测、camera-provider 复用性、宿主触觉 daemon 的 socket 输入必要性等（证据 `git log -3 -- waydroid/reports/waydroid-droidloom-userland-interface-20261026.md`）。
+- **droidloom 侧未验证项**：aarch64 自构建、Adreno 830 + freedreno DRM 实测、camera-provider 复用性、宿主触觉 daemon 的 socket 输入必要性等（证据 `archive/20261219-reports-old/waydroid-droidloom-userland-interface-20261026.md`）。
 
 ## 5. 时间线入口与证据指针
 
-- 完整提交史：`git log --reverse --date=short --pretty='%h %ad %s'`；迁移基线：`git show --stat <migration-tag>~1`；迁移说明：`git log -3 -- waydroid/MIGRATION.md`。
-- 仓内报告：`reports/c1-*`、`reports/c3-*`、`reports/c4-*`、`reports/c5-u7-*`、`reports/waydroid-*`、`reports/wd-net-*`、`reports/artifacts/`。
+- 完整提交史：`git log --reverse --date=short --pretty='%h %ad %s'`；迁移基线：`git show --stat 05b145253f7a2d29ca3c67936ef5e9cd1417f770~1`（源仓提交）；迁移说明：`git log -3 -- waydroid/MIGRATION.md`（文件已删，历史保留）。
+- 仓内报告：`reports/route-plan-20261220-waydroid-coldbackup.md`、`reports/artifacts/`、`archive/20261219-reports-old/`（2 篇；其余旧报告 2027-01-02 按 14 天轮换删除，可由本树历史或源仓/`external/projects/armlinux-waydroid/reports/` 复核）。
 - 源仓侧证据（本仓未包含，按 `git log -3 -- waydroid/MIGRATION.md` 白名单留源仓）：`TASKS`、`PITFALLS`、`DEVICE`、打包/服务清单与宿主触觉 daemon 源码等（路径前缀用 `git log -3 -- waydroid/MIGRATION.md` 复核）。
