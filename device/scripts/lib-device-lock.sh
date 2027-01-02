@@ -28,7 +28,42 @@ device_lock_path() {
 	printf '%s' "${DEVICE_LOCK:-/tmp/elden-device-$(printf '%s' "$_dlp_tab" | tr -c 'A-Za-z0-9' '_').lock}"
 }
 
+# 故障后的设备级隔离记录（persistent device quarantine）。
+# 与 /tmp 锁不同，它落在用户状态目录，跨进程和重启都保留；PID 退出、锁后来
+# 可取、超时都**不能**清除它，只能由显式操作（device-quarantine.sh clear）解除。
+# 路径与 key 口径同锁：TAB（或 TABLET/默认）→ 非字母数字替成 `_`。
+device_quarantine_dir() {
+	printf '%s' "${DEVICE_QUARANTINE_DIR:-${XDG_STATE_HOME:-${HOME:-/nonexistent}/.local/state}/elden-device-quarantine}"
+}
+
+device_quarantine_key() {
+	_dq_tab=${TAB:-${TABLET:-root@192.168.7.1}}
+	printf '%s' "$_dq_tab" | tr -c 'A-Za-z0-9' '_'
+}
+
+device_quarantine_path() {
+	printf '%s/%s.quarantine' "$(device_quarantine_dir)" "$(device_quarantine_key)"
+}
+
+# 只判存在（fail closed）：文件损坏、空、无权限也按隔离处理，不解析内容。
+device_quarantine_active() {
+	_dq_path=$(device_quarantine_path)
+	[ -e "$_dq_path" ] || [ -L "$_dq_path" ]
+}
+
+# 拒绝本次设备访问；用于取锁前的硬门。输出固定，不泄露记录正文。
+device_quarantine_check() {
+	if device_quarantine_active; then
+		echo "[lock] device quarantined — clear only after independent recovery ($(device_quarantine_path))" >&2
+		return 1
+	fi
+	return 0
+}
+
 device_lock_acquire() {
+	# 隔离门在最前：即使外层已持锁（DEVICE_LOCK_HELD=1，例如 dev-lease 传入），
+	# 也不允许本入口继续访问设备。
+	device_quarantine_check || exit 1
 	[ "${DEVICE_LOCK_HELD:-0}" = 1 ] && return 0
 	_dl_lock=$(device_lock_path)
 	exec 9>>"$_dl_lock"

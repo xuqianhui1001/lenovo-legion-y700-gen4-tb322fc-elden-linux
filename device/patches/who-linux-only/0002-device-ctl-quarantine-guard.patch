@@ -1,0 +1,19 @@
+diff --git a/device/scripts/device-ctl b/device/scripts/device-ctl
+--- a/device/scripts/device-ctl
++++ b/device/scripts/device-ctl
+@@ -931,6 +931,7 @@
+ 		echo who=lock-error
+ 		return 1
+ 	fi
++	if device_quarantine_active; then echo who=quarantine; return 1; fi
+ 	# 仍走 rrun；不允许配置文件或环境 SSH_OPTS 改写目标或追加命令。
+ 	local SSH_OPTS='-F none -o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=yes -o UpdateHostKeys=no -o IdentityAgent=none'
+ 	local -a rc
+@@ -960,6 +961,7 @@
+ # 当成「本机平板在 Android」并据此取消设备面工作 —— 实测本机平板始终在 Linux（USB-NCM `ssh 192.168.7.1`，
+ # `uname -r` 有值）。两类设备共用一套 adb/主机，不区分就会误判。
+ cmd_who() {
++	if device_quarantine_active; then echo who=quarantine; return 1; fi
+ 	printf '本机平板（TB322FC/elden）\n'
+ 	printf '  ssh 目标 : %s（USB-NCM；不通先 sudo kernel/usb/scripts/ncm-host-up.sh）\n' "$TAB"
+ 	local rc=0 up kver host slot

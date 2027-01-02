@@ -16,15 +16,18 @@ import time
 HERE = Path(__file__).resolve()
 TEST = Path('/in/test')
 PATCH = '0001-device-ctl-who-linux-only.patch'
+PATCH2 = '0002-device-ctl-quarantine-guard.patch'
 INPUTS = {
     'device-ctl': 'f7a434f52f681a3a0e832b6607eaab6040adddad95e8e3e7a966ec229ddf1598',
     'lib-ssh.sh': '98fdf5f7d7ddd7d2570bcb0d598dfc8a796050860ba52a123c3379b642788960',
-    'lib-device-lock.sh': 'cb5f43152c4eae50a8aafff4be384ae49b2026028c397caabd418eaf7d20c39c',
+    'lib-device-lock.sh': 'c28745d23aeac706f3ace82c61b976a353987ce033781884c0e554311913b962',
     PATCH: '3f005c4c2b1a7c108c0a80d22f31401b7bdcaff2363b3de4699e18e487b8b19b',
+    PATCH2: '553a04786625854443b66051d7698c56a7575cb68137e0be79fd1f4820a8efbb',
 }
-APPLIED = 'aa7479e9573b5bfdc0ed3370f500366f4a47eadc8e2b3bcd9e2278aa9c34d051'
+MID = 'aa7479e9573b5bfdc0ed3370f500366f4a47eadc8e2b3bcd9e2278aa9c34d051'
+APPLIED = 'd98ac1e9491dbc224c9974ff3130f209f312e07866aa5ae6eebe97c609c7bde4'
 CTL = Path('/work/device/scripts/device-ctl')
-TOOLS = 'python3 bash sh dirname basename date timeout patch'.split()
+TOOLS = 'python3 bash sh dirname basename date timeout patch tr'.split()
 CLIENTS = ('ssh', 'scp', 'adb', 'fastboot')
 ENV = {'PATH': '/mock:/usr/bin', 'LC_ALL': 'C', 'HOME': '/work'}
 TAB = 'root@192.0.2.7'  # TEST-NET; only a literal argument to the stub
@@ -91,13 +94,13 @@ def host():
         cmd.extend(['--ro-bind', str(path), str(path)])
     for name in ['test', *INPUTS]:
         path = HERE if name == 'test' else HERE.with_name(name)
-        if name == PATCH:
+        if name in (PATCH, PATCH2):
             path = HERE.parents[1] / 'patches/who-linux-only' / name
         check(path.resolve() == path and path.is_file(), 'fixture path')
         if name != 'test':
             allowed = {INPUTS[name]}
             if name == 'device-ctl':
-                allowed.add(APPLIED)
+                allowed.update({MID, APPLIED})
             check(digest(path) in allowed, 'host input drift')
         cmd.extend(['--ro-bind', str(path), '/in/' + name])
     os.closerange(3, os.sysconf('SC_OPEN_MAX'))
@@ -114,19 +117,20 @@ def prepare(host_ns):
           and not any(shutil.which(n) for n in CLIENTS), 'unexpected guest access')
     Path('/dev/null').touch(mode=0o600, exist_ok=False)  # private scratch file, not a device
     source = digest(Path('/in/device-ctl'))
-    check(source in (INPUTS['device-ctl'], APPLIED), 'guest input drift')
+    check(source in (INPUTS['device-ctl'], MID, APPLIED), 'guest input drift')
     CTL.parent.mkdir(parents=True)
     for name, expected in INPUTS.items():
         path = Path('/in', name)
-        if name != PATCH:
+        if name not in (PATCH, PATCH2):
             path = shutil.copyfile(path, CTL.with_name(name))
         if name == 'device-ctl':
-            check(digest(path) in (expected, APPLIED), 'guest input drift')
+            check(digest(path) in (expected, MID, APPLIED), 'guest input drift')
         else:
             check(digest(path) == expected, 'guest input drift')
     CTL.chmod(0o700)
-    if source == INPUTS['device-ctl']:
-        sp.run(['patch', '--batch', '--fuzz=0', '-p1', '-N', '-i', '/in/' + PATCH], check=True,
+    steps = [PATCH, PATCH2] if source == INPUTS['device-ctl'] else [PATCH2] if source == MID else []
+    for name in steps:
+        sp.run(['patch', '--batch', '--fuzz=0', '-p1', '-N', '-i', '/in/' + name], check=True,
                stdin=sp.DEVNULL, stdout=sp.DEVNULL, timeout=5)
     check(digest(CTL) == APPLIED, 'applied drift')
     sp.run(['bash', '-n', str(CTL)], check=True, timeout=5)

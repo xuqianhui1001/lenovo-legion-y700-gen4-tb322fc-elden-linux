@@ -13,10 +13,12 @@ import time
 
 HERE = Path(__file__).resolve()
 PATCH = '0001-device-ctl-who-linux-only.patch'
+PATCH2 = '0002-device-ctl-quarantine-guard.patch'
 BASE = {'device-ctl': 'f7a434f52f681a3a0e832b6607eaab6040adddad95e8e3e7a966ec229ddf1598',
         'lib-ssh.sh': '98fdf5f7d7ddd7d2570bcb0d598dfc8a796050860ba52a123c3379b642788960',
-        'lib-device-lock.sh': 'cb5f43152c4eae50a8aafff4be384ae49b2026028c397caabd418eaf7d20c39c'}
-APPLIED = 'aa7479e9573b5bfdc0ed3370f500366f4a47eadc8e2b3bcd9e2278aa9c34d051'
+        'lib-device-lock.sh': 'c28745d23aeac706f3ace82c61b976a353987ce033781884c0e554311913b962'}
+MID = 'aa7479e9573b5bfdc0ed3370f500366f4a47eadc8e2b3bcd9e2278aa9c34d051'
+APPLIED = 'd98ac1e9491dbc224c9974ff3130f209f312e07866aa5ae6eebe97c609c7bde4'
 CTL = Path('device/scripts/device-ctl')
 BRIDGE = Path('/work/bridge')
 TRACE = Path('/work/calls')
@@ -83,11 +85,13 @@ def client(name, args):
     return 0
 
 
-def invoke(case, args, rc, verdict=None, frame=FRAME, target=TAB, bridge='held', legacy=False):
+def invoke(case, args, rc, verdict=None, frame=FRAME, target=TAB, bridge='held', legacy=False, quarantine=None):
     TRACE.write_bytes(b'')
     Path('/work/frame').write_bytes(frame)
     env = dict(os.environ, CASE=case, TABLET=TAB, DEVICE_LOCK_HELD='1', DEVICE_LOCK=str(BRIDGE),
                DEVICE_CTL_OUT='/work/logs', SSH_OPTS='-o test-option=ignored')
+    if quarantine is not None:
+        env['DEVICE_QUARANTINE_DIR'] = str(quarantine)
     if target is not None:
         env['TAB'] = target
     if bridge == 'flag':
@@ -134,11 +138,23 @@ def invoke(case, args, rc, verdict=None, frame=FRAME, target=TAB, bridge='held',
         print(f'timeout={elapsed:.3f}s')
 
 
-def apply(reverse=False):
-    sp.run(['patch', '--batch', '--fuzz=0', '-p1', '-R' if reverse else '-N', '-i', '/in/' + PATCH],
+def apply_one(name, reverse, expect):
+    sp.run(['patch', '--batch', '--fuzz=0', '-p1', '-R' if reverse else '-N', '-i', '/in/' + name],
            check=True, timeout=5, stdout=sp.DEVNULL)
-    check(digest(CTL) == (BASE['device-ctl'] if reverse else APPLIED), 'patch digest')
+    check(digest(CTL) == expect, 'patch digest')
     sp.run(['bash', '-n', str(CTL)], check=True, timeout=5)
+
+
+def reverse_to_base(state):
+    if state == APPLIED:
+        apply_one(PATCH2, True, MID)
+    if state in (APPLIED, MID):
+        apply_one(PATCH, True, BASE['device-ctl'])
+
+
+def forward_to_current():
+    apply_one(PATCH, False, MID)
+    apply_one(PATCH2, False, APPLIED)
 
 
 def guest(host_ns):
@@ -148,10 +164,11 @@ def guest(host_ns):
     for name, expected in BASE.items():
         path = CTL.parent / name
         shutil.copyfile('/in/' + name, path)
-        allowed = {BASE['device-ctl'], APPLIED} if name == 'device-ctl' else {expected}
+        allowed = {BASE['device-ctl'], MID, APPLIED} if name == 'device-ctl' else {expected}
         check(digest(path) in allowed, 'base drift')
     CTL.chmod(0o700)
-    landed = digest(CTL) == APPLIED
+    state = digest(CTL)
+    landed = state in (MID, APPLIED)
     for file in (BRIDGE, Path('/work/other')):
         file.touch(mode=0o600, exist_ok=False)
     for name in ('ssh', 'scp', 'adb', 'fastboot'):
@@ -160,9 +177,9 @@ def guest(host_ns):
         stub.write_text(f'#!/bin/sh\nexec python3 -IBS /in/test client {name} "$@"\n')
         stub.chmod(0o700)
     if landed:
-        apply(reverse=True)  # prove the landed worktree copy still reverses to exact base
+        reverse_to_base(state)  # prove the landed worktree copy still reverses to exact base
     originals = [invoke(case, LIMITED, rc, legacy=True) for case, rc in [('online', 0), ('offline', 1)]]
-    apply()  # forward cleanly to exact applied bytes
+    forward_to_current()  # forward cleanly to exact current bytes
     for i, (case, rc) in enumerate([('online', 0), ('offline', 1)]):
         check(invoke(case, ['who'], rc, legacy=True) == originals[i], 'ordinary who changed')
     print('old option ignored: online adb=1; offline fastboot=2 adb=1; legacy unchanged=2')
@@ -186,12 +203,17 @@ def guest(host_ns):
         invoke('target', LIMITED, 1, 'target-error', target=target)
     for bridge in ('flag', 'missing', 'wrong'):
         invoke('lock', LIMITED, 1, 'lock-error', bridge=bridge)
+    qdir = Path('/work/quarantine')
+    qdir.mkdir()
+    (qdir / 'root_192_0_2_7.quarantine').write_text('target=root@192.0.2.7\nreason=fixture\n')
+    invoke('quarantine', LIMITED, 1, 'quarantine', quarantine=qdir)
+    invoke('quarantine', ['who'], 1, 'quarantine', quarantine=qdir)
     check(not Path('/work/logs').exists(), 'unexpected device log')
     if landed:
         check(digest(CTL) == APPLIED, 'worktree copy drift')
     else:
-        apply(reverse=True)
-    print(f'limited ssh-only={3 + len(malformed)} no-client={len(bad_args) + 10} adb=0 fastboot=0'
+        reverse_to_base(digest(CTL))
+    print(f'limited ssh-only={3 + len(malformed)} no-client={len(bad_args) + 12} adb=0 fastboot=0'
           f' leftover=0 reverse=exact worktree={"applied" if landed else "base"}')
 
 
@@ -207,11 +229,11 @@ def host():
         cmd.extend(['--ro-bind', str(path), str(path)])
     for name in 'python3 bash sh dirname basename date timeout patch awk sed head tr'.split():
         cmd.extend(['--ro-bind', '/usr/bin/' + name, '/usr/bin/' + name])
-    patch = HERE.parents[1] / 'patches/who-linux-only' / PATCH
-    for name, path in [('test', HERE), (PATCH, patch), *((name, HERE.with_name(name)) for name in BASE)]:
+    patches = {name: HERE.parents[1] / 'patches/who-linux-only' / name for name in (PATCH, PATCH2)}
+    for name, path in [('test', HERE), *patches.items(), *((name, HERE.with_name(name)) for name in BASE)]:
         check(path.resolve() == path and path.is_file(), 'fixture path')
         cmd.extend(['--ro-bind', str(path), '/in/' + name])
-    print('patch', digest(patch), 'applied', APPLIED, flush=True)
+    print('patches', digest(patches[PATCH]), digest(patches[PATCH2]), 'applied', APPLIED, flush=True)
     mode = '-OIBS' if sys.flags.optimize else '-IBS'
     result = sp.run([*cmd, 'python3', mode, '/in/test', 'guest', *namespaces()], stdin=sp.DEVNULL, timeout=55)
     check(result.returncode == 0, f'guest rc={result.returncode}')

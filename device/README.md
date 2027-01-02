@@ -7,17 +7,19 @@
 
 ## 进度与下一步
 
-**2027-01-02 · 设备调度。** [who --linux-only](patches/who-linux-only/0001-device-ctl-who-linux-only.patch)已在本地接入 [device-ctl](scripts/device-ctl)，只查指定 SSH 目标，不回退到 adb 或 fastboot。[限定首读](scripts/test-who-linux-only.py) 32/32、[中断与后代退出](scripts/test-who-supervisor.py) 3/3、[调度](scripts/test-hw-scheduler.py) 46/46、[队列](scripts/test-hw-queue.py) 4/4 均为宿主隔离测试。旧报告的“仅验补丁副本”是前一阶段。
+**2027-01-02 · 设备调度。** [who --linux-only](patches/who-linux-only/0001-device-ctl-who-linux-only.patch)已在本地接入 [device-ctl](scripts/device-ctl)，只查指定 SSH 目标，不回退到 adb 或 fastboot。[限定首读](scripts/test-who-linux-only.py) 14+20 例、[中断与后代退出](scripts/test-who-supervisor.py) 3/3、[调度](scripts/test-hw-scheduler.py) 46/46、[队列](scripts/test-hw-queue.py) 4/4 均为宿主隔离测试。旧报告的“仅验补丁副本”是前一阶段。
 
 **2027-01-02 · 真机限定首读组件。** 在 `dev-lease` 独占与仓内桥锁下，真实只读 `who --linux-only` 返回 `who=linux_b`；无锁、漏传 `TAB`、替代目标均固定拒绝。持锁窗口内桥锁、`device-lock.sh --status` 与竞争 `dev-lease run` 均互斥，退出后租约和桥锁归零。见[真机组件验证](reports/who-linux-only-real-20270102.md)。仅为组件验证，生产首窗仍 0/1。
 
-**下一步：生产只读首窗 0/1。** 按[首窗清单](reports/hw-scheduler-decision-20270102.md#首个实机小窗的上线清单非执行指令)仍需板侧原子独占领取、续持与到期冻结，故障后全局隔离实测，以及同包 J1–4 QEMU 与独立恢复路径；满足前不接真机首窗。同一启动内记录身份、熄屏 Off/4、远端残留、进程退出与释放；回执不明不重放。此项只验调度器，不阻塞其他真机任务。
+**2027-01-02 · 设备级故障隔离。** [持久化隔离记录](reports/device-quarantine-20270102.md)接入[锁库](scripts/lib-device-lock.sh)：按 `TAB` 落到用户状态目录，跨进程/重启保留；`device_lock_acquire`（含 `DEVICE_LOCK_HELD=1` 嵌套）、`device-lock.sh --status`、`who`/`who --linux-only` 均先拒绝，仅显式 `device-quarantine.sh clear --reason` 解除。[离线回归](scripts/test-device-quarantine.py) 5/5，限定 who 套件 14+20 例，监督 3/3、调度 46/46、队列 4/4、fixture 32/32、device-ctl 102/102。仅宿主离线；`dev-lease` 自身入口未接该记录，真机重启与隔离实测未做。
+
+**下一步：生产只读首窗 0/1。** 按[首窗清单](reports/hw-scheduler-decision-20270102.md#首个实机小窗的上线清单非执行指令)仍需板侧原子独占领取、续持与到期冻结，故障后全局隔离的真机跨入口实测，以及同包 J1–4 QEMU 与独立恢复路径；满足前不接真机首窗。同一启动内记录身份、熄屏 Off/4、远端残留、进程退出与释放；回执不明不重放。此项只验调度器，不阻塞其他真机任务。
 
 ## 目录
 
 - [设备与槽位](docs/DEVICE/README.md) · [能力核对](docs/DEVICE/CAPABILITIES.md) · [资源](docs/RESOURCES/README.md) · [上机入口](docs/RUNBOOK-BRINGUP/README.md)。
 - `scripts/`：设备控制/串口/闪存写读/取证/回归/根镜像构建脚本（`device-ctl`、`device-lock.sh`、
-  `device-job.sh`、`trial.sh`、`iterate.sh`、`flash-b.sh`、
+  `device-quarantine.sh`、`device-job.sh`、`trial.sh`、`iterate.sh`、`flash-b.sh`、
   `slot-switch.sh`、`slot-attr.py`、`gpt-slot-*.py`、`linux-gpt-apply.sh`、`serial-*.sh`、
   `qemu-full-chain-smoke.sh`、`device-regression.sh`、`env-build.sh`、`build-boot.sh`…）。
   `fastboot boot` 统一入口 = `fb-boot.sh`（槽闸 `fb_boot_guard`，离线自检 `fb-boot-selftest.sh`）；

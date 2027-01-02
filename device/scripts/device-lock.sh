@@ -27,6 +27,9 @@ WAIT=${LOCK_WAIT:-300}
 
 case "${1:-}" in
 	--status)
+		if device_quarantine_active; then
+			echo "QUARANTINED ($(device_quarantine_path))"
+		fi
 		if flock -n "$LOCK" true 2>/dev/null; then echo "free ($LOCK)"; else
 			echo "BUSY ($LOCK)"; [ -f "$LOCK" ] && cat "$LOCK" 2>/dev/null || true
 		fi
