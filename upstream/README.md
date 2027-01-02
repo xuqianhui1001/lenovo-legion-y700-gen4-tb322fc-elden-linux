@@ -4,6 +4,8 @@
 
 ## 进度与下一步
 
+**2027-01-03 · 补登当前-main libssc close-retry 补丁。** `sensors-userspace/patches/libssc-close-retry-20270102/`（七文件含 pressure，sha256 `785a153e4e0f857e3995a5af1aa5fea8d47fe6ff1c126aed4eb44aff1763dfa3`）与[刷新复核报告](../sensors-userspace/reports/libssc-followup-refresh-20270102.md)登记进清单 `sensors-libssc-close-retry` 行；`--validate` rows=50 OK，退役检查 `registered=201 unregistered=0 retirable=8`（rc=0），恢复未登记 0。
+
 **2027-01-03 · 只读现查（31 checked / 6 actionable / 0 error / 19 skipped）。** 5 项与 12-27 已处理结论一致（phosh-app-grid ×2、gmobile !131、gtk-gtk4-shell API、phosh !2005，证据指纹未变，任务已 done），本轮无新动作。唯一新事件是 Droidloom [#206](../droidloom/camera/drafts/droidloom-74-optional-rate-20261228/SENT.md)：上游已于 2027-01-01 关闭并由 `0.1.0-76` 自写实现修复（未采用我方补丁），清单行 `droidloom-webcam-libcamera` 由 `upstream-pending` 改 `temporary`；在役 74 仍用本地 0001/0002，升 76 与 76 原生相机上机待裁（[跟读](../droidloom/reports/droidloom-upstream-follow-20270102.md)、[现查记录](reports/upstream-watch-20270103.md)）。
 
 **2027-01-02 · [清单](versions/upstream-watch.tsv) 50 行。** 25 项等上游、7 项观察、6 项设备专用、4 项临时、8 项标记退役。按最近回执读；例如 Phoc !838 已有[更新的正式 MR 回读](../phosh/phoc/phoc-838/reports/issue438-reply-and-mr838-ready-20270102.md)，后续同步清单时不要再按 Draft 处置。
