@@ -4,6 +4,8 @@
 
 ## 进度与下一步
 
+**2027-01-03 · 只读现查（31 checked / 6 actionable / 0 error / 19 skipped）。** 5 项与 12-27 已处理结论一致（phosh-app-grid ×2、gmobile !131、gtk-gtk4-shell API、phosh !2005，证据指纹未变，任务已 done），本轮无新动作。唯一新事件是 Droidloom [#206](../droidloom/camera/drafts/droidloom-74-optional-rate-20261228/SENT.md)：上游已于 2027-01-01 关闭并由 `0.1.0-76` 自写实现修复（未采用我方补丁），清单行 `droidloom-webcam-libcamera` 由 `upstream-pending` 改 `temporary`；在役 74 仍用本地 0001/0002，升 76 与 76 原生相机上机待裁（[跟读](../droidloom/reports/droidloom-upstream-follow-20270102.md)、[现查记录](reports/upstream-watch-20270103.md)）。
+
 **2027-01-02 · [清单](versions/upstream-watch.tsv) 50 行。** 25 项等上游、7 项观察、6 项设备专用、4 项临时、8 项标记退役。按最近回执读；例如 Phoc !838 已有[更新的正式 MR 回读](../phosh/phoc/phoc-838/reports/issue438-reply-and-mr838-ready-20270102.md)，后续同步清单时不要再按 Draft 处置。
 
 **8 项退役审定后已归档 3 项（2027-01-03）。** Phosh 沉浸栏 #966、Droidloom 音频 #130、iio !422 的投递件移入各自 `archive/` 并附 `MANIFEST.tsv` 哈希；清单 `local_artifacts`/证据指针、Droidloom 与 sensors-userspace 索引及报告链接已同步，!422 的历史回执 JSON `draft` 字段按原样保留并在[归档说明](../sensors-userspace/archive/2027-01-03-iio-422/README.md)记录映射；另补登 device 隔离守卫补丁 `device/patches/who-linux-only/0002-device-ctl-quarantine-guard.patch`。`--validate` 与[退役检查](reports/retire-8-audit-20270102.md)口径保持未登记 0。其余 5 项暂留：libssc #144 先解开打包脚本和校验表依赖；Mesa 两件等目标发行包，AW88461 v3 和 libssc #141 保留历史证据。每批核对未登记数为 0、链接与历史摘要仍可复查。
