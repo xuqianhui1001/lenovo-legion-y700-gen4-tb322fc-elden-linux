@@ -1,0 +1,24 @@
+
+xwininfo: Window id: 0x33a (the root window) (has no name)
+
+  Root window id: 0x33a (the root window) (has no name)
+  Parent window id: 0x0 (none)
+     9 children:
+     0x1c00037 "Sign in to Steam": ("steamwebhelper" "steam")  700x440+602+1300  +602+1300
+        1 child:
+        0xe00006 (has no name): ()  700x440+0+0  +602+1300
+           1 child:
+           0xe00008 (has no name): ()  700x440+0+0  +602+1300
+     0xe00009 (has no name): ()  1x1+0+0  +0+0
+     0x1c0002d (has no name): ()  1x1+-10+-10  +-10+-10
+     0x1000003 "steamwebhelper": ("steamwebhelper" "Steamwebhelper")  200x200+0+0  +0+0
+        1 child:
+        0x1000004 (has no name): ()  1x1+-1+-1  +-1+-1
+     0x1000001 "steamwebhelper": ("steamwebhelper" "Steamwebhelper")  10x10+10+10  +10+10
+     0xe00001 "Chromium clipboard": ()  10x10+-100+-100  +-100+-100
+     0x800005 (has no name): ("Steam" "Steam")  64x24+0+0  +0+0
+     0xa00001 "steam": ("steam" "Steam")  10x10+10+10  +10+10
+        1 child:
+        0xa00002 (has no name): ()  1x1+-1+-1  +9+9
+     0x40002d (has no name): ()  1x1+-10+-10  +-10+-10
+

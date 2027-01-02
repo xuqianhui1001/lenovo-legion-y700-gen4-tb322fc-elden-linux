@@ -1,0 +1,30 @@
+== 0. precheck ==
+screen_before dpms=Off bl_power=4 
+screen_wake dpms=On bl_power=0 
+feed_url=http://127.0.0.1:8080
+== 1. launch ==
+launcher_pid=21475 start=2027-01-02T16:54:18Z
+-- t=10 steam=1 webhelper=8 xwayland=1 waiting_login=1 browser_ready=2
+screenshot=/home/xuqianhui1001/g3-steam/run-logs/steam-shot.png bytes=52538
+-- t=20 steam=1 webhelper=8 xwayland=1 waiting_login=1 browser_ready=2
+== 2. snapshots ==
+windows_named_steam=5
+-- login state tail:
+[2027-01-03 00:54:22] Client version: 1792618285
+[2027-01-03 00:54:22] [ None ] SetLoginState: WaitingForCredentials - OK
+[2027-01-03 00:54:22] [ WaitingForCredentials ] UI Request: connect
+-- compat registration:
+[2027-01-03 00:54:19] Registering tool proton-cachyos-11.0-20261221-base-263-g9eafa992-arm64, AppID 0
+[2027-01-03 00:54:19] Loaded manifest for tool proton-cachyos-11.0-20261221-base-263-g9eafa992-arm64.
+-- bootstrap log tail:
+[2027-01-03 00:54:18] 1. http://127.0.0.1:8080, /, Realm 'steamglobal', weight was 999, source = '-overridepackageurl'
+[2027-01-03 00:54:18] 2. https://client-update.steamstatic.com, /, Realm 'steamglobal', weight was 1, source = 'baked in'
+[2027-01-03 00:54:18] Verifying installation...
+[2027-01-03 00:54:18] Verifying file sizes only
+[2027-01-03 00:54:18] Verification complete
+-- crash matches:
+steam_binary=10124968
+5.5G	/home/xuqianhui1001/.local/share/Steam
+== 3. teardown ==
+screen_after dpms=Off bl_power=4 
+screen_teardown=PASS

@@ -286,7 +286,18 @@ fi
 info "Xwayland ready pid=$XW_PID display=$DISPLAY_NUM output=$OUTPUT geometry=$GEOMETRY"
 
 info "launching Steam: DISPLAY=$DISPLAY_NUM SDL_VIDEODRIVER=x11 ${STEAM_CMD[*]}"
-DISPLAY="$DISPLAY_NUM" SDL_VIDEODRIVER=x11 "${STEAM_CMD[@]}" >>"$STEAM_LOG" 2>&1
-rc=$?
+attempt=1
+while :; do
+	DISPLAY="$DISPLAY_NUM" SDL_VIDEODRIVER=x11 "${STEAM_CMD[@]}" >>"$STEAM_LOG" 2>&1
+	rc=$?
+	# rc=42: updater installed an update and asks to be relaunched; keep Xwayland alive.
+	if [ "$rc" -eq 42 ] && [ "$attempt" -le 2 ]; then
+		info "Steam requested relaunch (rc=42), attempt $((attempt + 1))"
+		attempt=$((attempt + 1))
+		sleep 1
+		continue
+	fi
+	break
+done
 info "Steam exited rc=$rc (logs: $LOG_DIR)"
 exit "$rc"

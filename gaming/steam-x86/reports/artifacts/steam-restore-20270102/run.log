@@ -1,0 +1,41 @@
+== 1. device-side fetch (Steam CDN) ==
+seed=bins_linuxarm64_linuxarm64.zip.426e3ea97690dd3ddacbfb4b509a4ca9e916b62d size=110383070
+work/feed/bins_linuxarm64_linuxarm64.zip.426e3ea97690dd3ddacbfb4b509a4ca9e916b62d: 成功
+steam-runtime-steamrt-arm64.tar.xz: 成功
+== 2. bootstrap ~/.local/share/Steam ==
++ WORK=/home/xuqianhui1001/g3-steam/work
++ RUNTIME=/home/xuqianhui1001/g3-steam/steam-runtime-steamrt-arm64.tar.xz
++ STEAM=/home/xuqianhui1001/.local/share/Steam
++ DOT=/home/xuqianhui1001/.steam
++ MANIFEST_NAME=steam_client_steamdeck_stable_linuxarm64
++ rm -rf /home/xuqianhui1001/.local/share/Steam /home/xuqianhui1001/.steam
++ mkdir -p /home/xuqianhui1001/.local/share/Steam/package /home/xuqianhui1001/.steam
++ echo steamdeck_stable
++ ln -sfn ../.local/share/Steam /home/xuqianhui1001/.steam/steam
++ ln -sfn ../.local/share/Steam /home/xuqianhui1001/.steam/root
++ ln -sfn ../.local/share/Steam/linuxarm64 /home/xuqianhui1001/.steam/sdkarm64
++ ln -sfn ../.local/share/Steam/ubuntu12_32 /home/xuqianhui1001/.steam/bin32
++ ln -sfn ../.local/share/Steam/ubuntu12_64 /home/xuqianhui1001/.steam/bin64
++ cp -f /home/xuqianhui1001/g3-steam/work/feed/steam_client_steamdeck_stable_linuxarm64 /home/xuqianhui1001/.local/share/Steam/package/steam_client_steamdeck_stable_linuxarm64.manifest
+++ grep -oP 'bins_linuxarm64_linuxarm64\.zip\.(?!vz\.)[^"]+' /home/xuqianhui1001/g3-steam/work/feed/steam_client_steamdeck_stable_linuxarm64
+++ head -1
+seed=bins_linuxarm64_linuxarm64.zip.426e3ea97690dd3ddacbfb4b509a4ca9e916b62d
++ seed=bins_linuxarm64_linuxarm64.zip.426e3ea97690dd3ddacbfb4b509a4ca9e916b62d
++ echo seed=bins_linuxarm64_linuxarm64.zip.426e3ea97690dd3ddacbfb4b509a4ca9e916b62d
++ cp -f /home/xuqianhui1001/g3-steam/work/feed/bins_linuxarm64_linuxarm64.zip.426e3ea97690dd3ddacbfb4b509a4ca9e916b62d /home/xuqianhui1001/.local/share/Steam/package/bins_linuxarm64_linuxarm64.zip.426e3ea97690dd3ddacbfb4b509a4ca9e916b62d
++ unzip -q -o /home/xuqianhui1001/.local/share/Steam/package/bins_linuxarm64_linuxarm64.zip.426e3ea97690dd3ddacbfb4b509a4ca9e916b62d -d /home/xuqianhui1001/.local/share/Steam
++ python3 - /home/xuqianhui1001/.local/share/Steam
++ tar -xJf /home/xuqianhui1001/g3-steam/steam-runtime-steamrt-arm64.tar.xz -C /home/xuqianhui1001/.local/share/Steam
+++ find /home/xuqianhui1001/.local/share/Steam/steam-runtime-steamrt-arm64 -path '*/files/lib/aarch64-linux-gnu/libibus-1.0.so.5.*' -type f
+++ sort
+++ tail -1
+find: 无法恢复初始工作目录 /root: 权限不够
++ ibus=/home/xuqianhui1001/.local/share/Steam/steam-runtime-steamrt-arm64/steamrt3c_platform_3c.0.20261110.268876/files/lib/aarch64-linux-gnu/libibus-1.0.so.5.0.523
+== 3. verify tree ==
+-rwxrwxrwx 1 xuqianhui1001 xuqianhui1001 10124968 10月21日 14:12 /home/xuqianhui1001/.local/share/Steam/steamrtarm64/steam
+654M	/home/xuqianhui1001/.local/share/Steam
+7faec98260d94ee3c8e801100f1e4af446f70042abafddd351aae7390e6fbc2d  /home/xuqianhui1001/.local/share/Steam/steamrtarm64/steam
+a0587d866a4a07f7dfb3c38f7cf83d8dd5ad76cff5528e6e0663a1b569a7d539  /home/xuqianhui1001/g3-steam/steam-runtime-steamrt-arm64.tar.xz
+a77faaf185f7b0681886d1c30e989d2cd1821cea421d41556e733b9d065b85a1  /home/xuqianhui1001/g3-steam/work/feed/bins_linuxarm64_linuxarm64.zip.426e3ea97690dd3ddacbfb4b509a4ca9e916b62d
+== 4. Proton skipped ==
+restore_ok=1

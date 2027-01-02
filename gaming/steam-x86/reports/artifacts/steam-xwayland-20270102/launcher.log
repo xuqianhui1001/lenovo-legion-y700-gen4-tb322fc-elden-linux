@@ -1,0 +1,4 @@
+steam-xwayland-launch: starting: /usr/bin/Xwayland :1 -fullscreen -geometry 1904x3040 -output DSI-1 -noreset -ac
+steam-xwayland-launch: Xwayland ready pid=21481 display=:1 output=DSI-1 geometry=1904x3040
+steam-xwayland-launch: launching Steam: DISPLAY=:1 SDL_VIDEODRIVER=x11 /home/xuqianhui1001/.local/share/Steam/steamrtarm64/steam -noreactlog -console -overridepackageurl http://127.0.0.1:8080
+steam-xwayland-launch: Steam exited rc=0 (logs: /home/xuqianhui1001/g3-steam/run-logs)

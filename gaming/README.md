@@ -5,7 +5,7 @@
 
 ## 进度与下一步
 
-**2027-01-02 · Steam / Proton。** [Box64 宿主重建](steam-x86/reports/x86-host-rebuild-20261228.md)验证静态 x86_64 探针；[动态 ELF 基线](steam-x86/reports/x86-dyn-elf-baseline-20270102.md) 已补：动态 PIE + 自建 x86_64 DSO `libx86probe.so` 由 box64 以 emulated 路径加载（`dso_value=5a5a1234`），正/反例退出码 0/7、stderr 空。[设备侧上机](steam-x86/reports/x86-device-probe-20270102.md) 已补：`/root/glibc-rootfs` 在 Y700 真机重建，chroot 内 box64 0.4.5 Dynarec 跑通静态/动态 x86_64 探针与 DSO（`dso_value=5a5a1234`，正/反例 rc 0/7、stderr 空，`Using emulated …libx86probe.so`）。**Wine/PE 未部署、非 wrapped 库（GL/Vulkan 等）未验**。下一步恢复 ARM64 Steam 树/Proton 部署并在图形会话记录 Proton 实际启动；真实登录及二次验证由本人完成，分别记录下载和 Proton 实际启动结果，不记录账号信息。
+**2027-01-02 · Steam / Proton。** [Box64 宿主重建](steam-x86/reports/x86-host-rebuild-20261228.md)验证静态 x86_64 探针；[动态 ELF 基线](steam-x86/reports/x86-dyn-elf-baseline-20270102.md) 已补：动态 PIE + 自建 x86_64 DSO `libx86probe.so` 由 box64 以 emulated 路径加载（`dso_value=5a5a1234`），正/反例退出码 0/7、stderr 空。[设备侧上机](steam-x86/reports/x86-device-probe-20270102.md) 已补：`/root/glibc-rootfs` 在 Y700 真机重建，chroot 内 box64 0.4.5 Dynarec 跑通静态/动态 x86_64 探针与 DSO（`dso_value=5a5a1234`，正/反例 rc 0/7、stderr 空，`Using emulated …libx86probe.so`）。[Steam 树恢复 + Proton 部署](steam-x86/reports/steam-restore-proton-20270102.md) 已补：主线性 Linux 真机 `~/.local/share/Steam` 恢复（本地 feed 63 包更新后 5.5 GB）、`proton-cachyos-11.0-20261221-…-arm64` 部署并注册；图形会话 standalone Xwayland 复验到登录界面（`WaitingForCredentials - OK`、`steamwebhelper=8`、`"Sign in to Steam" 700×440`、grim 截图 52,538 B、无崩溃，收尾 `dpms=Off`）。Steam updater 直连 CDN 报 `http error 0`（curl 通），现走本地 feed `-overridepackageurl`。**Wine/PE 未部署、非 wrapped 库（GL/Vulkan 等）未验；真登录/2FA、下载游戏、Proton 实际启动游戏仍为人工门**，不记录账号信息。
 
 **Limbus**：[兼容性记录](../integrity/README.md#进度与下一步)仍未确认退出原因，不能从宿主探针推断游戏可运行。
 

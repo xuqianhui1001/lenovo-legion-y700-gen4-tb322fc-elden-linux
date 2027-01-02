@@ -1,0 +1,9 @@
+host_utc=2027-01-02T16:39:28Z
+device_target=root@192.168.7.1 user=xuqianhui1001 dev_out=/home/xuqianhui1001/g3-steam
+seed=bins_linuxarm64_linuxarm64.zip.426e3ea97690dd3ddacbfb4b509a4ca9e916b62d size=110383070
+packages=63 bytes=1613494496
+seed=bins_linuxarm64_linuxarm64.zip.426e3ea97690dd3ddacbfb4b509a4ca9e916b62d
+feed_bytes=1613507078
+seed=bins_linuxarm64_linuxarm64.zip.426e3ea97690dd3ddacbfb4b509a4ca9e916b62d
+proton_vdf=/home/xuqianhui1001/.local/share/Steam/compatibilitytools.d/proton-cachyos-11.0-20261221-base-263-g9eafa992-arm64/compatibilitytool.vdf
+restore_ok=1

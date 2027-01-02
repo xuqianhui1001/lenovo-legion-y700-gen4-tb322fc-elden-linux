@@ -1,0 +1,15 @@
+verify_utc=2027-01-02T16:54:18Z
+wayland=wayland-0 (phoc 0.59.0 / phosh)
+display=:1 (standalone Xwayland fullscreen 1904x3040 DSI-1)
+feed_url=http://127.0.0.1:8080 (local linuxarm64 feed, 63 packages / 1613507078 B)
+steam_binary=~/.local/share/Steam/steamrtarm64/steam
+steam_tree_size=5.5G
+steam_processes_at_t20=steam 1, steamwebhelper 8, Xwayland 1
+steamui_login=SetLoginState: WaitingForCredentials - OK (1), BrowserReady (2)
+steam_window="Sign in to Steam" 700x440 (xwininfo.txt)
+compat_tool_registered=proton-cachyos-11.0-20261221-base-263-g9eafa992-arm64 (compat_log.txt)
+screenshot=steam-shot.png (52538 B, grim)
+crash_matches=0
+screen_wake_dpms=On bl_power=0
+screen_after_dpms=Off bl_power=4 (screen_teardown=PASS)
+login_attempted=no (human gate: account/password/2FA)

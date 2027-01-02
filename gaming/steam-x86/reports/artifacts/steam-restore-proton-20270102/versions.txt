@@ -1,0 +1,17 @@
+device=HA2EXB0E (Y700/elden) root@192.168.7.1
+user=xuqianhui1001 home=/home/xuqianhui1001
+os=Debian GNU/Linux forky/sid aarch64
+steam_channel=steamdeck_stable
+steam_manifest=steam_client_steamdeck_stable_linuxarm64
+steam_manifest_version=1792618285
+steam_seed=bins_linuxarm64_linuxarm64.zip.426e3ea97690dd3ddacbfb4b509a4ca9e916b62d
+steam_feed_packages=63
+steam_feed_bytes=1613507078
+steamrt_tag=3c.0.20261110.268876
+steamrt_tar=steam-runtime-steamrt-arm64.tar.xz
+steam_tree_size_after_update=5.5G
+steam_binary=~/.local/share/Steam/steamrtarm64/steam (10124968 B)
+proton_tag=cachyos-11.0-20261221-nightly
+proton_asset=proton-cachyos-11.0-20261221-base-263-g9eafa992-arm64.tar.xz
+proton_size_bytes=364535704
+proton_vdf=~/.local/share/Steam/compatibilitytools.d/proton-cachyos-11.0-20261221-base-263-g9eafa992-arm64/compatibilitytool.vdf

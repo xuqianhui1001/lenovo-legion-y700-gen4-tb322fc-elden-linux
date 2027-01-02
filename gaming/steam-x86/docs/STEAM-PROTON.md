@@ -6,7 +6,8 @@
 ## 0. 结论（先数字）
 
 - **官方 ARM64 原生 Steam 客户端**可起到登录界面（`SetLoginState: WaitingForCredentials - OK`、8 个 `steamwebhelper`），不依赖 box64/wine（2026-10-28 与 2026-12-17/18 两次实测）。
-- 平板侧已落地：Steam ARM64 树（steamdeck_stable linuxarm64 feed，`scripts/steam/bootstrap-user.sh`）+ Steam Runtime arm64（52,524,548 B tar.xz）+ **Proton-CachyOS ARM64**（`proton-cachyos-11.0-20261205-base-8-g043733bd-arm64`，373,407,420 B tar.xz，sha512 见 `evidence/tablet-20261218/g3-steam/dl/cachy.sha512sum`）。GE-Proton11-19-aarch64 下载 TLS 失败（`aria2-ge.log`）。
+- 平板侧已落地（主线性 Linux 2027-01-02 复验，见 `reports/steam-restore-proton-20270102.md`）：Steam ARM64 树（steamdeck_stable linuxarm64 feed v1792618285，`scripts/steam/bootstrap-user.sh`；本地 feed 更新后 5.5 GB）+ Steam Runtime arm64 `3c.0.20261110.268876` + **Proton-CachyOS ARM64** `proton-cachyos-11.0-20261221-base-263-g9eafa992-arm64`（2.2 GB，sha512 校验，已注册）。旧 `20261205` 资产 URL 已 404；GE-Proton11-19-aarch64 曾下载 TLS 失败（`aria2-ge.log`）。
+- 注：设备上 Steam 自带 updater 直连 `client-update.steamstatic.com` 报 `http error 0`（`curl` 可达），本地 feed `-overridepackageurl` 是已验证更新路径；首次更新后 updater `rc=42` 重启由 `steam-xwayland-launch.sh` 自动重试。
 - 显示栈问题（平板侧实测根因）：
   1. 在役 phoc r119 以 `-Dxwayland=disabled` 构建 ⇒ 会话内无原生 Xwayland（`phoc_desktop_setup_xwayland` 为空桩）。
   2. 嵌套 weston 把 OSK 输入法隔离（phoc 只看到 weston 表面，stevia 无法触发/送键）。
@@ -43,7 +44,7 @@ OSK 开关为 `scripts/steam/osk-toggle.sh on|off|toggle`。
 
 ## 4. 下一步
 
-1. 短期（**已脚本化，未上机验证**）：按 §2 新增 `scripts/steam/steam-xwayland-launch.sh`（standalone Xwayland 全屏 + `DISPLAY=:1 SDL_VIDEODRIVER=x11` Steam）与 `scripts/steam/osk-toggle.sh`（`busctl --user call sm.puri.OSK0 /sm/puri/OSK0 sm.puri.OSK0 SetVisible b true|false`）。
+1. 短期（**2027-01-02 主线性 Linux 真机复验通过**，见 `reports/steam-restore-proton-20270102.md`）：`scripts/steam/steam-xwayland-launch.sh`（standalone Xwayland 全屏 + `DISPLAY=:1 SDL_VIDEODRIVER=x11` Steam，更新后 `rc=42` 自动重启重试）与 `scripts/steam/osk-toggle.sh`（`busctl --user call sm.puri.OSK0 /sm/puri/OSK0 sm.puri.OSK0 SetVisible b true|false`）；恢复树与复验驱动为 `scripts/steam-arm64-restore.sh`、`scripts/steam-xwayland-verify.sh`。
    用法：
    ```sh
    scripts/steam/steam-xwayland-launch.sh --dry-run   # 干跑：校验参数/命令/依赖，不启进程
@@ -52,10 +53,10 @@ OSK 开关为 `scripts/steam/osk-toggle.sh on|off|toggle`。
    scripts/steam/osk-toggle.sh on    # 弹出；off 收起；toggle 翻转
    scripts/steam/steam-xwayland-launch.sh --selftest && scripts/steam/osk-toggle.sh --selftest
    ```
-   已做主机侧静态验证（`bash -n` + 两个 `--selftest` 全过）；真机图形启动仍待上机（本机无真实图形会话未真启窗口），「键盘」桌面入口尚未接入。
+   主机侧静态验证（`bash -n` + 两个 `--selftest` 全过）+ 真机图形验证（登录界面 `WaitingForCredentials - OK`、`steamwebhelper=8`、`"Sign in to Steam" 700×440`、grim 截图）；「键盘」桌面入口尚未接入。
 2. 正式修复：在补齐 `xcb-util-wm-dev` / `xcb-util-renderutil-dev` 的构建环境用 `-Dxwayland=enabled` 重建 phoc r119 补丁链（显示链改动在设备主仓 / armlinux-phosh 仓处理）。
-3. 真登录 / 2FA 未执行（人工门）；Steam 登录后才是下载游戏与 Proton 组合验证。
-4. 兼容层路线：先 G3-A（原生 ARM64 Steam）稳定，再按 r91 方案评估 G3-B box64/Proton。
+3. 真登录 / 2FA、下载游戏与 Proton 实际启动游戏仍未做（人工门）；Proton-CachyOS ARM64 已部署并注册为兼容工具。
+4. 兼容层路线：G3-A（原生 ARM64 Steam）已稳定到登录界面；G3-B 当前已部署 Proton-CachyOS ARM64（x86 层 box64 真机探针见 `reports/x86-device-probe-20270102.md`），下一步为实登后游戏出窗。
 
 ## 5. 证据
 
@@ -63,3 +64,4 @@ OSK 开关为 `scripts/steam/osk-toggle.sh on|off|toggle`。
 - `evidence/tablet-20261218/g3-steam/`：下载/feed 日志、feed version、Proton-CachyOS sha512。
 - `scripts/steam/`：bootstrap/run/启动器脚本（已泛化掉本机用户名路径）。
 - `reports/g3-steam-20261028.md`、`reports/g3-x86-rebuild-r91-20261213.md`：PC 侧历史结论与选型。
+- `reports/steam-restore-proton-20270102.md` + `reports/artifacts/steam-{restore,restore-proton,xwayland}-20270102*/`：主线性 Linux 恢复/Proton 注册/登录界面复验证据。

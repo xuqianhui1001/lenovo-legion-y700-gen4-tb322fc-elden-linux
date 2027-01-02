@@ -1,0 +1,263 @@
+== 0. precheck ==
+screen_before dpms=Off bl_power=4 
+screen_wake dpms=On bl_power=0 
+== 1. launch ==
+launcher_pid=179725 start=2027-01-02T16:22:18Z
+-- t=10 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=20 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=30 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=40 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=50 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=60 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=70 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=80 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=90 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=100 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=110 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=120 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=130 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=140 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=150 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=160 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=170 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=180 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=190 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=200 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=210 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=220 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=230 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=240 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=250 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=260 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=270 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=280 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=290 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=300 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=310 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=320 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=330 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=340 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=350 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=360 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=370 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=380 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=390 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=400 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=410 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=420 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=430 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=440 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=450 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=460 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=470 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=480 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=490 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=500 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=510 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=520 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=530 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=540 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=550 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=560 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=570 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=580 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=590 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+-- t=600 steam=0
+0 webhelper=0
+0 xwayland=0
+0 waiting_login= browser_ready=
+== 2. snapshots ==
+windows_named_steam=0
+0
+screenshot_late bytes=78959
+-- login state tail:
+-- compat registration:
+-- bootstrap log tail:
+[2027-01-03 00:22:27] Failed to load manifest
+[2027-01-03 00:22:27] Error: Download failed: http error 0
+[2027-01-03 00:22:27] Saving metrics to disk (/home/xuqianhui1001/.local/share/Steam/package/steam_client_metrics.bin)
+[2027-01-03 00:22:27] Error: Steam needs to be online to update.	 Please confirm your network connection and try again.
+[2027-01-03 00:22:27] Shutdown
+-- crash matches:
+steam_binary=10124968
+654M	/home/xuqianhui1001/.local/share/Steam
+== 3. teardown ==
+screen_after dpms=Off bl_power=4 
+screen_teardown=PASS
